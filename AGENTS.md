@@ -16,3 +16,4 @@
 - Preserve evaluation rows as append-only history and generate regression events in database triggers, so UI updates cannot erase honest feedback.
 - Keep body-region configuration and privacy-aware analytics in a pure module over existing relationship data; never duplicate scores or fetch hidden partner rows for the visualization.
 - Use validated area search parameters for evaluation deep links and the existing RecordForm for recovery actions, so visual analytics reuse operational workflows.
+- Render decorative body artwork beneath accessible SVG hotspots, keeping illustration assets independent of member identity and all score values derived from the existing privacy-aware map service.
