@@ -14,13 +14,790 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json
+          entity_id: string
+          entity_type: string
+          id: string
+          relationship_id: string
+          visibility: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity_id: string
+          entity_type: string
+          id?: string
+          relationship_id: string
+          visibility?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          relationship_id?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          relationship_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          relationship_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          relationship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      complaints: {
+        Row: {
+          area_id: string | null
+          author_id: string
+          created_at: string
+          description: string
+          id: string
+          priority: string
+          relationship_id: string
+          status: string
+          suggested_action: string | null
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          area_id?: string | null
+          author_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          priority?: string
+          relationship_id: string
+          status?: string
+          suggested_action?: string | null
+          title: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          area_id?: string | null
+          author_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          priority?: string
+          relationship_id?: string
+          status?: string
+          suggested_action?: string | null
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "complaints_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "relationship_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaints_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaints_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evaluations: {
+        Row: {
+          area_id: string
+          created_at: string
+          evaluator_id: string
+          id: string
+          notes: string | null
+          relationship_id: string
+          score: number
+        }
+        Insert: {
+          area_id: string
+          created_at?: string
+          evaluator_id: string
+          id?: string
+          notes?: string | null
+          relationship_id: string
+          score: number
+        }
+        Update: {
+          area_id?: string
+          created_at?: string
+          evaluator_id?: string
+          id?: string
+          notes?: string | null
+          relationship_id?: string
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluations_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "relationship_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_evaluator_id_fkey"
+            columns: ["evaluator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      improvement_action_members: {
+        Row: {
+          action_id: string
+          responsibility: string
+          user_id: string
+        }
+        Insert: {
+          action_id: string
+          responsibility?: string
+          user_id: string
+        }
+        Update: {
+          action_id?: string
+          responsibility?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "improvement_action_members_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "improvement_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "improvement_action_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      improvement_actions: {
+        Row: {
+          area_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string
+          due_date: string | null
+          id: string
+          problem: string
+          relationship_id: string
+          result: string | null
+          source_id: string | null
+          source_type: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          area_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          problem?: string
+          relationship_id: string
+          result?: string | null
+          source_id?: string | null
+          source_type?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          problem?: string
+          relationship_id?: string
+          result?: string | null
+          source_id?: string | null
+          source_type?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "improvement_actions_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "relationship_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "improvement_actions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "improvement_actions_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          link: string | null
+          message: string
+          read_at: string | null
+          recipient_id: string
+          relationship_id: string | null
+          title: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link?: string | null
+          message?: string
+          read_at?: string | null
+          recipient_id: string
+          relationship_id?: string | null
+          title: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link?: string | null
+          message?: string
+          read_at?: string | null
+          recipient_id?: string
+          relationship_id?: string | null
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          id: string
+          name?: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      regression_alerts: {
+        Row: {
+          area_id: string
+          created_at: string
+          evaluation_id: string
+          evaluator_id: string
+          id: string
+          new_score: number
+          previous_score: number
+          relationship_id: string
+          status: string
+        }
+        Insert: {
+          area_id: string
+          created_at?: string
+          evaluation_id: string
+          evaluator_id: string
+          id?: string
+          new_score: number
+          previous_score: number
+          relationship_id: string
+          status?: string
+        }
+        Update: {
+          area_id?: string
+          created_at?: string
+          evaluation_id?: string
+          evaluator_id?: string
+          id?: string
+          new_score?: number
+          previous_score?: number
+          relationship_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regression_alerts_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "relationship_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regression_alerts_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "evaluations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regression_alerts_evaluator_id_fkey"
+            columns: ["evaluator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regression_alerts_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relationship_areas: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          position: number
+          relationship_id: string
+          target_level: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          position?: number
+          relationship_id: string
+          target_level?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          position?: number
+          relationship_id?: string
+          target_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationship_areas_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relationship_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invited_by: string
+          relationship_id: string
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          invited_by: string
+          relationship_id: string
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          relationship_id?: string
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationship_invites_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_invites_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_invites_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relationship_members: {
+        Row: {
+          id: string
+          joined_at: string
+          left_at: string | null
+          relationship_id: string
+          role: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          relationship_id: string
+          role?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          relationship_id?: string
+          role?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationship_members_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relationships: {
+        Row: {
+          created_at: string
+          created_by: string
+          ended_at: string | null
+          ended_by: string | null
+          id: string
+          name: string | null
+          share_individual_scores: boolean
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          name?: string | null
+          share_individual_scores?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          name?: string | null
+          share_individual_scores?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationships_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suggestion_approvals: {
+        Row: {
+          created_at: string
+          suggestion_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          suggestion_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          suggestion_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suggestion_approvals_suggestion_id_fkey"
+            columns: ["suggestion_id"]
+            isOneToOne: false
+            referencedRelation: "suggestions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suggestion_approvals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suggestions: {
+        Row: {
+          area_id: string | null
+          author_id: string
+          created_at: string
+          description: string
+          expected_benefit: string | null
+          id: string
+          relationship_id: string
+          source_complaint_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          area_id?: string | null
+          author_id: string
+          created_at?: string
+          description?: string
+          expected_benefit?: string | null
+          id?: string
+          relationship_id: string
+          source_complaint_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_id?: string | null
+          author_id?: string
+          created_at?: string
+          description?: string
+          expected_benefit?: string | null
+          id?: string
+          relationship_id?: string
+          source_complaint_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suggestions_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "relationship_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suggestions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suggestions_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suggestions_source_complaint_id_fkey"
+            columns: ["source_complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_invite: { Args: { _token: string }; Returns: string }
+      can_access_entity: {
+        Args: { _id: string; _type: string }
+        Returns: boolean
+      }
+      can_see_evaluation: {
+        Args: { _area: string; _evaluator: string; _rel: string }
+        Returns: boolean
+      }
+      cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
+      create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
+      create_relationship: { Args: { _name: string }; Returns: string }
+      current_relationship_id: { Args: never; Returns: string }
+      decline_invite: { Args: { _token: string }; Returns: undefined }
+      end_relationship: { Args: { _confirmation: string }; Returns: undefined }
+      get_invite_info: { Args: { _token: string }; Returns: Json }
+      is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
+      notify_members: {
+        Args: {
+          _except: string
+          _link: string
+          _msg: string
+          _rel: string
+          _title: string
+          _type: string
+        }
+        Returns: undefined
+      }
+      seed_default_areas: { Args: { _rel: string }; Returns: undefined }
+      shares_relationship: {
+        Args: { _a: string; _b: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
