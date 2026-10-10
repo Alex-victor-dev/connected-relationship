@@ -1,6 +1,6 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import type { ScoreRow } from '@/lib/scores';
-export function EvolutionChart({evaluations,userId,areaId}:{evaluations:ScoreRow[];userId:string;areaId?:string}){
+export function EvolutionChart({evaluations,userId,areaId}:{evaluations:ScoreRow[];userId:string;areaId?:string|undefined}){
  const rows=evaluations.filter(e=>!areaId||e.area_id===areaId).sort((a,b)=>a.created_at.localeCompare(b.created_at));
  const latest=new Map<string,number>();const points:{date:string;score:number}[]=[];
  for(const e of rows){latest.set(`${e.area_id}:${e.evaluator_id}`,e.score);const areas=[...new Set(rows.filter(r=>r.created_at<=e.created_at).map(r=>r.area_id))];const averages:number[]=[];for(const a of areas){const mine=latest.get(`${a}:${userId}`);const other=[...latest.entries()].find(([key])=>key.startsWith(`${a}:`)&&key!==`${a}:${userId}`)?.[1];if(mine!==undefined&&other!==undefined)averages.push((mine+other)/2);}if(averages.length){const point={date:e.created_at.slice(0,10),score:Number((averages.reduce((a,b)=>a+b,0)/averages.length).toFixed(2))};if(points.at(-1)?.date===point.date)points[points.length-1]=point;else points.push(point);}}
