@@ -8,5 +8,5 @@
 - [x] Integrar mapa corporal interativo às avaliações reais e permissões atuais.
 - [x] Refinar visão geral, indicadores e análises do dashboard.
 - [x] Validar cálculos, navegação e mapa em telas grandes e pequenas.
-- [ ] Aproximar o mapa da referência com figuras realistas, pontos interativos e indicadores laterais.
-- [ ] Verificar o novo visual e abertura dos detalhes com avaliações reais.
+- [x] Aproximar o mapa da referência com figuras realistas, pontos interativos e indicadores laterais.
+- [x] Verificar o novo visual e abertura dos detalhes com avaliações reais.
