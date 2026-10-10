@@ -5,3 +5,6 @@
 - [x] Reclamações, sugestões, comentários e plano de ação.
 - [x] Histórico, regressões, notificações e configurações.
 - [x] Validar fluxo de duas contas, privacidade e telas móveis.
+- [x] Integrar mapa corporal interativo às avaliações reais e permissões atuais.
+- [x] Refinar visão geral, indicadores e análises do dashboard.
+- [x] Validar cálculos, navegação e mapa em telas grandes e pequenas.
