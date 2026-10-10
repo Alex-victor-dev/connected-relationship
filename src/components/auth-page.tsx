@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Brand, Field } from '@/components/common';
 import couple from '@/assets/couple.jpg';
 export function safeNext(value?: string) { return value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : '/dashboard'; }
-export function AuthPage({ next }: { next?: string }) {
+export function AuthPage({ next }: { next?: string | undefined }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login'|'signup'|'forgot'>('login');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
