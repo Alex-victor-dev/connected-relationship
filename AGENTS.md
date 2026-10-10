@@ -14,3 +14,5 @@
 - Use the generated typed browser database client with RLS; transactional relationship and invitation changes use restricted PostgreSQL RPCs, so membership cannot be written directly.
 - Share relationship queries and pure score calculations through focused services and reusable views, so every page reads real persisted data.
 - Preserve evaluation rows as append-only history and generate regression events in database triggers, so UI updates cannot erase honest feedback.
+- Keep body-region configuration and privacy-aware analytics in a pure module over existing relationship data; never duplicate scores or fetch hidden partner rows for the visualization.
+- Use validated area search parameters for evaluation deep links and the existing RecordForm for recovery actions, so visual analytics reuse operational workflows.
