@@ -15,6 +15,13 @@
       "when": 1791594239188,
       "tag": "0001_harden_references",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793877415300,
+      "tag": "0002_manual_access_control",
+      "breakpoints": true
     }
   ]
 }

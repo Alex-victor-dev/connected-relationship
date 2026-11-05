@@ -760,12 +760,74 @@ export type Database = {
           },
         ]
       }
+      user_access: {
+        Row: {
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        Insert: {
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_access_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       accept_invite: { Args: { _token: string }; Returns: string }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          is_admin: boolean
+          name: string
+          status: string
+        }[]
+      }
+      admin_set_user_status: {
+        Args: { _status: string; _user_id: string }
+        Returns: undefined
+      }
       can_access_entity: {
         Args: { _id: string; _type: string }
         Returns: boolean
@@ -781,6 +843,14 @@ export type Database = {
       decline_invite: { Args: { _token: string }; Returns: undefined }
       end_relationship: { Args: { _confirmation: string }; Returns: undefined }
       get_invite_info: { Args: { _token: string }; Returns: Json }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_approved: { Args: { _uid: string }; Returns: boolean }
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
       notify_members: {
         Args: {
@@ -793,6 +863,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      require_approved: { Args: never; Returns: undefined }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
       shares_relationship: {
         Args: { _a: string; _b: string }
@@ -800,7 +871,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -927,6 +998,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
