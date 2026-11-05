@@ -29,6 +29,13 @@
       "when": 1793877809099,
       "tag": "0003_invite_auto_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793877825691,
+      "tag": "0004_invitee_can_decline",
+      "breakpoints": true
     }
   ]
 }
