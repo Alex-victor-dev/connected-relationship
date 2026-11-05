@@ -762,18 +762,21 @@ export type Database = {
       }
       user_access: {
         Row: {
+          approved_via_invite: boolean
           status: string
           updated_at: string
           updated_by: string | null
           user_id: string
         }
         Insert: {
+          approved_via_invite?: boolean
           status?: string
           updated_at?: string
           updated_by?: string | null
           user_id: string
         }
         Update: {
+          approved_via_invite?: boolean
           status?: string
           updated_at?: string
           updated_by?: string | null
