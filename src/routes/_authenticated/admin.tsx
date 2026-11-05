@@ -38,7 +38,7 @@ function AdminPage() {
 
   async function setStatus(id: string, status: Status) {
     const { error } = await supabase.rpc('admin_set_user_status', { _user_id: id, _status: status });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(status === 'APPROVED' ? 'Usuário aprovado.' : 'Usuário bloqueado.');
     qc.invalidateQueries({ queryKey: ['admin-users'] });
   }
