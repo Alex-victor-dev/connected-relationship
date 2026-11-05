@@ -28,6 +28,7 @@ function AccessPage() {
   if (data === null) { navigate({ to: '/auth', replace: true }); return null; }
   if (data === 'APPROVED') { navigate({ to: '/dashboard', replace: true }); return null; }
   const blocked = data === 'BLOCKED';
+  const inactive = data === 'INACTIVE';
   async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); navigate({ to: '/auth', replace: true }); }
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -36,11 +37,13 @@ function AccessPage() {
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
           {blocked ? <ShieldX className="text-destructive" /> : <Clock />}
         </span>
-        <h1 className="text-xl font-bold text-foreground">{blocked ? 'Acesso bloqueado' : 'Acesso aguardando aprovação'}</h1>
+        <h1 className="text-xl font-bold text-foreground">{blocked ? 'Acesso bloqueado' : inactive ? 'Acesso inativo' : 'Acesso aguardando aprovação'}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {blocked
+          {inactive
+            ? 'Seu vínculo com o relacionamento foi encerrado, então seu acesso ficou inativo. Se receber um novo convite, abra o link para entrar novamente.'
+            : blocked
             ? 'Sua conta não tem permissão para acessar o aplicativo. Fale com o administrador se achar que isso é um engano.'
-            : 'Sua conta foi criada com sucesso. Assim que um administrador aprovar seu acesso, você poderá usar o aplicativo.'}
+            : 'Sua conta foi criada com sucesso. Assim que um administrador aprovar seu acesso, você poderá usar o aplicativo. Se você recebeu um convite do seu par, basta abrir o link do convite: seu acesso é liberado ao aceitar.'}
         </p>
         <div className="mt-6 flex flex-col gap-2">
           {!blocked && <Button onClick={() => refetch()} disabled={isFetching}><RefreshCw className={isFetching ? 'animate-spin' : ''} />Verificar novamente</Button>}

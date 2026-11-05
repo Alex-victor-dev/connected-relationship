@@ -14,9 +14,9 @@ export const Route = createFileRoute('/_authenticated/admin')({
   component: AdminPage,
 });
 
-type Status = 'PENDING' | 'APPROVED' | 'BLOCKED';
-const labels: Record<Status, string> = { PENDING: 'Pendente', APPROVED: 'Aprovado', BLOCKED: 'Bloqueado' };
-const tone: Record<Status, string> = { PENDING: 'bg-accent text-accent-foreground', APPROVED: 'bg-primary/15 text-primary', BLOCKED: 'bg-destructive/15 text-destructive' };
+type Status = 'PENDING' | 'APPROVED' | 'BLOCKED' | 'INACTIVE';
+const labels: Record<Status, string> = { PENDING: 'Pendente', APPROVED: 'Aprovado', BLOCKED: 'Bloqueado', INACTIVE: 'Inativo' };
+const tone: Record<Status, string> = { PENDING: 'bg-accent text-accent-foreground', APPROVED: 'bg-primary/15 text-primary', BLOCKED: 'bg-destructive/15 text-destructive', INACTIVE: 'bg-muted text-muted-foreground' };
 
 function AdminPage() {
   const qc = useQueryClient();
@@ -61,7 +61,7 @@ function AdminPage() {
         <select value={filter} onChange={e => setFilter(e.target.value as Status | 'ALL')} aria-label="Filtrar por status"
           className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
           <option value="ALL">Todos os status</option><option value="PENDING">Pendentes</option>
-          <option value="APPROVED">Aprovados</option><option value="BLOCKED">Bloqueados</option>
+          <option value="APPROVED">Aprovados</option><option value="BLOCKED">Bloqueados</option><option value="INACTIVE">Inativos</option>
         </select>
       </div>
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
