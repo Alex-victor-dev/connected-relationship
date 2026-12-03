@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useRelationship } from '@/components/relationship-context';
 import { Robot } from '@/components/robot';
 import { GiftEditor } from '@/components/gift-editor';
+import { LegacyImport } from '@/components/legacy-import';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { ROBOTS } from '@/lib/robots';
@@ -41,6 +42,7 @@ function Surprises() {
       {!active && ready === 0 && <p className="form-note mt-3">Prepare pelo menos um presente com nome e foto para criar a troca.</p>}
       {active && <p className="form-note mt-3 flex items-center gap-2"><Lock size={14} />Seus presentes ficam travados até a troca terminar.</p>}
     </section>
+    <LegacyImport rel={rel} uid={uid} locked={!!active} />
     <section className="analytics-section">
       <div className="section-top"><h2>Meus presentes secretos</h2><span className="form-note">{ready} de {ROBOTS.length} prontos · só você vê</span></div>
       <div className="gift-grid">{ROBOTS.map(r => <GiftEditor key={`${r.slot}-${gifts.dataUpdatedAt}`} robot={r} gift={gifts.data?.find(g => g.slot === r.slot)} rel={rel} uid={uid} locked={!!active} />)}</div>

@@ -18,3 +18,4 @@
 - Use validated area search parameters for evaluation deep links and the existing RecordForm for recovery actions, so visual analytics reuse operational workflows.
 - Render decorative body artwork beneath accessible SVG hotspots, keeping illustration assets independent of member identity and all score values derived from the existing privacy-aware map service.
 - Run the couple surprise exchange through restricted RPCs (`surprise_exchange_action`/`surprise_exchange_state`) and a private photo bucket whose partner reads depend on revealed slots, so neither partner can peek before both open.
+- Import gifts from the old Robôs da Surpresa app only through its public share page parsed server-side (`legacy-import`), with host-allowlisted photo downloads re-uploaded under the user's RLS session, so no foreign credentials are used.
