@@ -173,6 +173,58 @@ export type Database = {
           },
         ]
       }
+      couple_avatars: {
+        Row: {
+          accessory: string
+          hair: string
+          hair_color: string
+          outfit: string
+          outfit_color: string
+          owner_id: string
+          relationship_id: string
+          skin: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessory?: string
+          hair?: string
+          hair_color?: string
+          outfit?: string
+          outfit_color?: string
+          owner_id: string
+          relationship_id: string
+          skin?: string
+          updated_at?: string
+        }
+        Update: {
+          accessory?: string
+          hair?: string
+          hair_color?: string
+          outfit?: string
+          outfit_color?: string
+          owner_id?: string
+          relationship_id?: string
+          skin?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_avatars_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_avatars_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       evaluations: {
         Row: {
           area_id: string

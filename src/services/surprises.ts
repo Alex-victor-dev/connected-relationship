@@ -51,3 +51,15 @@ export async function saveRobotStyle(rel: string, uid: string, slot: number, v: 
   const { error } = await supabase.from('surprise_robot_styles').upsert({ relationship_id: rel, owner_id: uid, slot, nickname: v.nickname.trim().slice(0, 24), skin: v.skin, accessory: v.accessory });
   if (error) throw new Error(error.message);
 }
+export const coupleAvatarsQuery = (rel: string) => ({
+  queryKey: ['couple-avatars', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('couple_avatars').select('owner_id,skin,hair,hair_color,outfit,outfit_color,accessory').eq('relationship_id', rel);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+export async function saveCoupleAvatar(rel: string, uid: string, v: import('@/lib/avatars').AvatarLook) {
+  const { error } = await supabase.from('couple_avatars').upsert({ relationship_id: rel, owner_id: uid, ...v });
+  if (error) throw new Error(error.message);
+}
