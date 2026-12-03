@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { prepareImage } from '@/lib/image';
-import type { RobotDef } from '@/lib/robots';
+import { resolveStyle, type RobotDef, type RobotStyle } from '@/lib/robots';
+import { RobotCustomizer } from '@/components/robot-customizer';
 import { BUCKET } from '@/services/surprises';
 type Gift = { name: string; message: string; photo_path: string | null; photoUrl: string | null } | undefined;
-export function GiftEditor({ robot, gift, rel, uid, locked }: { robot: RobotDef; gift: Gift; rel: string; uid: string; locked: boolean }) {
+export function GiftEditor({ robot, gift, rel, uid, locked, style }: { robot: RobotDef; gift: Gift; rel: string; uid: string; locked: boolean; style?: RobotStyle | undefined }) {
+  const look = resolveStyle(robot, style);
   const qc = useQueryClient();
   const [name, setName] = useState(gift?.name ?? '');
   const [message, setMessage] = useState(gift?.message ?? '');
@@ -23,7 +25,7 @@ export function GiftEditor({ robot, gift, rel, uid, locked }: { robot: RobotDef;
     try {
       const { error } = await supabase.from('surprise_gifts').upsert({ relationship_id: rel, owner_id: uid, slot: robot.slot, name: name.trim(), message: message.trim(), photo_path: photoPath });
       if (error) throw error;
-      await refresh(); toast.success(`Presente do ${robot.name} salvo.`);
+      await refresh(); toast.success(`Presente do ${look.name} salvo.`);
     } catch (e) { toast.error((e as { message?: string }).message ?? 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   }
@@ -49,7 +51,7 @@ export function GiftEditor({ robot, gift, rel, uid, locked }: { robot: RobotDef;
   }
   const ready = !!gift?.name && !!gift.photo_path;
   return <article className="gift-card">
-    <div className="flex items-center gap-3"><div className={`robot-${robot.key}`}><Robot slot={robot.slot} className="h-16 w-14" /></div><div><h3 className="font-semibold">{robot.name}</h3><p className="text-xs text-muted-foreground">Robô {robot.label} · {ready ? 'Pronto para trocar' : 'Falta nome e foto'}</p></div></div>
+    <div className="flex items-center gap-3"><div className={`robot-${robot.key}`}><Robot slot={robot.slot} skin={look.skin} accessory={look.accessory} className="h-16 w-14" /></div><div className="min-w-0 flex-1"><h3 className="truncate font-semibold">{look.name}</h3><p className="text-xs text-muted-foreground">Robô {robot.label} · {ready ? 'Pronto para trocar' : 'Falta nome e foto'}</p></div><RobotCustomizer robot={robot} style={style} rel={rel} uid={uid} /></div>
     {gift?.photoUrl ? <img src={gift.photoUrl} alt={`Foto do presente ${gift.name}`} className="gift-photo" /> : null}
     <Input aria-label={`Nome do presente do ${robot.name}`} placeholder="Nome do presente" value={name} maxLength={80} disabled={locked || busy} onChange={e => setName(e.target.value)} />
     <Textarea aria-label={`Mensagem do ${robot.name}`} placeholder="Mensagem carinhosa (opcional)" value={message} maxLength={600} rows={2} disabled={locked || busy} onChange={e => setMessage(e.target.value)} />

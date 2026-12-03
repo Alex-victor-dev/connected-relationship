@@ -7,16 +7,16 @@ import { useRelationship } from '@/components/relationship-context';
 import { Robot } from '@/components/robot';
 import { Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { ROBOTS, robotBySlot, exchangePermissions, type SharedGift } from '@/lib/robots';
+import { ROBOTS, robotBySlot, exchangePermissions, resolveStyle, type RobotStyle, type SharedGift } from '@/lib/robots';
 import { pageHead } from '@/lib/meta';
-import { exchangeAction, exchangeStateQuery, signedPhoto } from '@/services/surprises';
+import { exchangeAction, exchangeStateQuery, robotStylesQuery, signedPhoto } from '@/services/surprises';
 import { useSurpriseLive } from '@/hooks/use-surprise-live';
 export const Route = createFileRoute('/_authenticated/surpresas/$id')({ head: () => pageHead('Sala da troca', 'Revelem os presentes juntos, rodada por rodada.'), component: Room });
-function GiftReveal({ gift }: { gift: SharedGift }) {
+function GiftReveal({ gift, style }: { gift: SharedGift; style?: RobotStyle | undefined }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { void signedPhoto(gift.photo_path).then(setUrl); }, [gift.photo_path]);
   const r = robotBySlot(gift.slot);
-  return <div className="gift-card"><div className="flex items-center gap-2">{r && <div className={`robot-${r.key}`}><Robot slot={r.slot} className="h-10 w-8" happy /></div>}<h3 className="font-semibold">{gift.name}</h3></div>{url && <img src={url} alt={`Presente: ${gift.name}`} className="gift-photo" />}{gift.message && <p className="text-sm text-muted-foreground">“{gift.message}”</p>}</div>;
+  return <div className="gift-card"><div className="flex items-center gap-2">{r && <div className={`robot-${r.key}`}><Robot slot={r.slot} skin={resolveStyle(r, style).skin} accessory={resolveStyle(r, style).accessory} className="h-10 w-8" happy /></div>}<div className="min-w-0"><h3 className="font-semibold">{gift.name}</h3>{r && <small className="text-muted-foreground">de {resolveStyle(r, style).name}</small>}</div></div>{url && <img src={url} alt={`Presente: ${gift.name}`} className="gift-photo" />}{gift.message && <p className="text-sm text-muted-foreground">“{gift.message}”</p>}</div>;
 }
 function Room() {
   const { id } = Route.useParams();
@@ -24,6 +24,11 @@ function Room() {
   const qc = useQueryClient();
   const live = useSurpriseLive(id);
   const q = useQuery(exchangeStateQuery(id));
+  const rel = data.relationship?.id ?? '';
+  const styles = useQuery({ ...robotStylesQuery(rel), enabled: !!rel });
+  const partnerId = data.members.find(m => m.user_id !== data.profile.id)?.user_id;
+  const styleOf = (owner: string | undefined, slot: number) => styles.data?.find(x => x.owner_id === owner && x.slot === slot);
+  const look = (slot: number) => { const d = robotBySlot(slot); return d ? resolveStyle(d, styleOf(data.profile.id, slot)) : { skin: 'classic' as const, accessory: 'none' as const, name: '' }; };
   const [busy, setBusy] = useState(false);
   const partner = data.members.find(m => m.user_id !== data.profile.id)?.profiles?.name?.split(' ')[0] ?? 'Seu par';
   if (q.isPending) return <Loading />;
@@ -46,16 +51,16 @@ function Room() {
       {s.phase === 'waiting' && (s.isHost ? wait(`Aguardando ${partner} entrar na sala e preparar presentes nas mesmas cores.`)
         : <div className="space-y-3"><p>{partner} criou uma troca para vocês. Preparou seus presentes nas mesmas cores?</p><div className="flex justify-center gap-2"><Button disabled={busy} onClick={() => void act('accept')}><HeartHandshake />Entrar na troca</Button><Button asChild variant="outline"><Link to="/surpresas">Preparar presentes</Link></Button></div></div>)}
 
-      {s.phase === 'selecting' && <div className="space-y-3"><p>Escolha a cor da próxima rodada. {partner} precisará confirmar.</p><div className="color-picker">{ROBOTS.map(r => { const ok = remaining.some(x => x.slot === r.slot); return <button key={r.slot} type="button" className={`color-option robot-${r.key}`} disabled={!ok || busy} onClick={() => void act('choose', r.slot)} aria-label={`Escolher ${r.label}`}><Robot slot={r.slot} className="h-14 w-12" />{r.name}<small className="text-muted-foreground">{s.completed.includes(r.slot) ? 'Revelado' : ok ? r.label : 'Indisponível'}</small></button>; })}</div></div>}
+      {s.phase === 'selecting' && <div className="space-y-3"><p>Escolha a cor da próxima rodada. {partner} precisará confirmar.</p><div className="color-picker">{ROBOTS.map(r => { const ok = remaining.some(x => x.slot === r.slot); return <button key={r.slot} type="button" className={`color-option robot-${r.key}`} disabled={!ok || busy} onClick={() => void act('choose', r.slot)} aria-label={`Escolher ${r.label}`}><Robot slot={r.slot} skin={look(r.slot).skin} accessory={look(r.slot).accessory} className="h-14 w-12" />{look(r.slot).name}<small className="text-muted-foreground">{s.completed.includes(r.slot) ? 'Revelado' : ok ? r.label : 'Indisponível'}</small></button>; })}</div></div>}
 
-      {s.phase === 'confirming' && robot && <div className="space-y-3"><div className={`robot-${robot.key} robot-bob mx-auto w-fit`}><Robot slot={robot.slot} className="h-28 w-24" /></div>
-        {s.proposedByMe ? wait(`Você escolheu ${robot.name} (${robot.label}). Aguardando ${partner} confirmar…`) : <><p>{partner} escolheu {robot.name} ({robot.label}). Confirma?</p><div className="flex justify-center gap-2"><Button disabled={busy} onClick={() => void act('confirm')}><Check />Confirmar cor</Button><Button variant="outline" disabled={busy} onClick={() => void act('decline_color')}><X />Outra cor</Button></div></>}</div>}
+      {s.phase === 'confirming' && robot && <div className="space-y-3"><div className={`robot-${robot.key} robot-bob mx-auto w-fit`}><Robot slot={robot.slot} skin={look(robot.slot).skin} accessory={look(robot.slot).accessory} className="h-28 w-24" /></div>
+        {s.proposedByMe ? wait(`Você escolheu ${look(robot.slot).name} (${robot.label}). Aguardando ${partner} confirmar…`) : <><p>{partner} escolheu {look(robot.slot).name} ({robot.label}). Confirma?</p><div className="flex justify-center gap-2"><Button disabled={busy} onClick={() => void act('confirm')}><Check />Confirmar cor</Button><Button variant="outline" disabled={busy} onClick={() => void act('decline_color')}><X />Outra cor</Button></div></>}</div>}
 
-      {s.phase === 'exchanging' && robot && <div className="space-y-4"><div className={`robot-${robot.key} robot-bob mx-auto w-fit`}><Robot slot={robot.slot} className="h-28 w-24" happy={s.myOpened} /></div><p className="font-semibold">Rodada {robot.name} · {robot.label}</p>
+      {s.phase === 'exchanging' && robot && <div className="space-y-4"><div className={`robot-${robot.key} robot-bob mx-auto w-fit`}><Robot slot={robot.slot} skin={look(robot.slot).skin} accessory={look(robot.slot).accessory} className="h-28 w-24" happy={s.myOpened} /></div><p className="font-semibold">Rodada {look(robot.slot).name} · {robot.label}</p>
         {can.send && <Button disabled={busy} onClick={() => void act('send')}><Send />Enviar meu presente</Button>}
         {s.mySent && !s.otherSent && wait(`Presente enviado! Aguardando ${partner} enviar…`)}
         {can.open && <Button disabled={busy} onClick={() => void act('open')}><Gift />Abrir presente</Button>}
-        {s.myOpened && s.gift && <div className="text-left"><GiftReveal gift={s.gift} /></div>}
+        {s.myOpened && s.gift && <div className="text-left"><GiftReveal gift={s.gift} style={styleOf(partnerId, s.gift.slot)} /></div>}
         {s.myOpened && !s.otherOpened && wait(`Aguardando ${partner} abrir o presente dele(a)…`)}
         {can.ready && <Button disabled={busy} onClick={() => void act('ready')}><Check />Pronto para a próxima</Button>}
         {s.myReady && !s.otherReady && wait(`Aguardando ${partner} para seguir…`)}</div>}
@@ -64,6 +69,6 @@ function Room() {
       {s.phase === 'cancelled' && wait('Esta troca foi encerrada.')}
       {!['complete', 'cancelled'].includes(s.phase) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => { if (window.confirm('Encerrar esta troca?')) void act('cancel'); }}>Encerrar troca</Button>}
     </section>
-    {s.received.length > 0 && <section className="analytics-section"><div className="section-top"><h2>Presentes que você recebeu</h2></div><div className="gift-grid">{s.received.map(g => <GiftReveal key={g.slot} gift={g} />)}</div></section>}
+    {s.received.length > 0 && <section className="analytics-section"><div className="section-top"><h2>Presentes que você recebeu</h2></div><div className="gift-grid">{s.received.map(g => <GiftReveal key={g.slot} gift={g} style={styleOf(partnerId, g.slot)} />)}</div></section>}
   </div>;
 }

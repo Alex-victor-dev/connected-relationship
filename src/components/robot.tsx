@@ -1,19 +1,22 @@
-type Props = { slot: number; className?: string; happy?: boolean };
+import type { RobotAccessory, RobotSkin } from '@/lib/robots';
+type Props = { slot: number; className?: string; happy?: boolean; skin?: RobotSkin; accessory?: RobotAccessory };
+const HEAD_RX: Record<RobotSkin, number> = { classic: 8, feminine: 14, masculine: 3, cute: 20, gamer: 8 };
 
 // Original block-toy robots drawn as SVG; colours come from the .robot-<key> token classes.
-export function Robot({ slot, className, happy }: Props) {
+export function Robot({ slot, className, happy, skin = 'classic', accessory = 'none' }: Props) {
+  const hideTop = accessory === 'cap' || accessory === 'crown' || accessory === 'headphones';
   return (
     <svg viewBox="0 0 120 150" className={className} aria-hidden="true">
       {/* antenna / top detail */}
-      <Top slot={slot} />
+      {!hideTop && <Top slot={slot} />}
       {/* head */}
-      <rect x="28" y="30" width="64" height="44" rx="8" fill="var(--rb)" />
+      <rect x="28" y="30" width="64" height="44" rx={HEAD_RX[skin]} fill="var(--rb)" />
       <rect x="28" y="30" width="64" height="10" rx="5" fill="var(--rb-light)" opacity="0.55" />
       <rect x="20" y="44" width="8" height="16" rx="3" fill="var(--rb-dark)" />
       <rect x="92" y="44" width="8" height="16" rx="3" fill="var(--rb-dark)" />
       {/* face screen */}
       <rect x="36" y="42" width="48" height="24" rx="6" fill="var(--rb-face)" />
-      <Eyes slot={slot} happy={happy} />
+      {skin === 'classic' ? <Eyes slot={slot} happy={happy} /> : <SkinFace skin={skin} happy={happy} />}
       {/* neck */}
       <rect x="52" y="74" width="16" height="6" fill="var(--rb-dark)" />
       {/* body */}
@@ -31,6 +34,9 @@ export function Robot({ slot, className, happy }: Props) {
       <rect x="66" y="124" width="16" height="16" rx="3" fill="var(--rb-dark)" />
       <rect x="34" y="138" width="24" height="8" rx="3" fill="var(--rb)" />
       <rect x="62" y="138" width="24" height="8" rx="3" fill="var(--rb)" />
+      {skin === 'feminine' && <path d="M30 118 L90 118 L96 126 L24 126 Z" fill="var(--rb-light)" opacity="0.8" />}
+      {skin === 'masculine' && <rect x="26" y="78" width="68" height="8" rx="3" fill="var(--rb-dark)" />}
+      <Accessory kind={accessory} />
     </svg>
   );
 }
@@ -183,5 +189,65 @@ function Emblem({ slot }: { slot: number }) {
       );
     default:
       return <circle cx="60" cy="103" r="7" fill="none" stroke={c} strokeWidth="3" strokeDasharray="4 3" />;
+  }
+}
+
+function SkinFace({ skin, happy }: { skin: Exclude<RobotSkin, 'classic'>; happy?: boolean | undefined }) {
+  const eye = 'var(--rb-eye)';
+  if (skin === 'gamer') return (
+    <>
+      <rect x="36" y="46" width="48" height="12" rx="6" fill="#22d3ee" opacity="0.9" />
+      <rect x="40" y="49" width="16" height="3" rx="1.5" fill="#ecfeff" />
+      <path d={happy ? 'M52 61 Q 60 66 68 61' : 'M54 62 H66'} stroke={eye} strokeWidth="2" fill="none" strokeLinecap="round" />
+    </>
+  );
+  const smile = <path d="M54 60 Q 60 65 66 60" stroke={eye} strokeWidth="2" fill="none" strokeLinecap="round" />;
+  const happyEyes = <>
+    <path d="M44 55 Q 50 48 56 55" stroke={eye} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+    <path d="M64 55 Q 70 48 76 55" stroke={eye} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+  </>;
+  if (skin === 'feminine') return (
+    <>
+      {happy ? happyEyes : <>
+        <ellipse cx="49" cy="53" rx="5" ry="6" fill={eye} /><ellipse cx="71" cy="53" rx="5" ry="6" fill={eye} />
+        <circle cx="51" cy="51" r="1.6" fill="var(--rb-face)" /><circle cx="73" cy="51" r="1.6" fill="var(--rb-face)" />
+      </>}
+      <path d="M43 47 L41 44 M47 46 L46 43 M51 46.5 L52 43.5" stroke={eye} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M69 46.5 L68 43.5 M73 46 L74 43 M77 47 L79 44" stroke={eye} strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="42" cy="61" r="3" fill="#f472b6" opacity="0.55" /><circle cx="78" cy="61" r="3" fill="#f472b6" opacity="0.55" />
+      <path d="M55 60 Q 60 64 65 60" stroke="#e11d48" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+    </>
+  );
+  if (skin === 'masculine') return (
+    <>
+      <rect x="42" y="45" width="14" height="3" rx="1" fill={eye} transform="rotate(8 49 46)" />
+      <rect x="64" y="45" width="14" height="3" rx="1" fill={eye} transform="rotate(-8 71 46)" />
+      {happy ? happyEyes : <><rect x="45" y="51" width="9" height="6" rx="1.5" fill={eye} /><rect x="66" y="51" width="9" height="6" rx="1.5" fill={eye} /></>}
+      <path d="M53 61 Q 60 63 67 60" stroke={eye} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    </>
+  );
+  return (
+    <>
+      {happy ? happyEyes : <>
+        <circle cx="49" cy="53" r="7" fill={eye} /><circle cx="71" cy="53" r="7" fill={eye} />
+        <circle cx="52" cy="50" r="2.6" fill="var(--rb-face)" /><circle cx="74" cy="50" r="2.6" fill="var(--rb-face)" />
+        <circle cx="47" cy="56" r="1.2" fill="var(--rb-face)" /><circle cx="69" cy="56" r="1.2" fill="var(--rb-face)" />
+      </>}
+      <circle cx="40" cy="62" r="3" fill="#fb7185" opacity="0.5" /><circle cx="80" cy="62" r="3" fill="#fb7185" opacity="0.5" />
+      {smile}
+    </>
+  );
+}
+
+function Accessory({ kind }: { kind: RobotAccessory }) {
+  switch (kind) {
+    case 'bow': return <g><path d="M80 30 L64 19 L64 41 Z M80 30 L96 19 L96 41 Z" fill="#ec4899" stroke="#fdf2f8" strokeWidth="1.5" /><circle cx="78" cy="30" r="4" fill="#be185d" /></g>;
+    case 'cap': return <g><path d="M30 34 C 30 14 90 14 90 34 Z" fill="#1e3a8a" /><rect x="60" y="30" width="44" height="6" rx="3" fill="#1e40af" /><circle cx="60" cy="17" r="3" fill="#93c5fd" /></g>;
+    case 'crown': return <g><path d="M36 32 L38 12 L49 22 L60 8 L71 22 L82 12 L84 32 Z" fill="#facc15" stroke="#a16207" strokeWidth="1.5" /><circle cx="60" cy="24" r="3" fill="#dc2626" /><circle cx="46" cy="27" r="2" fill="#2563eb" /><circle cx="74" cy="27" r="2" fill="#16a34a" /></g>;
+    case 'glasses': return <g fill="none" stroke="#f8fafc" strokeWidth="2.5"><circle cx="49" cy="53" r="8.5" /><circle cx="71" cy="53" r="8.5" /><path d="M57 53 H63" /></g>;
+    case 'heart': return <path d="M60 112 C 46 102 48 92 55 93 C 58 93 60 96 60 97 C 60 96 62 93 65 93 C 72 92 74 102 60 112 Z" fill="#f43f5e" stroke="#fff1f2" strokeWidth="1" />;
+    case 'flower': return <g>{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx="34" cy="26" rx="4" ry="7" fill="#f9a8d4" transform={`rotate(${a} 34 32)`} />)}<circle cx="34" cy="32" r="4" fill="#facc15" /></g>;
+    case 'headphones': return <g><path d="M24 52 C 24 12 96 12 96 52" fill="none" stroke="#111827" strokeWidth="5" strokeLinecap="round" /><rect x="16" y="42" width="12" height="22" rx="5" fill="#ef4444" /><rect x="92" y="42" width="12" height="22" rx="5" fill="#ef4444" /></g>;
+    default: return null;
   }
 }

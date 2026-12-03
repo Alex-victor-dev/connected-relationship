@@ -901,6 +901,52 @@ export type Database = {
           },
         ]
       }
+      surprise_robot_styles: {
+        Row: {
+          accessory: string
+          nickname: string
+          owner_id: string
+          relationship_id: string
+          skin: string
+          slot: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessory?: string
+          nickname?: string
+          owner_id: string
+          relationship_id: string
+          skin?: string
+          slot: number
+          updated_at?: string
+        }
+        Update: {
+          accessory?: string
+          nickname?: string
+          owner_id?: string
+          relationship_id?: string
+          skin?: string
+          slot?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surprise_robot_styles_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surprise_robot_styles_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_access: {
         Row: {
           approved_via_invite: boolean

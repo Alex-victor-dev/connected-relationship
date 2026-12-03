@@ -6,3 +6,14 @@ describe('troca a dois', () => {
   it('ninguém avança antes de os dois abrirem', () => { expect(exchangePermissions({ ...base, otherSent: true, myOpened: true }).ready).toBe(false); });
   it('quem escolheu a cor não confirma sozinho', () => { expect(exchangePermissions({ ...base, phase: 'confirming', proposedByMe: true }).confirm).toBe(false); });
 });
+
+import { resolveStyle, ROBOTS as R } from '@/lib/robots';
+describe('robot customization', () => {
+  it('uses the nickname when set and the default name otherwise', () => {
+    expect(resolveStyle(R[0]!, { nickname: 'Princesa' }).name).toBe('Princesa');
+    expect(resolveStyle(R[0]!, { nickname: '  ' }).name).toBe('Bibi');
+  });
+  it('falls back to the classic look for unknown skins', () => {
+    expect(resolveStyle(R[0]!, { skin: 'xyz', accessory: 'bow' })).toMatchObject({ skin: 'classic', accessory: 'bow' });
+  });
+});

@@ -39,3 +39,15 @@ export async function exchangeAction(id: string | null, op: string, slot?: numbe
   if (error) throw new Error(error.message);
   return data as string;
 }
+export const robotStylesQuery = (rel: string) => ({
+  queryKey: ['robot-styles', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('surprise_robot_styles').select('owner_id,slot,nickname,skin,accessory').eq('relationship_id', rel);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+export async function saveRobotStyle(rel: string, uid: string, slot: number, v: { nickname: string; skin: string; accessory: string }) {
+  const { error } = await supabase.from('surprise_robot_styles').upsert({ relationship_id: rel, owner_id: uid, slot, nickname: v.nickname.trim().slice(0, 24), skin: v.skin, accessory: v.accessory });
+  if (error) throw new Error(error.message);
+}
