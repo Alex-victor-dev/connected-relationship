@@ -19,18 +19,19 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity_id: string
           entity_type: string
           id: string
           relationship_id: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id: string
           entity_type: string
           id?: string
@@ -41,7 +42,7 @@ export type Database = {
           action?: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string
           entity_type?: string
           id?: string
@@ -68,6 +69,7 @@ export type Database = {
           id: string
           relationship_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -118,6 +120,7 @@ export type Database = {
           updated_at: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           author_id: string
@@ -180,6 +183,7 @@ export type Database = {
           relationship_id: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           area_id: string
           created_at?: string
@@ -228,6 +232,7 @@ export type Database = {
           responsibility: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_id: string
           responsibility?: string
@@ -273,6 +278,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           completed_at?: string | null
@@ -343,6 +349,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -390,6 +397,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -418,6 +426,7 @@ export type Database = {
           relationship_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           area_id: string
           created_at?: string
@@ -481,6 +490,7 @@ export type Database = {
           relationship_id: string
           target_level: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -521,6 +531,7 @@ export type Database = {
           status: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -577,6 +588,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -624,6 +636,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -662,6 +675,7 @@ export type Database = {
           suggestion_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           suggestion_id: string
@@ -703,6 +717,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           author_id: string
@@ -768,6 +783,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_via_invite?: boolean
           status?: string
@@ -798,6 +814,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -817,7 +834,7 @@ export type Database = {
     Functions: {
       accept_invite: { Args: { _token: string }; Returns: string }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -842,7 +859,10 @@ export type Database = {
       cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
       create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
       create_relationship: { Args: { _name: string }; Returns: string }
-      current_relationship_id: { Args: never; Returns: string }
+      current_relationship_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       decline_invite: { Args: { _token: string }; Returns: undefined }
       end_relationship: { Args: { _confirmation: string }; Returns: undefined }
       get_invite_info: { Args: { _token: string }; Returns: Json }
@@ -866,7 +886,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      require_approved: { Args: never; Returns: undefined }
+      require_approved: { Args: Record<PropertyKey, never>; Returns: undefined }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
       shares_relationship: {
         Args: { _a: string; _b: string }
