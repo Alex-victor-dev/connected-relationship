@@ -17,3 +17,12 @@ describe('robot customization', () => {
     expect(resolveStyle(R[0]!, { skin: 'xyz', accessory: 'bow' })).toMatchObject({ skin: 'classic', accessory: 'bow' });
   });
 });
+
+import { resolveReaction } from '@/lib/robots';
+describe('resolveReaction', () => {
+  it('keeps a chosen reaction and falls back to celebrating', () => {
+    expect(resolveReaction('kiss')).toBe('kiss');
+    expect(resolveReaction(null)).toBe('celebrate');
+    expect(resolveReaction('dance')).toBe('celebrate');
+  });
+});

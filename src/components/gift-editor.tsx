@@ -8,22 +8,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { prepareImage } from '@/lib/image';
-import { resolveStyle, type RobotDef, type RobotStyle } from '@/lib/robots';
+import { REACTIONS, resolveReaction, resolveStyle, type GiftReaction, type RobotDef, type RobotStyle } from '@/lib/robots';
 import { RobotCustomizer } from '@/components/robot-customizer';
 import { BUCKET } from '@/services/surprises';
-type Gift = { name: string; message: string; photo_path: string | null; photoUrl: string | null } | undefined;
+type Gift = { name: string; message: string; photo_path: string | null; photoUrl: string | null; reaction?: string | null } | undefined;
 export function GiftEditor({ robot, gift, rel, uid, locked, style }: { robot: RobotDef; gift: Gift; rel: string; uid: string; locked: boolean; style?: RobotStyle | undefined }) {
   const look = resolveStyle(robot, style);
   const qc = useQueryClient();
   const [name, setName] = useState(gift?.name ?? '');
   const [message, setMessage] = useState(gift?.message ?? '');
+  const [reaction, setReaction] = useState<GiftReaction>(resolveReaction(gift?.reaction));
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ['surprise-gifts', rel, uid] });
   async function save(photoPath = gift?.photo_path ?? null) {
     setBusy(true);
     try {
-      const { error } = await supabase.from('surprise_gifts').upsert({ relationship_id: rel, owner_id: uid, slot: robot.slot, name: name.trim(), message: message.trim(), photo_path: photoPath });
+      const { error } = await supabase.from('surprise_gifts').upsert({ relationship_id: rel, owner_id: uid, slot: robot.slot, name: name.trim(), message: message.trim(), photo_path: photoPath, reaction });
       if (error) throw error;
       await refresh(); toast.success(`Presente do ${look.name} salvo.`);
     } catch (e) { toast.error((e as { message?: string }).message ?? 'Não foi possível salvar.'); }
@@ -55,6 +56,9 @@ export function GiftEditor({ robot, gift, rel, uid, locked, style }: { robot: Ro
     {gift?.photoUrl ? <img src={gift.photoUrl} alt={`Foto do presente ${gift.name}`} className="gift-photo" /> : null}
     <Input aria-label={`Nome do presente do ${robot.name}`} placeholder="Nome do presente" value={name} maxLength={80} disabled={locked || busy} onChange={e => setName(e.target.value)} />
     <Textarea aria-label={`Mensagem do ${robot.name}`} placeholder="Mensagem carinhosa (opcional)" value={message} maxLength={600} rows={2} disabled={locked || busy} onChange={e => setMessage(e.target.value)} />
+    <fieldset className="reaction-picker" disabled={locked || busy}><legend className="text-xs text-muted-foreground">Reação do robô ao abrir</legend>
+      <div className="flex flex-wrap gap-1.5">{REACTIONS.map(r => <button key={r.key} type="button" aria-pressed={reaction === r.key} className="reaction-chip" onClick={() => setReaction(r.key)}><span aria-hidden="true">{r.emoji}</span>{r.label}</button>)}</div>
+    </fieldset>
     <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
     <div className="flex flex-wrap gap-2">
       <Button size="sm" disabled={locked || busy || !name.trim()} onClick={() => void save()}>{busy ? <LoaderCircle className="animate-spin" /> : <Save />}Salvar</Button>

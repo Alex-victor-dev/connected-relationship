@@ -20,3 +20,4 @@
 - Run the couple surprise exchange through restricted RPCs (`surprise_exchange_action`/`surprise_exchange_state`) and a private photo bucket whose partner reads depend on revealed slots, so neither partner can peek before both open.
 - Import gifts from the old Robôs da Surpresa app only through its public share page parsed server-side (`legacy-import`), with host-allowlisted photo downloads re-uploaded under the user's RLS session, so no foreign credentials are used.
 - Robot nicknames, skins and accessories live in `surprise_robot_styles` (per owner and colour slot, readable by both partners) and resolve through `resolveStyle`, so gifts stay secret while looks are shared.
+- Gift reactions live on `surprise_gifts.reaction` and reach the partner only via `surprise_exchange_state` after opening, resolved through `resolveReaction`, so the reveal animation stays secret until then.

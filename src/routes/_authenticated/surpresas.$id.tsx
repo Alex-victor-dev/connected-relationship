@@ -7,16 +7,24 @@ import { useRelationship } from '@/components/relationship-context';
 import { Robot } from '@/components/robot';
 import { Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { ROBOTS, robotBySlot, exchangePermissions, resolveStyle, type RobotStyle, type SharedGift } from '@/lib/robots';
+import { ROBOTS, REACTIONS, resolveReaction, robotBySlot, exchangePermissions, resolveStyle, type RobotStyle, type SharedGift } from '@/lib/robots';
 import { pageHead } from '@/lib/meta';
 import { exchangeAction, exchangeStateQuery, robotStylesQuery, signedPhoto } from '@/services/surprises';
 import { useSurpriseLive } from '@/hooks/use-surprise-live';
 export const Route = createFileRoute('/_authenticated/surpresas/$id')({ head: () => pageHead('Sala da troca', 'Revelem os presentes juntos, rodada por rodada.'), component: Room });
-function GiftReveal({ gift, style }: { gift: SharedGift; style?: RobotStyle | undefined }) {
+function GiftReveal({ gift, style, featured }: { gift: SharedGift; style?: RobotStyle | undefined; featured?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { void signedPhoto(gift.photo_path).then(setUrl); }, [gift.photo_path]);
   const r = robotBySlot(gift.slot);
-  return <div className="gift-card"><div className="flex items-center gap-2">{r && <div className={`robot-${r.key}`}><Robot slot={r.slot} skin={resolveStyle(r, style).skin} accessory={resolveStyle(r, style).accessory} className="h-10 w-8" happy /></div>}<div className="min-w-0"><h3 className="font-semibold">{gift.name}</h3>{r && <small className="text-muted-foreground">de {resolveStyle(r, style).name}</small>}</div></div>{url && <img src={url} alt={`Presente: ${gift.name}`} className="gift-photo" />}{gift.message && <p className="text-sm text-muted-foreground">“{gift.message}”</p>}</div>;
+  const look = r ? resolveStyle(r, style) : null;
+  const reaction = resolveReaction(gift.reaction);
+  const emoji = REACTIONS.find(x => x.key === reaction)?.emoji;
+  return <div className={`gift-card${featured ? ' gift-reveal' : ''}`}>
+    <div className="flex items-center gap-3">{r && look && <div className={`robot-${r.key} reaction-stage reaction-${reaction}`}><Robot slot={r.slot} skin={look.skin} accessory={look.accessory} reaction={reaction} className={featured ? 'h-24 w-20' : 'h-12 w-10'} happy />{featured && <span className="reaction-float" aria-hidden="true">{emoji}</span>}</div>}
+      <div className="min-w-0">{featured && <small className="text-xs font-semibold uppercase tracking-wider text-primary">Presente revelado</small>}<h3 className={featured ? 'text-xl font-bold' : 'font-semibold'}>{gift.name}</h3>{look && <small className="text-muted-foreground">de {look.name}</small>}</div></div>
+    {url && <img src={url} alt={`Presente: ${gift.name}`} className="gift-photo" />}
+    {gift.message && <figure className="gift-note"><figcaption>💌 Mensagem para você</figcaption><blockquote>“{gift.message}”</blockquote></figure>}
+  </div>;
 }
 function Room() {
   const { id } = Route.useParams();
@@ -60,7 +68,7 @@ function Room() {
         {can.send && <Button disabled={busy} onClick={() => void act('send')}><Send />Enviar meu presente</Button>}
         {s.mySent && !s.otherSent && wait(`Presente enviado! Aguardando ${partner} enviar…`)}
         {can.open && <Button disabled={busy} onClick={() => void act('open')}><Gift />Abrir presente</Button>}
-        {s.myOpened && s.gift && <div className="text-left"><GiftReveal gift={s.gift} style={styleOf(partnerId, s.gift.slot)} /></div>}
+        {s.myOpened && s.gift && <div className="text-left"><GiftReveal featured gift={s.gift} style={styleOf(partnerId, s.gift.slot)} /></div>}
         {s.myOpened && !s.otherOpened && wait(`Aguardando ${partner} abrir o presente dele(a)…`)}
         {can.ready && <Button disabled={busy} onClick={() => void act('ready')}><Check />Pronto para a próxima</Button>}
         {s.myReady && !s.otherReady && wait(`Aguardando ${partner} para seguir…`)}</div>}

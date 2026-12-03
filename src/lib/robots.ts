@@ -13,7 +13,7 @@ export const ROBOTS: RobotDef[] = [
 ];
 export const robotBySlot = (slot: number | null | undefined) => ROBOTS.find(r => r.slot === slot);
 export type ExchangePhase = 'waiting' | 'selecting' | 'confirming' | 'exchanging' | 'complete' | 'cancelled';
-export type SharedGift = { slot: number; name: string; message: string; photo_path: string | null };
+export type SharedGift = { slot: number; name: string; message: string; photo_path: string | null; reaction?: string | null };
 export type ExchangeState = {
   id: string; phase: ExchangePhase; slot: number | null; completed: number[]; colors: number[];
   isHost: boolean; proposedByMe: boolean | null; mySent: boolean; otherSent: boolean;
@@ -55,3 +55,13 @@ export function resolveStyle(robot: RobotDef, style?: Partial<RobotStyle> | null
   const nickname = style?.nickname?.trim().slice(0, 24) ?? '';
   return { skin, accessory, name: nickname || robot.name };
 }
+
+export type GiftReaction = 'celebrate' | 'kiss' | 'love' | 'wink';
+export const REACTIONS: { key: GiftReaction; label: string; emoji: string }[] = [
+  { key: 'celebrate', label: 'Comemorando', emoji: '🎉' },
+  { key: 'kiss', label: 'Mandando beijo', emoji: '😘' },
+  { key: 'love', label: 'Apaixonado', emoji: '😍' },
+  { key: 'wink', label: 'Piscadinha', emoji: '😉' },
+];
+/** Unknown or missing reactions fall back to the celebration. */
+export const resolveReaction = (r?: string | null): GiftReaction => (REACTIONS.some(x => x.key === r) ? r : 'celebrate') as GiftReaction;

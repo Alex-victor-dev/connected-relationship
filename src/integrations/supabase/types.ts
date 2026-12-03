@@ -861,6 +861,7 @@ export type Database = {
           name: string
           owner_id: string
           photo_path: string | null
+          reaction: string
           relationship_id: string
           slot: number
           updated_at: string
@@ -871,6 +872,7 @@ export type Database = {
           name?: string
           owner_id: string
           photo_path?: string | null
+          reaction?: string
           relationship_id: string
           slot: number
           updated_at?: string
@@ -880,6 +882,7 @@ export type Database = {
           name?: string
           owner_id?: string
           photo_path?: string | null
+          reaction?: string
           relationship_id?: string
           slot?: number
           updated_at?: string

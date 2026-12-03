@@ -1,9 +1,9 @@
-import type { RobotAccessory, RobotSkin } from '@/lib/robots';
-type Props = { slot: number; className?: string; happy?: boolean; skin?: RobotSkin; accessory?: RobotAccessory };
+import type { GiftReaction, RobotAccessory, RobotSkin } from '@/lib/robots';
+type Props = { slot: number; className?: string; happy?: boolean; skin?: RobotSkin; accessory?: RobotAccessory; reaction?: GiftReaction | undefined };
 const HEAD_RX: Record<RobotSkin, number> = { classic: 8, feminine: 14, masculine: 3, cute: 20, gamer: 8 };
 
 // Original block-toy robots drawn as SVG; colours come from the .robot-<key> token classes.
-export function Robot({ slot, className, happy, skin = 'classic', accessory = 'none' }: Props) {
+export function Robot({ slot, className, happy, skin = 'classic', accessory = 'none', reaction }: Props) {
   const hideTop = accessory === 'cap' || accessory === 'crown' || accessory === 'headphones';
   return (
     <svg viewBox="0 0 120 150" className={className} aria-hidden="true">
@@ -16,7 +16,7 @@ export function Robot({ slot, className, happy, skin = 'classic', accessory = 'n
       <rect x="92" y="44" width="8" height="16" rx="3" fill="var(--rb-dark)" />
       {/* face screen */}
       <rect x="36" y="42" width="48" height="24" rx="6" fill="var(--rb-face)" />
-      {skin === 'classic' ? <Eyes slot={slot} happy={happy} /> : <SkinFace skin={skin} happy={happy} />}
+      {reaction && reaction !== 'celebrate' ? <ReactionFace reaction={reaction} /> : skin === 'classic' ? <Eyes slot={slot} happy={happy} /> : <SkinFace skin={skin} happy={happy} />}
       {/* neck */}
       <rect x="52" y="74" width="16" height="6" fill="var(--rb-dark)" />
       {/* body */}
@@ -250,4 +250,21 @@ function Accessory({ kind }: { kind: RobotAccessory }) {
     case 'headphones': return <g><path d="M24 52 C 24 12 96 12 96 52" fill="none" stroke="#111827" strokeWidth="5" strokeLinecap="round" /><rect x="16" y="42" width="12" height="22" rx="5" fill="#ef4444" /><rect x="92" y="42" width="12" height="22" rx="5" fill="#ef4444" /></g>;
     default: return null;
   }
+}
+
+function ReactionFace({ reaction }: { reaction: Exclude<GiftReaction, 'celebrate'> }) {
+  const eye = 'var(--rb-eye)';
+  const heart = (x: number) => <path d={`M${x} 58 C ${x - 9} 52 ${x - 7} 45 ${x - 3} 46 C ${x - 1} 46 ${x} 48 ${x} 49 C ${x} 48 ${x + 1} 46 ${x + 3} 46 C ${x + 7} 45 ${x + 9} 52 ${x} 58 Z`} fill="#f43f5e" />;
+  if (reaction === 'love') return <>{heart(49)}{heart(71)}<path d="M53 61 Q 60 66 67 61" stroke={eye} strokeWidth="2" fill="none" strokeLinecap="round" /></>;
+  if (reaction === 'wink') return <>
+    <circle cx="49" cy="53" r="5" fill={eye} />
+    <path d="M65 54 Q 71 49 77 54" stroke={eye} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+    <path d="M53 60 Q 61 65 68 59" stroke={eye} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+  </>;
+  return <>
+    <path d="M44 55 Q 50 49 56 55" stroke={eye} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+    <path d="M64 55 Q 70 49 76 55" stroke={eye} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+    <ellipse cx="60" cy="61.5" rx="3" ry="2.6" fill="#e11d48" />
+    <circle cx="42" cy="60" r="3" fill="#f472b6" opacity="0.6" /><circle cx="78" cy="60" r="3" fill="#f472b6" opacity="0.6" />
+  </>;
 }

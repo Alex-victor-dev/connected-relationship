@@ -47,6 +47,25 @@
 @media (prefers-reduced-motion: reduce) { .robot-bob { animation: none; } }
 .gift-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .gift-card { border: 1px solid var(--border); border-radius: 18px; padding: 14px; background: color-mix(in oklch, var(--card) 80%, transparent); display: grid; gap: 10px; }
+.gift-reveal { border-color: color-mix(in oklch, var(--primary) 45%, var(--border)); box-shadow: 0 0 40px -12px color-mix(in oklch, var(--primary) 50%, transparent); }
+.gift-note { margin: 0; border-radius: 14px; padding: 14px 16px; background: linear-gradient(135deg, color-mix(in oklch, var(--primary) 14%, var(--card)), color-mix(in oklch, #f43f5e 10%, var(--card))); border: 1px solid color-mix(in oklch, var(--primary) 40%, transparent); }
+.gift-note figcaption { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--primary); margin-bottom: 6px; }
+.gift-note blockquote { margin: 0; font-size: 1.05rem; line-height: 1.55; color: var(--foreground); font-style: italic; white-space: pre-line; }
+.reaction-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12px; transition: border-color .2s, background .2s; }
+.reaction-chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in oklch, var(--primary) 18%, transparent); }
+.reaction-chip:disabled { opacity: .5; }
+.reaction-stage { position: relative; flex-shrink: 0; }
+.reaction-float { position: absolute; top: -6px; right: -10px; font-size: 22px; animation: reaction-float 2.4s ease-out infinite; }
+.reaction-celebrate svg { animation: r-jump 1s ease-in-out infinite; }
+.reaction-kiss svg { animation: r-lean 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.reaction-love svg { animation: r-pulse 1.2s ease-in-out infinite; }
+.reaction-wink svg { animation: r-tilt 2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes r-jump { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-10px) rotate(-4deg) } 60% { transform: translateY(-10px) rotate(4deg) } }
+@keyframes r-lean { 0%,100% { transform: rotate(0) } 50% { transform: rotate(8deg) translateX(3px) } }
+@keyframes r-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+@keyframes r-tilt { 0%,100% { transform: rotate(0) } 30% { transform: rotate(-7deg) } }
+@keyframes reaction-float { 0% { opacity: 0; transform: translateY(8px) scale(.7) } 25% { opacity: 1 } 100% { opacity: 0; transform: translateY(-26px) scale(1.15) } }
+@media (prefers-reduced-motion: reduce) { .reaction-stage svg, .reaction-float { animation: none; } }
 .gift-photo { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
 .color-picker { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 .color-option { border: 1px solid var(--border); border-radius: 16px; padding: 8px; display: grid; justify-items: center; gap: 4px; font-size: 12px; transition: border-color .2s, transform .2s; }
