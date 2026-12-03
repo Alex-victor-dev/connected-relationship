@@ -1,0 +1,41 @@
+import { supabase } from '@/integrations/supabase/client';
+import type { ExchangeState } from '@/lib/robots';
+export const BUCKET = 'surprise-photos';
+export async function signedPhoto(path: string | null) {
+  if (!path) return null;
+  const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+  return data?.signedUrl ?? null;
+}
+export const myGiftsQuery = (rel: string, uid: string) => ({
+  queryKey: ['surprise-gifts', rel, uid],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('surprise_gifts').select('*').eq('relationship_id', rel).eq('owner_id', uid);
+    if (error) throw error;
+    return Promise.all((data ?? []).map(async g => ({ ...g, photoUrl: await signedPhoto(g.photo_path) })));
+  },
+});
+export const exchangesQuery = (rel: string) => ({
+  queryKey: ['surprise-exchanges', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('surprise_exchanges').select('id,phase,host_id,guest_id,created_at,completed').eq('relationship_id', rel).order('created_at', { ascending: false }).limit(20);
+    if (error) throw error;
+    return data ?? [];
+  },
+  refetchInterval: 20_000,
+});
+export const exchangeStateQuery = (id: string) => ({
+  queryKey: ['surprise-exchange', id],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc('surprise_exchange_state', { _id: id });
+    if (error) throw error;
+    return data as unknown as ExchangeState;
+  },
+  refetchInterval: 10_000,
+});
+export async function exchangeAction(id: string | null, op: string, slot?: number) {
+  const args: { _id: string; _op: string; _slot?: number } = { _id: id ?? '00000000-0000-0000-0000-000000000000', _op: op };
+  if (slot !== undefined) args._slot = slot;
+  const { data, error } = await supabase.rpc('surprise_exchange_action', args);
+  if (error) throw new Error(error.message);
+  return data as string;
+}

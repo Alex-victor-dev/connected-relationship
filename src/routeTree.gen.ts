@@ -24,6 +24,8 @@ import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
 import { Route as AuthenticatedSugestoesRouteImport } from './routes/_authenticated/sugestoes'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
+import { Route as AuthenticatedSurpresasIndexRouteImport } from './routes/_authenticated/surpresas.index'
+import { Route as AuthenticatedSurpresasIdRouteImport } from './routes/_authenticated/surpresas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -102,6 +104,18 @@ const ConviteTokenRoute = ConviteTokenRouteImport.update({
   path: '/convite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedSurpresasIndexRoute =
+  AuthenticatedSurpresasIndexRouteImport.update({
+    id: '/surpresas/',
+    path: '/surpresas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSurpresasIdRoute =
+  AuthenticatedSurpresasIdRouteImport.update({
+    id: '/surpresas/$id',
+    path: '/surpresas/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -118,6 +132,8 @@ export interface FileRoutesByFullPath {
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +150,8 @@ export interface FileRoutesByTo {
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/surpresas': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +170,8 @@ export interface FileRoutesById {
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/_authenticated/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/_authenticated/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/_authenticated/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -170,6 +190,8 @@ export interface FileRouteTypes {
     | '/reclamacoes'
     | '/sugestoes'
     | '/convite/$token'
+    | '/surpresas/$id'
+    | '/surpresas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,6 +208,8 @@ export interface FileRouteTypes {
     | '/reclamacoes'
     | '/sugestoes'
     | '/convite/$token'
+    | '/surpresas/$id'
+    | '/surpresas'
   id:
     | '__root__'
     | '/'
@@ -203,6 +227,8 @@ export interface FileRouteTypes {
     | '/_authenticated/reclamacoes'
     | '/_authenticated/sugestoes'
     | '/convite/$token'
+    | '/_authenticated/surpresas/$id'
+    | '/_authenticated/surpresas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -321,6 +347,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/surpresas/': {
+      id: '/_authenticated/surpresas/'
+      path: '/surpresas'
+      fullPath: '/surpresas/'
+      preLoaderRoute: typeof AuthenticatedSurpresasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/surpresas/$id': {
+      id: '/_authenticated/surpresas/$id'
+      path: '/surpresas/$id'
+      fullPath: '/surpresas/$id'
+      preLoaderRoute: typeof AuthenticatedSurpresasIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -334,6 +374,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
   AuthenticatedSugestoesRoute: typeof AuthenticatedSugestoesRoute
+  AuthenticatedSurpresasIdRoute: typeof AuthenticatedSurpresasIdRoute
+  AuthenticatedSurpresasIndexRoute: typeof AuthenticatedSurpresasIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -346,6 +388,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
   AuthenticatedSugestoesRoute: AuthenticatedSugestoesRoute,
+  AuthenticatedSurpresasIdRoute: AuthenticatedSurpresasIdRoute,
+  AuthenticatedSurpresasIndexRoute: AuthenticatedSurpresasIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

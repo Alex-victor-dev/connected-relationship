@@ -775,6 +775,132 @@ export type Database = {
           },
         ]
       }
+      surprise_exchanges: {
+        Row: {
+          completed: number[]
+          created_at: string
+          current_slot: number | null
+          guest_id: string
+          guest_opened: boolean
+          guest_ready: boolean
+          guest_sent: boolean
+          host_id: string
+          host_opened: boolean
+          host_ready: boolean
+          host_sent: boolean
+          id: string
+          phase: string
+          proposed_by: string | null
+          relationship_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: number[]
+          created_at?: string
+          current_slot?: number | null
+          guest_id: string
+          guest_opened?: boolean
+          guest_ready?: boolean
+          guest_sent?: boolean
+          host_id: string
+          host_opened?: boolean
+          host_ready?: boolean
+          host_sent?: boolean
+          id?: string
+          phase?: string
+          proposed_by?: string | null
+          relationship_id: string
+          updated_at?: string
+        }
+        Update: {
+          completed?: number[]
+          created_at?: string
+          current_slot?: number | null
+          guest_id?: string
+          guest_opened?: boolean
+          guest_ready?: boolean
+          guest_sent?: boolean
+          host_id?: string
+          host_opened?: boolean
+          host_ready?: boolean
+          host_sent?: boolean
+          id?: string
+          phase?: string
+          proposed_by?: string | null
+          relationship_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surprise_exchanges_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surprise_exchanges_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surprise_exchanges_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      surprise_gifts: {
+        Row: {
+          message: string
+          name: string
+          owner_id: string
+          photo_path: string | null
+          relationship_id: string
+          slot: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          message?: string
+          name?: string
+          owner_id: string
+          photo_path?: string | null
+          relationship_id: string
+          slot: number
+          updated_at?: string
+        }
+        Update: {
+          message?: string
+          name?: string
+          owner_id?: string
+          photo_path?: string | null
+          relationship_id?: string
+          slot?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surprise_gifts_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surprise_gifts_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_access: {
         Row: {
           approved_via_invite: boolean
@@ -856,6 +982,7 @@ export type Database = {
         Args: { _area: string; _evaluator: string; _rel: string }
         Returns: boolean
       }
+      can_view_surprise_photo: { Args: { _name: string }; Returns: boolean }
       cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
       create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
       create_relationship: { Args: { _name: string }; Returns: string }
@@ -875,6 +1002,7 @@ export type Database = {
       }
       is_approved: { Args: { _uid: string }; Returns: boolean }
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
+      is_surprise_member: { Args: { _id: string }; Returns: boolean }
       notify_members: {
         Args: {
           _except: string
@@ -892,6 +1020,15 @@ export type Database = {
         Args: { _a: string; _b: string }
         Returns: boolean
       }
+      surprise_common_slots: {
+        Args: { _a: string; _b: string; _rel: string }
+        Returns: number[]
+      }
+      surprise_exchange_action: {
+        Args: { _id: string; _op: string; _slot?: number }
+        Returns: string
+      }
+      surprise_exchange_state: { Args: { _id: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin"

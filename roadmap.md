@@ -11,3 +11,4 @@
 - [x] Aproximar o mapa da referência com figuras realistas, pontos interativos e indicadores laterais.
 - [x] Verificar o novo visual e abertura dos detalhes com avaliações reais.
 - [x] Unir as figuras em um beijo romântico e validar os pontos do mapa.
+- [x] Integrar a Troca a Dois (Robôs da Surpresa) como tela nativa do casal.
