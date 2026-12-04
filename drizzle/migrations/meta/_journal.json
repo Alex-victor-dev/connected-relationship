@@ -92,6 +92,20 @@
       "when": 1796346489725,
       "tag": "0012_balcony_spots",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796346794809,
+      "tag": "0013_couple_missions_shop",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796346986606,
+      "tag": "0014_couple_balance_member_only",
+      "breakpoints": true
     }
   ]
 }

@@ -27,3 +27,5 @@
 - Couple fridge notes live in `couple_fridge_notes` (members read/delete, author inserts) with looks resolved via `src/lib/fridge.ts`, so notes persist until removed and stay private to the couple.
 - Room poses (lying, kissing, spooning) derive from saved positions and existing `touch` events (`spoon` body) in `src/lib/room.ts`; spooning ends when either partner moves, so no extra table is needed.
 - Cantinho areas (quarto, varanda) are a pure `area` field on each spot in `src/lib/room.ts`; adding a room means new spots plus widening the spot CHECK constraints, so positions/invites keep one table.
+- Couple coins come only from `claim_couple_mission` (server re-checks real activity, once per mission per week) and are spent only via `propose_couple_purchase` + partner-only `answer_couple_purchase`; members can only SELECT the tables, so nobody can mint coins or buy alone. Locked areas are enforced by a trigger on `couple_room_state`.
+- Kiss/hug/cuddle gestures (`GESTURES` in `src/lib/room.ts`) temporarily bring both avatars to the receiver's spot in the UI only; saved positions never change.

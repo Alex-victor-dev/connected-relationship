@@ -254,3 +254,52 @@
 .room-person.swinging { animation: room-swing 2.8s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes room-swing { 0%,100% { transform: translate(-50%, -50%) rotate(-5deg); } 50% { transform: translate(-50%, -50%) rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .room-person.swinging, .balcony-star { animation: none; } }
+
+/* Gestures: hug and cuddle */
+.room-person.hugging, .room-person.cuddling { transition: left .6s ease, top .6s ease, transform .6s ease; }
+.room-person.hugging figcaption, .room-person.cuddling figcaption { opacity: 0; }
+.room-person.hug-left { transform: translate(-50%, -88%) rotate(12deg) scale(1.04); animation: room-squeeze .9s ease-in-out 2 .6s; }
+.room-person.hug-right { transform: translate(-50%, -88%) rotate(-12deg) scale(1.04); animation: room-squeeze .9s ease-in-out 2 .6s; }
+@keyframes room-squeeze { 50% { scale: 1.08 .96; } }
+.room-person.cuddle-giver.cuddle-left { transform: translate(-50%, -88%) rotate(6deg); }
+.room-person.cuddle-giver.cuddle-right { transform: translate(-50%, -88%) rotate(-6deg); }
+.room-person.cuddle-receiver { transform: translate(-50%, -88%) rotate(-4deg); }
+.room-cuddle-hand { position: absolute; left: 50%; top: -6%; z-index: 3; font-size: clamp(18px, 2.4vw, 28px); transform: translateX(-50%); animation: room-pat .5s ease-in-out infinite alternate; }
+@keyframes room-pat { from { transform: translate(-60%, 0) rotate(-15deg); } to { transform: translate(-40%, 6px) rotate(15deg); } }
+
+/* Quintal */
+.yard-sky { fill: #8fd3ff; }
+.yard-sun { fill: #ffd84d; }
+.yard-cloud { fill: #ffffff; opacity: .85; }
+.yard-grass { fill: #5fbf5a; }
+.yard-hill { fill: none; stroke: #4aa346; stroke-width: 6; }
+.yard-fence { fill: #f4ead6; }
+.yard-grill { fill: #333; }
+.yard-smoke { fill: none; stroke: #ddd; stroke-width: 4; stroke-linecap: round; opacity: .8; }
+.yard-frame { fill: none; stroke: #b5651d; stroke-width: 10; stroke-linecap: round; }
+.yard-pool-rim { fill: #e9e2d0; }
+.yard-pool { fill: #3bb4e6; }
+.yard-wave { fill: none; stroke: #bdefff; stroke-width: 3; }
+.yard-roof { fill: #d9534f; }
+.yard-house { fill: #f3c27a; }
+.yard-door { fill: #5a3a22; }
+.room-locked { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: 6px; padding: 24px; text-align: center; background: rgb(8 12 24 / .72); backdrop-filter: blur(3px); color: #fff; }
+.room-locked p { font-size: 20px; font-weight: 700; }
+.room-locked small { max-width: 340px; opacity: .85; }
+
+/* Pet */
+.room-pet { position: absolute; z-index: 2; bottom: 6%; left: 40%; font-size: clamp(26px, 4vw, 48px); animation: room-pet-walk 14s ease-in-out infinite; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .35)); }
+.room-pet.area-quintal { bottom: 18%; }
+@keyframes room-pet-walk { 0%,100% { left: 34%; transform: scaleX(1); } 45% { left: 62%; transform: scaleX(1); } 50% { left: 62%; transform: scaleX(-1); } 95% { left: 34%; transform: scaleX(-1); } }
+
+/* Missões e lojinha */
+.economy-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.economy-balance { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #fbbf24; color: #3a2500; font-weight: 800; font-size: 18px; }
+.economy-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.economy-item + .economy-item { margin-top: 8px; }
+.economy-item .emoji { font-size: 28px; }
+.economy-item p { margin: 0; }
+.economy-item small { opacity: .7; }
+.economy-item.done { opacity: .6; }
+.economy-pending { padding: 14px; border-radius: 14px; border: 1px solid #f9a8d4; background: rgb(249 168 212 / .12); margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .room-pet, .room-cuddle-hand, .room-person.hug-left, .room-person.hug-right { animation: none; } }

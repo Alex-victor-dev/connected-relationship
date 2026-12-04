@@ -111,3 +111,31 @@ export async function removeFridgeNote(id: string) {
   const { error } = await supabase.from('couple_fridge_notes').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }
+
+export const economyQuery = (rel: string) => ({
+  queryKey: ['couple-economy', rel],
+  queryFn: async () => {
+    const [claims, purchases, balance] = await Promise.all([
+      supabase.from('couple_mission_claims').select('mission_key,period,coins').eq('relationship_id', rel),
+      supabase.from('couple_purchases').select('id,item_key,cost,status,proposed_by').eq('relationship_id', rel).order('created_at', { ascending: false }),
+      supabase.rpc('couple_balance', { _rel: rel }),
+    ]);
+    if (claims.error) throw claims.error;
+    if (purchases.error) throw purchases.error;
+    if (balance.error) throw balance.error;
+    return { claims: claims.data ?? [], purchases: purchases.data ?? [], balance: balance.data ?? 0 };
+  },
+});
+export async function claimMission(rel: string, key: string) {
+  const { data, error } = await supabase.rpc('claim_couple_mission', { _rel: rel, _key: key });
+  if (error) throw new Error(error.message);
+  return data;
+}
+export async function proposePurchase(rel: string, item: string) {
+  const { error } = await supabase.rpc('propose_couple_purchase', { _rel: rel, _item: item });
+  if (error) throw new Error(error.message);
+}
+export async function answerPurchase(id: string, accept: boolean) {
+  const { error } = await supabase.rpc('answer_couple_purchase', { _id: id, _accept: accept });
+  if (error) throw new Error(error.message);
+}

@@ -20,6 +20,14 @@ export function useRoomLive(rel: string | undefined, onEvent?: (row: { sender_id
           void qc.invalidateQueries({ queryKey: ['couple-fridge', rel] });
           if (payload.eventType === 'INSERT') onEvent?.({ ...(payload.new as { author_id: string }), sender_id: (payload.new as { author_id: string }).author_id, kind: 'fridge', body: '' });
         })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_purchases', filter: `relationship_id=eq.${rel}` },
+        payload => {
+          void qc.invalidateQueries({ queryKey: ['couple-economy', rel] });
+          const row = payload.new as { proposed_by?: string; status?: string };
+          if (payload.eventType === 'INSERT' && row.proposed_by) onEvent?.({ sender_id: row.proposed_by, kind: 'purchase', body: '' });
+        })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_mission_claims', filter: `relationship_id=eq.${rel}` },
+        () => { void qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   // eslint-disable-next-line react-hooks/exhaustive-deps

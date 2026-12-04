@@ -271,6 +271,90 @@ export type Database = {
           },
         ]
       }
+      couple_mission_claims: {
+        Row: {
+          claimed_by: string
+          coins: number
+          created_at: string
+          id: string
+          mission_key: string
+          period: string
+          relationship_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_by: string
+          coins: number
+          created_at?: string
+          id?: string
+          mission_key: string
+          period: string
+          relationship_id: string
+        }
+        Update: {
+          claimed_by?: string
+          coins?: number
+          created_at?: string
+          id?: string
+          mission_key?: string
+          period?: string
+          relationship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_mission_claims_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      couple_purchases: {
+        Row: {
+          confirmed_at: string | null
+          confirmed_by: string | null
+          cost: number
+          created_at: string
+          id: string
+          item_key: string
+          proposed_by: string
+          relationship_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          cost: number
+          created_at?: string
+          id?: string
+          item_key: string
+          proposed_by: string
+          relationship_id: string
+          status?: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          cost?: number
+          created_at?: string
+          id?: string
+          item_key?: string
+          proposed_by?: string
+          relationship_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_purchases_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_events: {
         Row: {
           body: string
@@ -1210,6 +1294,10 @@ export type Database = {
         Args: { _status: string; _user_id: string }
         Returns: undefined
       }
+      answer_couple_purchase: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
+      }
       can_access_entity: {
         Args: { _id: string; _type: string }
         Returns: boolean
@@ -1220,6 +1308,11 @@ export type Database = {
       }
       can_view_surprise_photo: { Args: { _name: string }; Returns: boolean }
       cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
+      claim_couple_mission: {
+        Args: { _key: string; _rel: string }
+        Returns: number
+      }
+      couple_balance: { Args: { _rel: string }; Returns: number }
       create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
       create_relationship: { Args: { _name: string }; Returns: string }
       current_relationship_id: {
@@ -1250,6 +1343,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      propose_couple_purchase: {
+        Args: { _item: string; _rel: string }
+        Returns: string
+      }
       require_approved: { Args: Record<PropertyKey, never>; Returns: undefined }
       respond_room_invite: {
         Args: { _accept: boolean; _id: string }
@@ -1260,6 +1357,7 @@ export type Database = {
         Args: { _a: string; _b: string }
         Returns: boolean
       }
+      shop_item_cost: { Args: { _item: string }; Returns: number }
       surprise_common_slots: {
         Args: { _a: string; _b: string; _rel: string }
         Returns: number[]

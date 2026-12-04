@@ -1,10 +1,14 @@
-export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf' | 'hammock' | 'telescope' | 'moon_table' | 'garden';
-export type RoomArea = 'quarto' | 'varanda';
+export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf' | 'hammock' | 'telescope' | 'moon_table' | 'garden' | 'grill' | 'swing' | 'pool' | 'pet_house';
+export type RoomArea = 'quarto' | 'varanda' | 'quintal';
 
 export const ROOM_AREAS: ReadonlyArray<{ key: RoomArea; label: string }> = [
   { key: 'quarto', label: '🛏️ Quarto' },
   { key: 'varanda', label: '🌙 Varanda das Estrelas' },
+  { key: 'quintal', label: '🌳 Quintal' },
 ];
+
+/** Areas that must be bought in the couple shop before anyone can stand there. */
+export const LOCKED_AREAS: Partial<Record<RoomArea, string>> = { quintal: 'quintal' };
 
 export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; area: RoomArea; label: string; status: string; x: number; y: number }> = [
   { key: 'bed', area: 'quarto', label: 'Cama', status: 'Descansando', x: 22, y: 76 },
@@ -16,6 +20,10 @@ export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; area: RoomArea; label: s
   { key: 'telescope', area: 'varanda', label: 'Telescópio', status: 'Olhando as estrelas', x: 76, y: 66 },
   { key: 'moon_table', area: 'varanda', label: 'Mesinha ao luar', status: 'Brindando ao luar', x: 54, y: 80 },
   { key: 'garden', area: 'varanda', label: 'Jardinzinho', status: 'Cuidando das plantas', x: 12, y: 82 },
+  { key: 'grill', area: 'quintal', label: 'Churrasqueira', status: 'Fazendo um churrasquinho', x: 16, y: 70 },
+  { key: 'swing', area: 'quintal', label: 'Balanço', status: 'No balanço', x: 42, y: 66 },
+  { key: 'pool', area: 'quintal', label: 'Piscininha', status: 'Na piscininha', x: 66, y: 82 },
+  { key: 'pet_house', area: 'quintal', label: 'Casinha do pet', status: 'Brincando com o pet', x: 87, y: 72 },
 ];
 
 export function spotArea(value?: string | null): RoomArea {
@@ -55,6 +63,10 @@ export const INVITE_TEXT: Record<RoomSpot, { ask: string; together: string }> = 
   telescope: { ask: 'Chamar para ver as estrelas', together: 'Vendo as estrelas juntos' },
   moon_table: { ask: 'Chamar para um brinde ao luar', together: 'Brinde a dois ao luar' },
   garden: { ask: 'Chamar para cuidar das plantas', together: 'Cuidando do jardim juntos' },
+  grill: { ask: 'Chamar para um churrasquinho', together: 'Churrasquinho a dois' },
+  swing: { ask: 'Chamar para o balanço', together: 'Balançando juntinhos' },
+  pool: { ask: 'Chamar para a piscininha', together: 'Refrescando juntos' },
+  pet_house: { ask: 'Chamar para brincar com o pet', together: 'Brincando com o pet juntos' },
 };
 
 export const TOUCHES = [
@@ -83,6 +95,9 @@ export function pendingInvite(events: RoomEvent[], me: string, now = Date.now())
     .filter(e => e.kind === 'invite' && e.sender_id !== me && !e.response && now - Date.parse(e.created_at) < INVITE_TTL_MS)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 }
+
+/** Touches that make both avatars act together when they share a spot. */
+export const GESTURES: Record<string, 'kiss' | 'hug' | 'cuddle'> = { '😘': 'kiss', '🤗': 'hug', '💆': 'cuddle' };
 
 export const SPOON = { key: 'spoon', emoji: '💤', label: 'Conchinha' } as const;
 

@@ -7,13 +7,15 @@ import { CoupleRoom } from '@/components/couple-room';
 import { RoomInteractions } from '@/components/room-interactions';
 import { useRoomLive } from '@/hooks/use-room-live';
 import { FridgeBoard } from '@/components/fridge-board';
+import { CoupleEconomy } from '@/components/couple-economy';
 import { AvatarCustomizer } from '@/components/avatar-customizer';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { resolveLook } from '@/lib/avatars';
 import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
-import { coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
+import { ownedPet } from '@/lib/economy';
+import { economyQuery, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
 
 export const Route = createFileRoute('/_authenticated/cantinho')({
   head: () => pageHead('Nosso Cantinho', 'O quartinho virtual do casal, com mini-avatares e atividades compartilhadas.'),
@@ -29,6 +31,7 @@ function Cantinho() {
   const room = useQuery({ ...coupleRoomQuery(rel ?? ''), enabled: !!rel });
   const styles = useQuery({ ...robotStylesQuery(rel ?? ''), enabled: !!rel });
   const events = useQuery({ ...roomEventsQuery(rel ?? ''), enabled: !!rel });
+  const economy = useQuery({ ...economyQuery(rel ?? ''), enabled: !!rel });
   const [busy, setBusy] = useState<RoomSpot | null>(null);
   const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
   const [, setTick] = useState(0);
@@ -38,10 +41,11 @@ function Cantinho() {
     if (row.kind === 'touch') { const t = touchInfo(row.body); setBurst({ key: Date.now(), emoji: t.emoji, target: 'me' }); toast(row.body === 'spoon' ? '💤 Seu par te abraçou de conchinha' : `${t.emoji} Seu par te mandou: ${t.label}`); }
     if (row.kind === 'fridge') toast('🧲 Seu par colou um recado na geladeira!');
     if (row.kind === 'invite') toast('💌 Seu par te chamou para ficar juntinho!');
+    if (row.kind === 'purchase') toast('🛍️ Seu par quer comprar algo na lojinha — confirme lá embaixo!');
   });
 
   if (!rel || data.members.length < 2) return <Empty title="Conectem-se primeiro" description="O Nosso Cantinho fica disponível quando vocês dois estão no mesmo relacionamento."><Button asChild><Link to="/meu-relacionamento">Meu relacionamento</Link></Button></Empty>;
-  if (avatars.isPending || room.isPending || styles.isPending || events.isPending) return <Loading />;
+  if (avatars.isPending || room.isPending || styles.isPending || events.isPending || economy.isPending) return <Loading />;
 
   const mine = avatars.data?.find(a => a.owner_id === uid);
   const partnerMember = data.members.find(m => m.user_id !== uid);
@@ -50,6 +54,8 @@ function Cantinho() {
   const myName = data.profile.name.split(' ')[0] ?? 'Você';
 
   const list = events.data ?? [];
+  const purchases = economy.data?.purchases ?? [];
+  const pet = ownedPet(purchases);
   const mySpot = resolveRoomSpot(room.data?.find(p => p.owner_id === uid)?.spot);
   const partnerSpot = room.data?.find(p => p.owner_id !== uid)?.spot;
   const spooning = isSpooning(list, room.data ?? []);
@@ -94,6 +100,8 @@ function Cantinho() {
         {...(burst ? { burst } : {})}
         togetherLabel={spooning ? 'Dormindo de conchinha 💤' : partnerSpot === mySpot ? INVITE_TEXT[mySpot].together : undefined}
         spooning={spooning}
+        unlocked={purchases.filter(p => p.status === 'owned').map(p => p.item_key)}
+        pet={pet}
       >
         <RoomInteractions
           mySpot={mySpot}
@@ -109,6 +117,10 @@ function Cantinho() {
           onRespond={(id, accept) => act(async () => { await respondRoomInvite(id, accept); await qc.invalidateQueries({ queryKey: ['couple-room', rel] }); }, accept ? 'Vocês estão juntinhos agora 💞' : undefined)}
         />
       </CoupleRoom>
+    </section>
+    <section className="analytics-section" id="missoes">
+      <div className="section-top"><div><p className="eyebrow">MISSÕES DO CASAL</p><h2>Moedinhas para ampliar a casa</h2><p>Cada missão feita junto rende moedinhas para liberar o Quintal e adotar um pet.</p></div></div>
+      <CoupleEconomy rel={rel} uid={uid} partnerName={partnerName} balance={economy.data?.balance ?? 0} claims={economy.data?.claims ?? []} purchases={purchases} />
     </section>
     <section className="analytics-section" id="geladeira">
       <div className="section-top"><div><p className="eyebrow">GELADEIRA DE RECADOS</p><h2>Bilhetinhos do casal</h2><p>Recados que ficam presos com ímã até vocês retirarem. Só vocês dois veem.</p></div></div>

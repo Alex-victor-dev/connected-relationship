@@ -50,3 +50,17 @@ describe('isSpooning', () => {
     expect(spoonCheck([ev('2026-01-01T10:00:00Z')], [bed('2026-01-01T09:00:00Z'), { spot: 'sofa', updated_at: '2026-01-01T09:00:00Z' }])).toBe(false);
   });
 });
+
+import { ownedPet, owns, weekStart } from '@/lib/economy';
+describe('couple economy', () => {
+  it('weeks start on Monday', () => {
+    expect(weekStart(new Date('2026-12-04T12:00:00Z'))).toBe('2026-11-30');
+    expect(weekStart(new Date('2026-11-30T01:00:00Z'))).toBe('2026-11-30');
+  });
+  it('only confirmed purchases count as owned', () => {
+    const list = [{ id: '1', item_key: 'pet_cat', cost: 120, status: 'proposed', proposed_by: 'a' }];
+    expect(ownedPet(list)).toBeUndefined();
+    expect(owns(list, 'pet_cat')).toBe(false);
+    expect(ownedPet([{ ...list[0]!, status: 'owned' }])?.emoji).toBe('🐱');
+  });
+});
