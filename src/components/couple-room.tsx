@@ -115,7 +115,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
         </button>)}
       </div>
       <div className={`room-scene area-${area}`}>
-        <svg className="room-scene-art" viewBox="0 0 960 620" role="group" aria-label={area === 'quarto' ? 'Quartinho virtual interativo do casal' : area === 'varanda' ? 'Varanda das Estrelas do casal' : 'Quintal do casal'}>
+        <svg className="room-scene-art" viewBox="0 0 960 620" role="group" aria-label={area === 'quarto' ? 'Quartinho virtual interativo do casal' : area === 'varanda' ? 'Varanda das Estrelas do casal' : area === 'mansao' ? 'Mansão com piscina do casal' : 'Quintal do casal'}>
           {area === 'quarto' ? <><rect width="960" height="620" className="room-wall" />
           <rect y="398" width="960" height="222" className="room-floor" />
           <path d="M0 398 H960" className="room-baseboard" />
@@ -229,6 +229,39 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
             <rect x="680" y="270" width="160" height="34" rx="14" className="room-metal balcony-scope" transform="rotate(-25 760 287)" />
             <path d="M760 300 L720 440 M760 300 L800 440 M760 300 V440" className="room-metal-line balcony-tripod" />
           </Furniture>
+        </> : area === 'mansao' ? <><g>
+            <rect width="960" height="620" className="mansion-sky" />
+            <circle cx="860" cy="80" r="40" className="yard-sun" />
+            <ellipse cx="200" cy="70" rx="80" ry="22" className="yard-cloud" />
+            <path d="M0 360 Q120 330 200 345 L200 380 H0 Z" className="mansion-palm-bush" />
+            <path d="M70 380 Q60 260 90 170" className="mansion-palm-trunk" /><path d="M90 170 Q40 150 10 190 M90 170 Q130 140 170 170 M90 170 Q70 120 40 110 M90 170 Q120 120 150 115" className="mansion-palm-leaf" />
+            <rect x="740" y="160" width="190" height="240" className="mansion-wing" />
+            <rect y="400" width="960" height="220" className="mansion-deck" />
+            <path d="M0 450 H960 M0 500 H960 M0 560 H960" className="balcony-deck-line" />
+          </g>
+          <Furniture spot="mansion_door" selected={mySpot === 'mansion_door'} busy={busy !== null} onMove={onMove} hit={{ x: 250, y: 90, width: 470, height: 310 }}>
+            <rect x="270" y="170" width="430" height="230" className="mansion-house" />
+            <rect x="250" y="150" width="470" height="26" className="mansion-roof" />
+            <rect x="360" y="100" width="250" height="56" className="mansion-house" /><rect x="350" y="90" width="270" height="14" className="mansion-roof" />
+            {[[290,200],[580,200],[290,290],[580,290],[385,115],[505,115]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="100" height={y === 115 ? 32 : 70} rx="4" className="mansion-glass" />)}
+            <rect x="440" y="300" width="90" height="100" rx="4" className="mansion-door" />
+          </Furniture>
+          <Furniture spot="big_pool" selected={mySpot === 'big_pool'} busy={busy !== null} onMove={onMove} hit={{ x: 260, y: 420, width: 520, height: 190 }}>
+            <rect x="280" y="440" width="480" height="150" rx="20" className="yard-pool-rim" />
+            <rect x="296" y="454" width="448" height="122" rx="14" className="mansion-pool" />
+            <path d="M320 490 Q350 478 380 490 T440 490 T500 490 M560 540 Q590 528 620 540 T680 540" className="yard-wave" />
+            <circle cx="660" cy="490" r="20" className="mansion-float" /><circle cx="660" cy="490" r="9" className="mansion-pool" />
+          </Furniture>
+          <Furniture spot="sunbed" selected={mySpot === 'sunbed'} busy={busy !== null} onMove={onMove} hit={{ x: 10, y: 380, width: 240, height: 230 }}>
+            <path d="M120 300 V470" className="room-metal-line" /><path d="M40 320 Q120 270 200 320 Z" className="mansion-umbrella" />
+            <rect x="30" y="500" width="90" height="22" rx="6" className="mansion-sunbed" /><path d="M30 500 L20 470" className="mansion-sunbed-back" />
+            <rect x="130" y="520" width="90" height="22" rx="6" className="mansion-sunbed" /><path d="M130 520 L120 490" className="mansion-sunbed-back" />
+          </Furniture>
+          <Furniture spot="pool_bar" selected={mySpot === 'pool_bar'} busy={busy !== null} onMove={onMove} hit={{ x: 780, y: 380, width: 175, height: 200 }}>
+            <path d="M790 420 L870 380 L950 420 Z" className="mansion-umbrella" />
+            <rect x="800" y="440" width="140" height="80" rx="8" className="room-wood" />
+            <path d="M830 432 V420 M828 420 Q832 410 836 420 M900 432 V418 M898 418 Q902 408 906 418" className="balcony-glass" />
+          </Furniture>
         </> : <><g>
             <rect width="960" height="620" className="yard-sky" />
             <circle cx="120" cy="90" r="46" className="yard-sun" />
@@ -303,7 +336,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
         {spooning && !gesture && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}
         {gesture && pairSpot && spotArea(pairSpot) === area && <div className="room-kiss-hearts" style={{ left: `${getRoomSpot(pairSpot).x}%`, top: `${getRoomSpot(pairSpot).y - 20}%` }} aria-hidden="true">{gesture.kind === 'kiss' ? <><span>💋</span><span>💗</span><span>💞</span></> : gesture.kind === 'hug' ? <><span>🤗</span><span>💞</span><span>💗</span></> : <><span>💆</span><span>✨</span><span>💗</span></>}</div>}
         {!gesture && sameSpot && spotArea(mySpot) === area && myPosition && partnerPosition && togetherLabel && <div className="room-together" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y + 5}%` }}>💞 {togetherLabel}</div>}
-        {isAreaLocked(area) && <div className="room-locked"><p>🔒 O Quintal ainda está fechado</p><small>Completem missões, juntem moedinhas e comprem na lojinha do casal logo abaixo.</small></div>}
+        {isAreaLocked(area) && <div className="room-locked"><p>🔒 {area === 'mansao' ? 'A Mansão ainda está fechada' : 'O Quintal ainda está fechado'}</p><small>Completem missões, juntem moedinhas e comprem na lojinha do casal logo abaixo.</small></div>}
       </div>
       <p className="room-scene-caption">Toque em um móvel para mudar seu boneco de lugar. Seu par vê a última posição que você salvou.</p>
     </div>

@@ -7,7 +7,7 @@ export const MISSIONS = [
   { key: 'talk', emoji: '💬', title: 'Bater papo', how: 'Mandar 5 falas no quartinho.', coins: 15 },
 ] as const;
 
-export type ShopItem = { key: string; emoji: string; title: string; description: string; cost: number; kind: 'area' | 'pet' | 'decor'; area?: 'quarto' | 'varanda' | 'quintal'; x?: number; y?: number };
+export type ShopItem = { key: string; emoji: string; title: string; description: string; cost: number; kind: 'area' | 'pet' | 'decor'; area?: 'quarto' | 'varanda' | 'quintal' | 'mansao'; x?: number; y?: number };
 /** Costs mirror public.shop_item_cost; the server price is the one charged. */
 export const SHOP: ShopItem[] = [
   { key: 'quintal', emoji: '🌳', title: 'Quintal', description: 'Churrasqueira, balanço, piscininha e casinha do pet.', cost: 150, kind: 'area' },

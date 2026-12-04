@@ -340,3 +340,20 @@
 .room-decor { position: absolute; z-index: 1; transform: translate(-50%, -50%); font-size: clamp(20px, 3.2vw, 38px); pointer-events: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .3)); }
 .room-frame-photo { display: block; width: clamp(44px, 7vw, 84px); aspect-ratio: 4 / 3; padding: 4px; background: #8b5a2b; border: 2px solid #d4a25a; border-radius: 4px; box-shadow: 0 4px 10px rgb(0 0 0 / .35); }
 .room-frame-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+
+.mansion-sky { fill: #7cc8f5; }
+.mansion-deck { fill: #d9b98a; }
+.mansion-house { fill: #f6f1e7; stroke: #c9bda6; stroke-width: 2; }
+.mansion-wing { fill: #ece4d3; }
+.mansion-roof { fill: #4a4f5c; }
+.mansion-glass { fill: #9fd8f0; stroke: #6a7a88; stroke-width: 2; }
+.mansion-door { fill: #8a5a34; }
+.mansion-pool { fill: #2fb7e8; }
+.mansion-float { fill: #ff6f91; }
+.mansion-umbrella { fill: #ff8a5b; }
+.mansion-sunbed { fill: #ffffff; stroke: #2f8fb8; stroke-width: 3; }
+.mansion-sunbed-back { stroke: #2f8fb8; stroke-width: 6; stroke-linecap: round; }
+.mansion-palm-trunk { stroke: #8b6a3e; stroke-width: 12; fill: none; stroke-linecap: round; }
+.mansion-palm-leaf { stroke: #3e9b4f; stroke-width: 10; fill: none; stroke-linecap: round; }
+.mansion-palm-bush { fill: #4caf63; }
+.room-pet.area-mansao { bottom: 22%; }

@@ -1,14 +1,15 @@
-export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf' | 'hammock' | 'telescope' | 'moon_table' | 'garden' | 'grill' | 'swing' | 'pool' | 'pet_house';
-export type RoomArea = 'quarto' | 'varanda' | 'quintal';
+export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf' | 'hammock' | 'telescope' | 'moon_table' | 'garden' | 'grill' | 'swing' | 'pool' | 'pet_house' | 'big_pool' | 'sunbed' | 'pool_bar' | 'mansion_door';
+export type RoomArea = 'quarto' | 'varanda' | 'quintal' | 'mansao';
 
 export const ROOM_AREAS: ReadonlyArray<{ key: RoomArea; label: string }> = [
   { key: 'quarto', label: '🛏️ Quarto' },
   { key: 'varanda', label: '🌙 Varanda das Estrelas' },
   { key: 'quintal', label: '🌳 Quintal' },
+  { key: 'mansao', label: '🏡 Mansão & Piscina' },
 ];
 
 /** Areas that must be bought in the couple shop before anyone can stand there. */
-export const LOCKED_AREAS: Partial<Record<RoomArea, string>> = { quintal: 'quintal' };
+export const LOCKED_AREAS: Partial<Record<RoomArea, string>> = { quintal: 'quintal', mansao: 'casa_grande' };
 
 export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; area: RoomArea; label: string; status: string; x: number; y: number }> = [
   { key: 'bed', area: 'quarto', label: 'Cama', status: 'Descansando', x: 22, y: 76 },
@@ -24,6 +25,10 @@ export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; area: RoomArea; label: s
   { key: 'swing', area: 'quintal', label: 'Balanço', status: 'No balanço', x: 42, y: 66 },
   { key: 'pool', area: 'quintal', label: 'Piscininha', status: 'Na piscininha', x: 66, y: 82 },
   { key: 'pet_house', area: 'quintal', label: 'Casinha do pet', status: 'Brincando com o pet', x: 87, y: 72 },
+  { key: 'mansion_door', area: 'mansao', label: 'Entrada da mansão', status: 'Curtindo a casa nova', x: 50, y: 52 },
+  { key: 'big_pool', area: 'mansao', label: 'Piscina grande', status: 'Boiando na piscina', x: 56, y: 82 },
+  { key: 'sunbed', area: 'mansao', label: 'Espreguiçadeiras', status: 'Tomando sol', x: 14, y: 80 },
+  { key: 'pool_bar', area: 'mansao', label: 'Bar da piscina', status: 'Tomando um drink', x: 88, y: 74 },
 ];
 
 export function spotArea(value?: string | null): RoomArea {
@@ -67,6 +72,10 @@ export const INVITE_TEXT: Record<RoomSpot, { ask: string; together: string }> = 
   swing: { ask: 'Chamar para o balanço', together: 'Balançando juntinhos' },
   pool: { ask: 'Chamar para a piscininha', together: 'Refrescando juntos' },
   pet_house: { ask: 'Chamar para brincar com o pet', together: 'Brincando com o pet juntos' },
+  big_pool: { ask: 'Chamar para um mergulho', together: 'Boiando juntinhos' },
+  sunbed: { ask: 'Chamar para tomar sol', together: 'Tomando sol a dois' },
+  pool_bar: { ask: 'Chamar para um drink', together: 'Brindando na piscina' },
+  mansion_door: { ask: 'Chamar para conhecer a casa', together: 'Curtindo a casa nova' },
 };
 
 export const TOUCHES = [
