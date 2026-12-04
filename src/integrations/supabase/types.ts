@@ -225,6 +225,43 @@ export type Database = {
           },
         ]
       }
+      couple_room_state: {
+        Row: {
+          owner_id: string
+          relationship_id: string
+          spot: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          owner_id: string
+          relationship_id: string
+          spot?: string
+          updated_at?: string
+        }
+        Update: {
+          owner_id?: string
+          relationship_id?: string
+          spot?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_room_state_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_room_state_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       evaluations: {
         Row: {
           area_id: string

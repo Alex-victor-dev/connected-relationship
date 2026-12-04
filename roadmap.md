@@ -12,3 +12,7 @@
 - [x] Verificar o novo visual e abertura dos detalhes com avaliações reais.
 - [x] Unir as figuras em um beijo romântico e validar os pontos do mapa.
 - [x] Integrar a Troca a Dois (Robôs da Surpresa) como tela nativa do casal.
+- [x] Etapa 1 do Nosso Cantinho: mini-avatares personalizáveis do casal.
+- [x] Etapa 2: cenário interativo e posições salvas no quartinho.
+- [ ] Etapa 3: sincronização em tempo real e interações a dois.
+- [ ] Etapa 4: geladeira de recados do casal.

@@ -63,3 +63,16 @@ export async function saveCoupleAvatar(rel: string, uid: string, v: import('@/li
   const { error } = await supabase.from('couple_avatars').upsert({ relationship_id: rel, owner_id: uid, ...v });
   if (error) throw new Error(error.message);
 }
+export const coupleRoomQuery = (rel: string) => ({
+  queryKey: ['couple-room', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('couple_room_state').select('owner_id,spot,updated_at').eq('relationship_id', rel);
+    if (error) throw error;
+    return data ?? [];
+  },
+  refetchInterval: 30_000,
+});
+export async function saveRoomSpot(rel: string, uid: string, spot: import('@/lib/room').RoomSpot) {
+  const { error } = await supabase.from('couple_room_state').upsert({ relationship_id: rel, owner_id: uid, spot, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
+}

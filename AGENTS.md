@@ -22,3 +22,4 @@
 - Robot nicknames, skins and accessories live in `surprise_robot_styles` (per owner and colour slot, readable by both partners) and resolve through `resolveStyle`, so gifts stay secret while looks are shared.
 - Gift reactions live on `surprise_gifts.reaction` and reach the partner only via `surprise_exchange_state` after opening, resolved through `resolveReaction`, so the reveal animation stays secret until then.
 - Couple mini-avatars live in `couple_avatars` (one row per member and relationship, both partners read, only the owner writes) and resolve through `resolveLook`, so the future virtual room reuses one look per person.
+- Virtual-room positions live in `couple_room_state` and use the pure spot configuration in `src/lib/room.ts`; elapsed activity describes the last saved position and never implies realtime presence before the live-sync stage.
