@@ -6,6 +6,7 @@ import { useRelationship } from '@/components/relationship-context';
 import { CoupleRoom } from '@/components/couple-room';
 import { RoomInteractions } from '@/components/room-interactions';
 import { useRoomLive } from '@/hooks/use-room-live';
+import { FridgeBoard } from '@/components/fridge-board';
 import { AvatarCustomizer } from '@/components/avatar-customizer';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ function Cantinho() {
   useRoomLive(rel, row => {
     if (row.sender_id === uid) return;
     if (row.kind === 'touch') { const t = touchInfo(row.body); setBurst({ key: Date.now(), emoji: t.emoji, target: 'me' }); toast(`${t.emoji} Seu par te mandou: ${t.label}`); }
+    if (row.kind === 'fridge') toast('🧲 Seu par colou um recado na geladeira!');
     if (row.kind === 'invite') toast('💌 Seu par te chamou para ficar juntinho!');
   });
 
@@ -102,6 +104,10 @@ function Cantinho() {
           onRespond={(id, accept) => act(async () => { await respondRoomInvite(id, accept); await qc.invalidateQueries({ queryKey: ['couple-room', rel] }); }, accept ? 'Vocês estão juntinhos agora 💞' : undefined)}
         />
       </CoupleRoom>
+    </section>
+    <section className="analytics-section" id="geladeira">
+      <div className="section-top"><div><p className="eyebrow">GELADEIRA DE RECADOS</p><h2>Bilhetinhos do casal</h2><p>Recados que ficam presos com ímã até vocês retirarem. Só vocês dois veem.</p></div></div>
+      <FridgeBoard rel={rel} uid={uid} myName={myName} partnerName={partnerName} />
     </section>
     <section className="analytics-section">
       <div className="section-top"><div><h2>Personalizar meu avatar</h2><p>As escolhas de cabelo, roupa e acessório aparecem no quartinho.</p></div></div>

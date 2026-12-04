@@ -15,4 +15,4 @@
 - [x] Etapa 1 do Nosso Cantinho: mini-avatares personalizáveis do casal.
 - [x] Etapa 2: cenário interativo e posições salvas no quartinho.
 - [x] Etapa 3: falas, convites para ficar juntinho, carinhos e atualização imediata no quartinho.
-- [ ] Etapa 4: geladeira de recados do casal.
+- [x] Etapa 4: geladeira de recados do casal.

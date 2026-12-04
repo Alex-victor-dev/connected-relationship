@@ -94,3 +94,20 @@ export async function saveRoomSpot(rel: string, uid: string, spot: import('@/lib
   const { error } = await supabase.from('couple_room_state').upsert({ relationship_id: rel, owner_id: uid, spot, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message);
 }
+export const fridgeNotesQuery = (rel: string) => ({
+  queryKey: ['couple-fridge', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('couple_fridge_notes').select('id,author_id,body,color,magnet,created_at')
+      .eq('relationship_id', rel).order('created_at', { ascending: false }).limit(60);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+export async function postFridgeNote(rel: string, uid: string, note: { body: string; color: string; magnet: string }) {
+  const { error } = await supabase.from('couple_fridge_notes').insert({ relationship_id: rel, author_id: uid, body: note.body.trim(), color: note.color, magnet: note.magnet });
+  if (error) throw new Error(error.message);
+}
+export async function removeFridgeNote(id: string) {
+  const { error } = await supabase.from('couple_fridge_notes').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}

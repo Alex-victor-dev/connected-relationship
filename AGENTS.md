@@ -24,3 +24,4 @@
 - Couple mini-avatars live in `couple_avatars` (one row per member and relationship, both partners read, only the owner writes) and resolve through `resolveLook`, so the future virtual room reuses one look per person.
 - Virtual-room positions live in `couple_room_state` and use the pure spot configuration in `src/lib/room.ts`; elapsed activity describes the last saved position and never implies realtime presence before the live-sync stage.
 - Couple room talk, invites and affection touches live in append-only `couple_room_events`; invites are answered only via `respond_room_invite`, which also moves the invitee, so nobody can accept for the partner.
+- Couple fridge notes live in `couple_fridge_notes` (members read/delete, author inserts) with looks resolved via `src/lib/fridge.ts`, so notes persist until removed and stay private to the couple.

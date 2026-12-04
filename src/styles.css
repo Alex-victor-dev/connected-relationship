@@ -193,3 +193,22 @@
 @keyframes room-pop { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes room-float { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .room-bubble, .room-together, .room-burst span { animation: none; } }
+.fridge-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.fridge-door { position: relative; min-height: 320px; padding: 28px 44px 28px 24px; border-radius: 22px; border: 1px solid var(--border); background: linear-gradient(160deg, #e7edf3, #c9d3de); box-shadow: inset 0 0 0 6px rgba(255,255,255,.35), 0 20px 40px -20px rgba(0,0,0,.6); }
+.fridge-handle { position: absolute; right: 14px; top: 40px; width: 10px; height: 120px; border-radius: 6px; background: linear-gradient(90deg, #9aa7b5, #eef2f6); }
+.fridge-empty { display: grid; place-items: center; min-height: 260px; text-align: center; color: #334155; font-size: 14px; }
+.fridge-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.fridge-note { position: relative; padding: 22px 14px 10px; border-radius: 4px; box-shadow: 0 8px 14px -8px rgba(0,0,0,.45); font-size: 14px; line-height: 1.35; transition: transform .2s; animation: fridge-pop .35s ease-out; }
+.fridge-note:hover { transform: rotate(0deg) scale(1.03) !important; }
+.fridge-note p { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; }
+.fridge-note footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; opacity: .75; }
+.fridge-note footer button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; }
+.fridge-note footer button:hover { background: rgba(0,0,0,.1); }
+.fridge-magnet { position: absolute; top: -10px; left: 50%; translate: -50% 0; font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.fridge-form { display: grid; gap: 8px; }
+.fridge-pick { display: flex; gap: 8px; }
+.fridge-swatch, .fridge-mag { width: 34px; height: 34px; border-radius: 999px; border: 2px solid transparent; display: grid; place-items: center; font-size: 18px; }
+.fridge-mag { background: var(--surface-glass); border-color: var(--border); }
+.fridge-swatch[aria-checked="true"], .fridge-mag[aria-checked="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent); }
+@keyframes fridge-pop { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+@media (max-width: 800px) { .fridge-layout { grid-template-columns: 1fr; } .fridge-door { padding: 24px 34px 20px 16px; } .fridge-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }

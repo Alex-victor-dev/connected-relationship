@@ -225,6 +225,52 @@ export type Database = {
           },
         ]
       }
+      couple_fridge_notes: {
+        Row: {
+          author_id: string
+          body: string
+          color: string
+          created_at: string
+          id: string
+          magnet: string
+          relationship_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          color?: string
+          created_at?: string
+          id?: string
+          magnet?: string
+          relationship_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          color?: string
+          created_at?: string
+          id?: string
+          magnet?: string
+          relationship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_fridge_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_fridge_notes_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_events: {
         Row: {
           body: string
