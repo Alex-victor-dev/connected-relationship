@@ -60,7 +60,8 @@ function Furniture({ spot, selected, busy, onMove, children, hit }: {
 }
 
 /** Interactive room: furniture and the accessible controls save the same self-declared position. */
-export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, spooning = false, movie = false, unlocked = [], pet, children }: {
+export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, spooning = false, movie = false, unlocked = [], pet, framePhoto, children }: {
+  framePhoto?: string | null | undefined;
   movie?: boolean;
   unlocked?: string[];
   pet?: { emoji: string; title: string } | undefined;
@@ -296,7 +297,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
           {area === 'varanda' && spotsUsed.has('garden') && <g className="room-plants-glow"><circle cx="60" cy="450" r="16" /><circle cx="138" cy="470" r="16" /></g>}
         </svg>
         {movie && area === 'quarto' && <><div className="room-tv" aria-hidden="true"><span>🎬</span></div><div className="room-tv-light" aria-hidden="true" /><div className="room-popcorn" aria-hidden="true">🍿</div></>}
-        {SHOP.filter(d => d.kind === 'decor' && d.area === area && unlocked.includes(d.key)).map(d => <div key={d.key} className="room-decor" style={{ left: `${d.x}%`, top: `${d.y}%` }} role="img" aria-label={d.title}>{d.emoji}</div>)}
+        {SHOP.filter(d => d.kind === 'decor' && d.area === area && unlocked.includes(d.key)).map(d => <div key={d.key} className="room-decor" style={{ left: `${d.x}%`, top: `${d.y}%` }} role="img" aria-label={d.title}>{d.key === 'decor_frame' && framePhoto ? <span className="room-frame-photo"><img src={framePhoto} alt="Foto do casal" /></span> : d.emoji}</div>)}
         {pet && <div className={`room-pet area-${area}`} aria-label={`Pet do casal: ${pet.title}`} role="img">{pet.emoji}</div>}
         {area === 'quarto' && people.some(p => p.position && getRoomSpot(gesture ? gesture.spot : p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
         {spooning && !gesture && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}

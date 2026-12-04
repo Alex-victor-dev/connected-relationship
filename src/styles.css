@@ -338,3 +338,5 @@
 @media (prefers-reduced-motion: reduce) { .room-person.in-hammock, .room-watering .can, .room-watering i, .room-tv, .room-popcorn, .room-plants-glow circle, .room-countdown.play { animation: none; } .room-person.in-hammock { transform: translate(-50%, -50%) rotate(-77deg); } .room-fridge-door { transition: none; } }
 
 .room-decor { position: absolute; z-index: 1; transform: translate(-50%, -50%); font-size: clamp(20px, 3.2vw, 38px); pointer-events: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .3)); }
+.room-frame-photo { display: block; width: clamp(44px, 7vw, 84px); aspect-ratio: 4 / 3; padding: 4px; background: #8b5a2b; border: 2px solid #d4a25a; border-radius: 4px; box-shadow: 0 4px 10px rgb(0 0 0 / .35); }
+.room-frame-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }

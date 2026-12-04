@@ -139,3 +139,19 @@ export async function answerPurchase(id: string, accept: boolean) {
   const { error } = await supabase.rpc('answer_couple_purchase', { _id: id, _accept: accept });
   if (error) throw new Error(error.message);
 }
+
+/** Couple picture for the shop frame, stored privately at couple-frame/<rel>/frame. */
+export const frameQuery = (rel: string) => ({
+  queryKey: ['couple-frame', rel],
+  queryFn: async () => {
+    const { data: files } = await supabase.storage.from('couple-frame').list(rel);
+    if (!files?.some(f => f.name === 'frame')) return null;
+    const { data } = await supabase.storage.from('couple-frame').createSignedUrl(`${rel}/frame`, 3600);
+    return data?.signedUrl ?? null;
+  },
+});
+export async function uploadFramePhoto(rel: string, file: File) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) throw new Error('Use uma foto JPG, PNG ou WebP de até 5 MB.');
+  const { error } = await supabase.storage.from('couple-frame').upload(`${rel}/frame`, file, { upsert: true, contentType: file.type });
+  if (error) throw new Error(error.message);
+}

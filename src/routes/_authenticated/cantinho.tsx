@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button';
 import { resolveLook } from '@/lib/avatars';
 import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, movieBody, movieSession, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
-import { ownedPet } from '@/lib/economy';
-import { economyQuery, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
+import { ownedPet, owns } from '@/lib/economy';
+import { economyQuery, frameQuery, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
 
 export const Route = createFileRoute('/_authenticated/cantinho')({
   head: () => pageHead('Nosso Cantinho', 'O quartinho virtual do casal, com mini-avatares e atividades compartilhadas.'),
@@ -32,6 +32,7 @@ function Cantinho() {
   const styles = useQuery({ ...robotStylesQuery(rel ?? ''), enabled: !!rel });
   const events = useQuery({ ...roomEventsQuery(rel ?? ''), enabled: !!rel });
   const economy = useQuery({ ...economyQuery(rel ?? ''), enabled: !!rel });
+  const frame = useQuery({ ...frameQuery(rel ?? ''), enabled: !!rel });
   const [busy, setBusy] = useState<RoomSpot | null>(null);
   const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
   const [, setTick] = useState(0);
@@ -106,6 +107,7 @@ function Cantinho() {
         movie={!!movie}
         unlocked={purchases.filter(p => p.status === 'owned').map(p => p.item_key)}
         pet={pet}
+        framePhoto={frame.data}
       >
         <RoomInteractions
           mySpot={mySpot}
@@ -127,6 +129,10 @@ function Cantinho() {
     </section>
     <section className="analytics-section" id="missoes">
       <div className="section-top"><div><p className="eyebrow">MISSÕES DO CASAL</p><h2>Moedinhas para ampliar a casa</h2><p>Cada missão feita junto rende moedinhas para liberar o Quintal e adotar um pet.</p></div></div>
+      {owns(purchases, 'decor_frame') && <label className="economy-pending mb-4 block cursor-pointer" role="status">
+        <strong>🖼️ Quadro do casal:</strong> {frame.data ? 'Trocar a foto do quadro' : 'Escolher a foto de vocês para o quadro'} — só vocês dois veem.
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadFramePhoto(rel, f).then(() => qc.invalidateQueries({ queryKey: ['couple-frame', rel] })).then(() => toast.success('Foto colocada no quadro 🖼️'), err => toast.error((err as Error).message)); }} />
+      </label>}
       <CoupleEconomy rel={rel} uid={uid} partnerName={partnerName} balance={economy.data?.balance ?? 0} claims={economy.data?.claims ?? []} purchases={purchases} />
     </section>
     <section className="analytics-section" id="geladeira">
