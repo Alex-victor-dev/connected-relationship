@@ -14,5 +14,5 @@
 - [x] Integrar a Troca a Dois (Robôs da Surpresa) como tela nativa do casal.
 - [x] Etapa 1 do Nosso Cantinho: mini-avatares personalizáveis do casal.
 - [x] Etapa 2: cenário interativo e posições salvas no quartinho.
-- [ ] Etapa 3: sincronização em tempo real e interações a dois.
+- [x] Etapa 3: falas, convites para ficar juntinho, carinhos e atualização imediata no quartinho.
 - [ ] Etapa 4: geladeira de recados do casal.

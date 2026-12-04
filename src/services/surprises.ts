@@ -72,6 +72,24 @@ export const coupleRoomQuery = (rel: string) => ({
   },
   refetchInterval: 30_000,
 });
+export const roomEventsQuery = (rel: string) => ({
+  queryKey: ['couple-room-events', rel],
+  queryFn: async () => {
+    const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const { data, error } = await supabase.from('couple_room_events').select('id,sender_id,kind,spot,body,response,created_at')
+      .eq('relationship_id', rel).gte('created_at', since).order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+export async function sendRoomEvent(rel: string, uid: string, event: { kind: 'say' | 'invite' | 'touch'; spot?: string; body?: string }) {
+  const { error } = await supabase.from('couple_room_events').insert({ relationship_id: rel, sender_id: uid, kind: event.kind, spot: event.spot ?? null, body: event.body ?? '' });
+  if (error) throw new Error(error.message);
+}
+export async function respondRoomInvite(id: string, accept: boolean) {
+  const { error } = await supabase.rpc('respond_room_invite', { _id: id, _accept: accept });
+  if (error) throw new Error(error.message);
+}
 export async function saveRoomSpot(rel: string, uid: string, spot: import('@/lib/room').RoomSpot) {
   const { error } = await supabase.from('couple_room_state').upsert({ relationship_id: rel, owner_id: uid, spot, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message);

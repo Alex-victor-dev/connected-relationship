@@ -18,3 +18,19 @@ describe('couple room positions', () => {
     expect(formatRoomActivity(null, now)).toBe('Sem posição salva');
   });
 });
+
+import { latestBubble, pendingInvite, type RoomEvent } from '@/lib/room';
+describe('room interactions', () => {
+  const now = Date.parse('2026-12-04T03:00:00.000Z');
+  const ev = (p: Partial<RoomEvent>): RoomEvent => ({ id: 'x', sender_id: 'a', kind: 'invite', spot: 'bed', body: '', response: null, created_at: '2026-12-04T02:50:00.000Z', ...p });
+  it('shows only invites from the partner that are unanswered and not expired', () => {
+    expect(pendingInvite([ev({})], 'b', now)?.id).toBe('x');
+    expect(pendingInvite([ev({})], 'a', now)).toBeUndefined();
+    expect(pendingInvite([ev({ response: 'accepted' })], 'b', now)).toBeUndefined();
+    expect(pendingInvite([ev({ created_at: '2026-12-04T00:30:00.000Z' })], 'b', now)).toBeUndefined();
+  });
+  it('hides speech bubbles older than 30 minutes', () => {
+    expect(latestBubble([ev({ kind: 'say', body: 'oi' })], 'a', now)?.body).toBe('oi');
+    expect(latestBubble([ev({ kind: 'say', body: 'oi', created_at: '2026-12-04T02:00:00.000Z' })], 'a', now)).toBeUndefined();
+  });
+});

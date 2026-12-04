@@ -30,3 +30,42 @@ export function formatRoomActivity(value?: string | null, now = Date.now()): str
   const days = Math.floor(hours / 24);
   return days === 1 ? 'há 1 dia' : `há ${days} dias`;
 }
+
+export const INVITE_TEXT: Record<RoomSpot, { ask: string; together: string }> = {
+  bed: { ask: 'Chamar para deitar junto', together: 'Deitadinhos juntos' },
+  sofa: { ask: 'Chamar para sentar no sofá junto', together: 'Juntinhos no sofá' },
+  kitchen: { ask: 'Chamar para beliscar algo junto', together: 'Cozinhando juntos' },
+  desk: { ask: 'Chamar para trabalhar junto', together: 'Trabalhando lado a lado' },
+  shelf: { ask: 'Chamar para brincar com os robôs', together: 'Brincando com os robôs' },
+};
+
+export const TOUCHES = [
+  { key: 'kiss', emoji: '😘', label: 'Beijinho' },
+  { key: 'hug', emoji: '🤗', label: 'Abraço' },
+  { key: 'cuddle', emoji: '💆', label: 'Cafuné' },
+] as const;
+
+export const QUICK_PHRASES = ['Tô com saudade 💕', 'Vem cá, amor', 'Pensando em você', 'Que dia cansativo…'];
+
+export type RoomEvent = { id: string; sender_id: string; kind: string; spot: string | null; body: string; response: string | null; created_at: string };
+
+/** A speech bubble lasts 30 minutes, so old phrases do not look like something said now. */
+export const BUBBLE_TTL_MS = 30 * 60_000;
+/** Invites expire after 2 hours without an answer. */
+export const INVITE_TTL_MS = 2 * 60 * 60_000;
+
+export function latestBubble(events: RoomEvent[], sender: string, now = Date.now()) {
+  const say = events.filter(e => e.kind === 'say' && e.sender_id === sender).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return say && now - Date.parse(say.created_at) < BUBBLE_TTL_MS ? say : undefined;
+}
+
+/** The newest unanswered, unexpired invite another member sent to me. */
+export function pendingInvite(events: RoomEvent[], me: string, now = Date.now()) {
+  return events
+    .filter(e => e.kind === 'invite' && e.sender_id !== me && !e.response && now - Date.parse(e.created_at) < INVITE_TTL_MS)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+}
+
+export function touchInfo(key: string) {
+  return TOUCHES.find(t => t.key === key) ?? TOUCHES[0];
+}

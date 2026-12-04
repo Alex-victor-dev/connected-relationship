@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useRelationship } from '@/components/relationship-context';
 import { CoupleRoom } from '@/components/couple-room';
+import { RoomInteractions } from '@/components/room-interactions';
+import { useRoomLive } from '@/hooks/use-room-live';
 import { AvatarCustomizer } from '@/components/avatar-customizer';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { resolveLook } from '@/lib/avatars';
-import { getRoomSpot, type RoomSpot } from '@/lib/room';
+import { getRoomSpot, INVITE_TEXT, latestBubble, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
-import { coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, saveRoomSpot } from '@/services/surprises';
+import { coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
 
 export const Route = createFileRoute('/_authenticated/cantinho')({
   head: () => pageHead('Nosso Cantinho', 'O quartinho virtual do casal, com mini-avatares e atividades compartilhadas.'),
@@ -25,16 +27,35 @@ function Cantinho() {
   const avatars = useQuery({ ...coupleAvatarsQuery(rel ?? ''), enabled: !!rel });
   const room = useQuery({ ...coupleRoomQuery(rel ?? ''), enabled: !!rel });
   const styles = useQuery({ ...robotStylesQuery(rel ?? ''), enabled: !!rel });
+  const events = useQuery({ ...roomEventsQuery(rel ?? ''), enabled: !!rel });
   const [busy, setBusy] = useState<RoomSpot | null>(null);
+  const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
+  const [, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick(n => n + 1), 60_000); return () => clearInterval(t); }, []);
+  useRoomLive(rel, row => {
+    if (row.sender_id === uid) return;
+    if (row.kind === 'touch') { const t = touchInfo(row.body); setBurst({ key: Date.now(), emoji: t.emoji, target: 'me' }); toast(`${t.emoji} Seu par te mandou: ${t.label}`); }
+    if (row.kind === 'invite') toast('💌 Seu par te chamou para ficar juntinho!');
+  });
 
   if (!rel || data.members.length < 2) return <Empty title="Conectem-se primeiro" description="O Nosso Cantinho fica disponível quando vocês dois estão no mesmo relacionamento."><Button asChild><Link to="/meu-relacionamento">Meu relacionamento</Link></Button></Empty>;
-  if (avatars.isPending || room.isPending || styles.isPending) return <Loading />;
+  if (avatars.isPending || room.isPending || styles.isPending || events.isPending) return <Loading />;
 
   const mine = avatars.data?.find(a => a.owner_id === uid);
   const partnerMember = data.members.find(m => m.user_id !== uid);
   const partnerRow = avatars.data?.find(a => a.owner_id === partnerMember?.user_id);
   const partnerName = partnerMember?.profiles?.name?.split(' ')[0] ?? 'Seu par';
   const myName = data.profile.name.split(' ')[0] ?? 'Você';
+
+  const list = events.data ?? [];
+  const mySpot = resolveRoomSpot(room.data?.find(p => p.owner_id === uid)?.spot);
+  const partnerSpot = room.data?.find(p => p.owner_id !== uid)?.spot;
+  const invite = pendingInvite(list, uid);
+  const sentInvite = list.find(e => e.kind === 'invite' && e.sender_id === uid && !e.response && Date.now() - Date.parse(e.created_at) < 2 * 3600_000);
+  const refreshEvents = () => qc.invalidateQueries({ queryKey: ['couple-room-events', rel] });
+  async function act(fn: () => Promise<void>, ok?: string) {
+    try { await fn(); await refreshEvents(); if (ok) toast.success(ok); } catch (error) { toast.error((error as Error).message); }
+  }
 
   async function move(spot: RoomSpot) {
     setBusy(spot);
@@ -65,7 +86,22 @@ function Cantinho() {
         styles={styles.data ?? []}
         busy={busy}
         onMove={spot => void move(spot)}
-      />
+        bubbles={{ me: latestBubble(list, uid)?.body, partner: partnerMember ? latestBubble(list, partnerMember.user_id)?.body : undefined }}
+        {...(burst ? { burst } : {})}
+        togetherLabel={partnerSpot === mySpot ? INVITE_TEXT[mySpot].together : undefined}
+      >
+        <RoomInteractions
+          mySpot={mySpot}
+          myName={myName}
+          partnerName={partnerName}
+          {...(invite ? { invite } : {})}
+          {...(sentInvite ? { sentInvite } : {})}
+          onSay={text => act(() => sendRoomEvent(rel, uid, { kind: 'say', body: text }))}
+          onInvite={() => act(() => sendRoomEvent(rel, uid, { kind: 'invite', spot: mySpot }), `Convite enviado para ${partnerName}.`)}
+          onTouch={key => act(async () => { await sendRoomEvent(rel, uid, { kind: 'touch', body: key }); const t = touchInfo(key); setBurst({ key: Date.now(), emoji: t.emoji, target: 'partner' }); }, `${touchInfo(key).label} enviado 💗`)}
+          onRespond={(id, accept) => act(async () => { await respondRoomInvite(id, accept); await qc.invalidateQueries({ queryKey: ['couple-room', rel] }); }, accept ? 'Vocês estão juntinhos agora 💞' : undefined)}
+        />
+      </CoupleRoom>
     </section>
     <section className="analytics-section">
       <div className="section-top"><div><h2>Personalizar meu avatar</h2><p>As escolhas de cabelo, roupa e acessório aparecem no quartinho.</p></div></div>

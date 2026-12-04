@@ -225,6 +225,58 @@ export type Database = {
           },
         ]
       }
+      couple_room_events: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          relationship_id: string
+          responded_at: string | null
+          response: string | null
+          sender_id: string
+          spot: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          relationship_id: string
+          responded_at?: string | null
+          response?: string | null
+          sender_id: string
+          spot?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          relationship_id?: string
+          responded_at?: string | null
+          response?: string | null
+          sender_id?: string
+          spot?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_room_events_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_room_events_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_state: {
         Row: {
           owner_id: string
@@ -1153,6 +1205,10 @@ export type Database = {
         Returns: undefined
       }
       require_approved: { Args: Record<PropertyKey, never>; Returns: undefined }
+      respond_room_invite: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
+      }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
       shares_relationship: {
         Args: { _a: string; _b: string }

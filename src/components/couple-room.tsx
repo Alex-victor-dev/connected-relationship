@@ -51,7 +51,7 @@ function Furniture({ spot, selected, busy, onMove, children, hit }: {
 }
 
 /** Interactive room: furniture and the accessible controls save the same self-declared position. */
-export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove }: {
+export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, children }: {
   uid: string;
   myLook: AvatarLook;
   partnerLook: AvatarLook;
@@ -62,6 +62,10 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
   styles: SavedStyle[];
   busy: RoomSpot | null;
   onMove: (spot: RoomSpot) => void;
+  bubbles?: { me?: string | undefined; partner?: string | undefined };
+  burst?: { key: number; emoji: string; target: 'me' | 'partner' };
+  togetherLabel?: string | undefined;
+  children?: ReactNode;
 }) {
   const myPosition = positions.find(p => p.owner_id === uid);
   const partnerPosition = positions.find(p => p.owner_id !== uid);
@@ -157,15 +161,19 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
             className={`room-person ${person.customized ? '' : 'not-customized'}`}
             style={{ left: `${spot.x + offset}%`, top: `${spot.y}%` }}
           >
+            {(index === 0 ? bubbles.me : bubbles.partner) && <div className="room-bubble" role="status">{index === 0 ? bubbles.me : bubbles.partner}</div>}
+            {burst && burst.target === (index === 0 ? 'me' : 'partner') && <div key={burst.key} className="room-burst" aria-hidden="true"><span>{burst.emoji}</span><span>💗</span><span>{burst.emoji}</span></div>}
             <MiniAvatar look={person.look} title={`Avatar de ${person.name}`} />
             <figcaption>{person.name}</figcaption>
           </figure>;
         })}
+        {sameSpot && myPosition && partnerPosition && togetherLabel && <div className="room-together" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y + 5}%` }}>💞 {togetherLabel}</div>}
       </div>
       <p className="room-scene-caption">Toque em um móvel para mudar seu boneco de lugar. Seu par vê a última posição que você salvou.</p>
     </div>
 
     <aside className="room-sidebar" aria-label="Posições do casal">
+      {children}
       <section className="room-panel">
         <p className="eyebrow">NO QUARTINHO</p>
         <div className="room-presence-list">
