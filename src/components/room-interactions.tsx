@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { Heart, LoaderCircle, MessageCircle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getRoomSpot, INVITE_TEXT, QUICK_PHRASES, TOUCHES, type RoomEvent, type RoomSpot } from '@/lib/room';
+import { getRoomSpot, INVITE_TEXT, QUICK_PHRASES, SPOON, TOUCHES, type RoomEvent, type RoomSpot } from '@/lib/room';
 
 /** Talk, invite and affection controls; every action is persisted as a couple room event. */
-export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvite, onSay, onInvite, onTouch, onRespond }: {
+export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvite, canSpoon = false, spooning = false, onSay, onInvite, onTouch, onRespond }: {
   mySpot: RoomSpot;
   partnerName: string;
   myName: string;
   invite?: RoomEvent;
   sentInvite?: RoomEvent;
+  canSpoon?: boolean;
+  spooning?: boolean;
   onSay: (text: string) => Promise<void>;
   onInvite: () => Promise<void>;
   onTouch: (key: string) => Promise<void>;
@@ -54,6 +56,9 @@ export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvi
         {busy === 'invite' ? <LoaderCircle className="animate-spin" /> : <Heart />}{INVITE_TEXT[mySpot].ask}
       </Button>
       {sentInvite && <p className="form-note mt-2">Convite enviado — aguardando {partnerName} responder.</p>}
+      {canSpoon && <Button className="w-full mt-2" variant={spooning ? 'outline' : 'default'} disabled={busy !== null || spooning} onClick={() => void run(SPOON.key, () => onTouch(SPOON.key))}>
+        {busy === SPOON.key ? <LoaderCircle className="animate-spin" /> : <span aria-hidden="true">🥄</span>}{spooning ? 'Dormindo de conchinha 💤' : 'Dormir de conchinha'}
+      </Button>}
       <div className="room-touches">
         {TOUCHES.map(t => <Button key={t.key} variant="outline" disabled={busy !== null} onClick={() => void run(t.key, () => onTouch(t.key))}><span aria-hidden="true">{t.emoji}</span>{t.label}</Button>)}
       </div>

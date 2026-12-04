@@ -192,7 +192,20 @@
 .room-touches button { padding-inline: 4px; font-size: 12px; }
 @keyframes room-pop { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes room-float { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px) scale(1.2); } }
-@media (prefers-reduced-motion: reduce) { .room-bubble, .room-together, .room-burst span { animation: none; } }
+.room-person.lying { transform: translate(-50%, -50%) rotate(-90deg); }
+.room-person.lying figcaption, .room-person.kissing figcaption { opacity: 0; }
+.room-person.lying .room-bubble { transform: rotate(90deg); }
+.room-person.kissing { transition: left .6s ease, transform .6s ease; }
+.room-person.kiss-left { transform: translate(-50%, -88%) rotate(10deg); }
+.room-person.kiss-right { transform: translate(-50%, -88%) rotate(-10deg); }
+.room-blanket-over { position: absolute; z-index: 4; left: 21.5%; top: 55%; width: 11.5%; height: 15.5%; border-radius: 14px 22px 18px 14px; background: linear-gradient(160deg, oklch(.62 .09 190), oklch(.48 .08 200)); box-shadow: inset 0 3px 0 oklch(.75 .08 190 / .6); pointer-events: none; }
+.room-zzz { position: absolute; left: 15%; top: 44%; z-index: 5; pointer-events: none; color: oklch(.9 .05 200); font-weight: 800; }
+.room-zzz span { position: absolute; animation: room-float 2.6s ease-out infinite; }
+.room-zzz span:nth-child(2) { left: 12px; font-size: 1.15em; animation-delay: .8s; } .room-zzz span:nth-child(3) { left: 24px; font-size: 1.35em; animation-delay: 1.6s; }
+.room-kiss-hearts { position: absolute; z-index: 6; transform: translateX(-50%); display: flex; gap: 4px; pointer-events: none; }
+.room-kiss-hearts span { font-size: 22px; animation: room-float 2.4s ease-out forwards; }
+.room-kiss-hearts span:nth-child(2) { animation-delay: .25s; } .room-kiss-hearts span:nth-child(3) { animation-delay: .5s; }
+@media (prefers-reduced-motion: reduce) { .room-bubble, .room-together, .room-burst span, .room-zzz span, .room-kiss-hearts span { animation: none; } .room-person { transition: none; } }
 .fridge-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
 .fridge-door { position: relative; min-height: 320px; padding: 28px 44px 28px 24px; border-radius: 22px; border: 1px solid var(--border); background: linear-gradient(160deg, #e7edf3, #c9d3de); box-shadow: inset 0 0 0 6px rgba(255,255,255,.35), 0 20px 40px -20px rgba(0,0,0,.6); }
 .fridge-handle { position: absolute; right: 14px; top: 40px; width: 10px; height: 120px; border-radius: 6px; background: linear-gradient(90deg, #9aa7b5, #eef2f6); }

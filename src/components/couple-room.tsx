@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BedDouble, Bot, BriefcaseBusiness, LoaderCircle, Refrigerator, Sofa } from 'lucide-react';
 import { MiniAvatar } from '@/components/mini-avatar';
@@ -51,7 +51,7 @@ function Furniture({ spot, selected, busy, onMove, children, hit }: {
 }
 
 /** Interactive room: furniture and the accessible controls save the same self-declared position. */
-export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, children }: {
+export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, spooning = false, children }: {
   uid: string;
   myLook: AvatarLook;
   partnerLook: AvatarLook;
@@ -65,6 +65,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
   bubbles?: { me?: string | undefined; partner?: string | undefined };
   burst?: { key: number; emoji: string; target: 'me' | 'partner' };
   togetherLabel?: string | undefined;
+  spooning?: boolean;
   children?: ReactNode;
 }) {
   const myPosition = positions.find(p => p.owner_id === uid);
@@ -74,7 +75,14 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
     { id: 'partner', name: partnerName, look: partnerLook, customized: partnerCustomized, ...(partnerPosition ? { position: partnerPosition } : {}) },
   ];
   const mySpot = resolveRoomSpot(myPosition?.spot);
-  const sameSpot = resolveRoomSpot(partnerPosition?.spot) === mySpot;
+  const sameSpot = !!myPosition && !!partnerPosition && resolveRoomSpot(partnerPosition.spot) === mySpot;
+  const [kissing, setKissing] = useState(false);
+  useEffect(() => {
+    if (!burst || burst.emoji !== '😘' || !sameSpot) return;
+    setKissing(true);
+    const t = setTimeout(() => setKissing(false), 2800);
+    return () => clearTimeout(t);
+  }, [burst?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div className="room-layout">
     <div>
@@ -155,18 +163,26 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
 
         {people.map((person, index) => {
           const spot = getRoomSpot(person.position?.spot);
-          const offset = sameSpot ? (index === 0 ? -8 : 8) : 0;
+          const lying = !!person.position && spot.key === 'bed';
+          // Lying: head on the pillow, side by side; spooning or kissing in bed brings them close together.
+          const close = sameSpot && (spooning || kissing);
+          const left = lying ? (close ? (index === 0 ? 20.5 : 22) : 21) : spot.x + (sameSpot ? (kissing ? (index === 0 ? -3.4 : 3.4) : (index === 0 ? -8 : 8)) : 0);
+          const top = lying ? (close ? (index === 0 ? 59.5 : 64.5) : sameSpot ? (index === 0 ? 58 : 67) : 62) : spot.y;
+          const pose = lying ? (spooning ? 'lying spoon' : 'lying') : kissing ? `kissing kiss-${index === 0 ? 'left' : 'right'}` : '';
           return <figure
             key={person.id}
-            className={`room-person ${person.customized ? '' : 'not-customized'}`}
-            style={{ left: `${spot.x + offset}%`, top: `${spot.y}%` }}
+            className={`room-person ${pose} ${person.customized ? '' : 'not-customized'}`}
+            style={{ left: `${left}%`, top: `${top}%`, zIndex: lying && spooning ? 3 - index : undefined }}
           >
             {(index === 0 ? bubbles.me : bubbles.partner) && <div className="room-bubble" role="status">{index === 0 ? bubbles.me : bubbles.partner}</div>}
-            {burst && burst.target === (index === 0 ? 'me' : 'partner') && <div key={burst.key} className="room-burst" aria-hidden="true"><span>{burst.emoji}</span><span>💗</span><span>{burst.emoji}</span></div>}
-            <MiniAvatar look={person.look} title={`Avatar de ${person.name}`} />
+            {burst && !kissing && burst.target === (index === 0 ? 'me' : 'partner') && <div key={burst.key} className="room-burst" aria-hidden="true"><span>{burst.emoji}</span><span>💗</span><span>{burst.emoji}</span></div>}
+            <MiniAvatar look={person.look} title={`Avatar de ${person.name}`} mood={kissing && sameSpot ? 'kiss' : spooning && lying ? 'sleep' : 'default'} />
             <figcaption>{person.name}</figcaption>
           </figure>;
         })}
+        {people.some(p => p.position && getRoomSpot(p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
+        {spooning && !kissing && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}
+        {kissing && <div className="room-kiss-hearts" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y - 20}%` }} aria-hidden="true"><span>💋</span><span>💗</span><span>💞</span></div>}
         {sameSpot && myPosition && partnerPosition && togetherLabel && <div className="room-together" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y + 5}%` }}>💞 {togetherLabel}</div>}
       </div>
       <p className="room-scene-caption">Toque em um móvel para mudar seu boneco de lugar. Seu par vê a última posição que você salvou.</p>

@@ -66,6 +66,16 @@ export function pendingInvite(events: RoomEvent[], me: string, now = Date.now())
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 }
 
+export const SPOON = { key: 'spoon', emoji: '💤', label: 'Conchinha' } as const;
+
 export function touchInfo(key: string) {
+  if (key === SPOON.key) return SPOON;
   return TOUCHES.find(t => t.key === key) ?? TOUCHES[0];
+}
+
+/** Spooning holds while both are on the bed and nobody moved after the latest spoon touch. */
+export function isSpooning(events: RoomEvent[], positions: { spot: string; updated_at: string }[]) {
+  if (positions.length < 2 || positions.some(p => p.spot !== 'bed')) return false;
+  const spoon = events.filter(e => e.kind === 'touch' && e.body === SPOON.key).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return !!spoon && positions.every(p => Date.parse(p.updated_at) <= Date.parse(spoon.created_at));
 }

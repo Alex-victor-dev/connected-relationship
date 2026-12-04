@@ -34,3 +34,18 @@ describe('room interactions', () => {
     expect(latestBubble([ev({ kind: 'say', body: 'oi', created_at: '2026-12-04T02:00:00.000Z' })], 'a', now)).toBeUndefined();
   });
 });
+
+import { isSpooning as spoonCheck } from '@/lib/room';
+describe('isSpooning', () => {
+  const ev = (created_at: string) => ({ id: '1', sender_id: 'a', kind: 'touch', spot: null, body: 'spoon', response: null, created_at });
+  const bed = (updated_at: string) => ({ spot: 'bed', updated_at });
+  it('holds when both are on the bed and nobody moved since', () => {
+    expect(spoonCheck([ev('2026-01-01T10:00:00Z')], [bed('2026-01-01T09:00:00Z'), bed('2026-01-01T09:30:00Z')])).toBe(true);
+  });
+  it('ends when someone moves after the spoon', () => {
+    expect(spoonCheck([ev('2026-01-01T10:00:00Z')], [bed('2026-01-01T09:00:00Z'), bed('2026-01-01T11:00:00Z')])).toBe(false);
+  });
+  it('needs both on the bed', () => {
+    expect(spoonCheck([ev('2026-01-01T10:00:00Z')], [bed('2026-01-01T09:00:00Z'), { spot: 'sofa', updated_at: '2026-01-01T09:00:00Z' }])).toBe(false);
+  });
+});

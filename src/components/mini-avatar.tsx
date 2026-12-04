@@ -4,7 +4,7 @@ function shade(hex: string, f: number) {
   return `rgb(${c(16)},${c(8)},${c(0)})`;
 }
 /** Chibi-style couple avatar drawn from a look; purely decorative pieces swap by key. */
-export function MiniAvatar({ look, className, title }: { look: AvatarLook; className?: string; title?: string }) {
+export function MiniAvatar({ look, className, title, mood = 'default' }: { look: AvatarLook; className?: string; title?: string; mood?: 'default' | 'sleep' | 'kiss' }) {
   const skin = SKIN_TONES[look.skin]; const hair = HAIR_COLORS[look.hair_color]; const cloth = OUTFIT_COLORS[look.outfit_color];
   const clothDark = shade(cloth, .72); const hairDark = shade(hair, .75);
   const back = { long: <path d="M28 52 Q26 100 34 112 L86 112 Q94 100 92 52 Z" fill={hair} />, wavy: <path d="M30 52 Q24 80 32 92 Q28 98 36 100 L84 100 Q92 98 88 92 Q96 80 90 52 Z" fill={hair} />,
@@ -35,10 +35,14 @@ export function MiniAvatar({ look, className, title }: { look: AvatarLook; class
     <circle cx="60" cy="56" r="30" fill={skin} />
     <ellipse cx="30" cy="60" rx="4" ry="6" fill={skin} /><ellipse cx="90" cy="60" rx="4" ry="6" fill={skin} />
     {look.accessory === 'beard' && <path d="M36 62 Q40 92 60 92 Q80 92 84 62 Q78 78 60 78 Q42 78 36 62 Z" fill={hairDark} />}
-    <ellipse cx="49" cy="60" rx="3.6" ry="4.4" fill="#1e1b2e" /><ellipse cx="71" cy="60" rx="3.6" ry="4.4" fill="#1e1b2e" />
-    <circle cx="50.2" cy="58.4" r="1.2" fill="#fff" /><circle cx="72.2" cy="58.4" r="1.2" fill="#fff" />
+    {mood === 'default'
+      ? <><ellipse cx="49" cy="60" rx="3.6" ry="4.4" fill="#1e1b2e" /><ellipse cx="71" cy="60" rx="3.6" ry="4.4" fill="#1e1b2e" />
+        <circle cx="50.2" cy="58.4" r="1.2" fill="#fff" /><circle cx="72.2" cy="58.4" r="1.2" fill="#fff" /></>
+      : <path d="M44 60 Q49 64 54 60 M66 60 Q71 64 76 60" fill="none" stroke="#1e1b2e" strokeWidth="2.2" strokeLinecap="round" />}
     <ellipse cx="42" cy="70" rx="5" ry="3" fill="#f472b6" opacity=".35" /><ellipse cx="78" cy="70" rx="5" ry="3" fill="#f472b6" opacity=".35" />
-    <path d="M53 72 Q60 78 67 72" fill="none" stroke="#7c2d3a" strokeWidth="2.2" strokeLinecap="round" />
+    {mood === 'kiss' ? <ellipse cx="60" cy="74" rx="3.4" ry="3" fill="#be3455" />
+      : mood === 'sleep' ? <path d="M56 74 Q60 76 64 74" fill="none" stroke="#7c2d3a" strokeWidth="2" strokeLinecap="round" />
+      : <path d="M53 72 Q60 78 67 72" fill="none" stroke="#7c2d3a" strokeWidth="2.2" strokeLinecap="round" />}
     {front}
     {look.accessory === 'glasses' && <g fill="none" stroke="#e2e8f0" strokeWidth="2"><circle cx="49" cy="60" r="8" /><circle cx="71" cy="60" r="8" /><path d="M57 60 H63" /></g>}
     {look.accessory === 'headphones' && <g><path d="M28 58 Q28 18 60 18 Q92 18 92 58" fill="none" stroke="#0f172a" strokeWidth="5" /><rect x="22" y="50" width="11" height="18" rx="5" fill={clothDark} /><rect x="87" y="50" width="11" height="18" rx="5" fill={clothDark} /></g>}
