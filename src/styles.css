@@ -336,3 +336,5 @@
 .room-countdown { margin: 10px 0; font-size: 56px; font-weight: 800; line-height: 1; text-align: center; color: var(--primary); }
 .room-countdown.play { font-size: 28px; animation: room-glow 0.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .room-person.in-hammock, .room-watering .can, .room-watering i, .room-tv, .room-popcorn, .room-plants-glow circle, .room-countdown.play { animation: none; } .room-person.in-hammock { transform: translate(-50%, -50%) rotate(-77deg); } .room-fridge-door { transition: none; } }
+
+.room-decor { position: absolute; z-index: 1; transform: translate(-50%, -50%); font-size: clamp(20px, 3.2vw, 38px); pointer-events: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .3)); }

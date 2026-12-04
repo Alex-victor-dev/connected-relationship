@@ -7,7 +7,7 @@ export const MISSIONS = [
   { key: 'talk', emoji: '💬', title: 'Bater papo', how: 'Mandar 5 falas no quartinho.', coins: 15 },
 ] as const;
 
-export type ShopItem = { key: string; emoji: string; title: string; description: string; cost: number; kind: 'area' | 'pet' };
+export type ShopItem = { key: string; emoji: string; title: string; description: string; cost: number; kind: 'area' | 'pet' | 'decor'; area?: 'quarto' | 'varanda' | 'quintal'; x?: number; y?: number };
 /** Costs mirror public.shop_item_cost; the server price is the one charged. */
 export const SHOP: ShopItem[] = [
   { key: 'quintal', emoji: '🌳', title: 'Quintal', description: 'Churrasqueira, balanço, piscininha e casinha do pet.', cost: 150, kind: 'area' },
@@ -15,6 +15,15 @@ export const SHOP: ShopItem[] = [
   { key: 'pet_cat', emoji: '🐱', title: 'Adotar um gatinho', description: 'Ele cochila e passeia pelo Cantinho.', cost: 120, kind: 'pet' },
   { key: 'casa_grande', emoji: '🏡', title: 'Casa grande com piscina', description: 'O sonho do casal: uma casa enorme com piscina. Juntem muitas moedinhas!', cost: 10000, kind: 'area' },
   { key: 'pet_bunny', emoji: '🐰', title: 'Adotar um coelhinho', description: 'Pulinhos fofos pelo Cantinho.', cost: 90, kind: 'pet' },
+  { key: 'decor_flowers', emoji: '💐', title: 'Vaso de flores', description: 'Enfeita o quartinho.', cost: 25, kind: 'decor', area: 'quarto', x: 50, y: 40 },
+  { key: 'decor_plant', emoji: '🪴', title: 'Planta grande', description: 'Um verdinho no canto do quarto.', cost: 30, kind: 'decor', area: 'quarto', x: 4, y: 78 },
+  { key: 'decor_frame', emoji: '🖼️', title: 'Quadro do casal', description: 'Na parede do quarto.', cost: 40, kind: 'decor', area: 'quarto', x: 40, y: 14 },
+  { key: 'decor_lamp', emoji: '💡', title: 'Abajur aconchegante', description: 'Luz quentinha no quarto.', cost: 45, kind: 'decor', area: 'quarto', x: 92, y: 30 },
+  { key: 'decor_guitar', emoji: '🎸', title: 'Violão', description: 'Para serenatas no quarto.', cost: 80, kind: 'decor', area: 'quarto', x: 70, y: 22 },
+  { key: 'decor_aquarium', emoji: '🐠', title: 'Aquário', description: 'Peixinhos nadando no quarto.', cost: 120, kind: 'decor', area: 'quarto', x: 24, y: 18 },
+  { key: 'decor_lights', emoji: '🏮', title: 'Lanternas na varanda', description: 'Mais brilho nas noites da varanda.', cost: 60, kind: 'decor', area: 'varanda', x: 50, y: 12 },
+  { key: 'decor_flamingo', emoji: '🦩', title: 'Flamingo de jardim', description: 'Enfeite divertido no quintal.', cost: 50, kind: 'decor', area: 'quintal', x: 54, y: 58 },
+  { key: 'decor_gnome', emoji: '🍄', title: 'Cogumelos de jardim', description: 'Charme no gramado do quintal.', cost: 35, kind: 'decor', area: 'quintal', x: 30, y: 86 },
 ];
 
 export function weekStart(now = new Date()): string {

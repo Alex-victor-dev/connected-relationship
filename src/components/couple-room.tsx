@@ -1,3 +1,4 @@
+import { SHOP } from '@/lib/economy';
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BedDouble, Bot, BriefcaseBusiness, Flame, Flower2, Home, LoaderCircle, Moon, Waves, Baby, Refrigerator, Sofa, Telescope, Wine } from 'lucide-react';
@@ -295,6 +296,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
           {area === 'varanda' && spotsUsed.has('garden') && <g className="room-plants-glow"><circle cx="60" cy="450" r="16" /><circle cx="138" cy="470" r="16" /></g>}
         </svg>
         {movie && area === 'quarto' && <><div className="room-tv" aria-hidden="true"><span>🎬</span></div><div className="room-tv-light" aria-hidden="true" /><div className="room-popcorn" aria-hidden="true">🍿</div></>}
+        {SHOP.filter(d => d.kind === 'decor' && d.area === area && unlocked.includes(d.key)).map(d => <div key={d.key} className="room-decor" style={{ left: `${d.x}%`, top: `${d.y}%` }} role="img" aria-label={d.title}>{d.emoji}</div>)}
         {pet && <div className={`room-pet area-${area}`} aria-label={`Pet do casal: ${pet.title}`} role="img">{pet.emoji}</div>}
         {area === 'quarto' && people.some(p => p.position && getRoomSpot(gesture ? gesture.spot : p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
         {spooning && !gesture && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}
