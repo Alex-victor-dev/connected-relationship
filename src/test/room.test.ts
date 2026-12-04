@@ -64,3 +64,18 @@ describe('couple economy', () => {
     expect(ownedPet([{ ...list[0]!, status: 'owned' }])?.emoji).toBe('🐱');
   });
 });
+
+import { movieBody, movieSession, MOVIE_COUNTDOWN_MS } from '@/lib/room';
+describe('movieSession', () => {
+  const at = (s: string) => ({ spot: 'sofa', updated_at: s });
+  const ev = { id: 'm', sender_id: 'a', kind: 'touch', spot: null, body: movieBody('Titanic'), response: null, created_at: '2026-01-01T10:00:00Z' };
+  it('holds while both sit on the sofa after the movie touch', () => {
+    const s = movieSession([ev], [at('2026-01-01T09:00:00Z'), at('2026-01-01T09:30:00Z')]);
+    expect(s?.title).toBe('Titanic');
+    expect(s?.playAt).toBe(Date.parse(ev.created_at) + MOVIE_COUNTDOWN_MS);
+  });
+  it('ends when someone moves or leaves the sofa', () => {
+    expect(movieSession([ev], [at('2026-01-01T09:00:00Z'), at('2026-01-01T11:00:00Z')])).toBeUndefined();
+    expect(movieSession([ev], [at('2026-01-01T09:00:00Z'), { spot: 'bed', updated_at: '2026-01-01T09:00:00Z' }])).toBeUndefined();
+  });
+});

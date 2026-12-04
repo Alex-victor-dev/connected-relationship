@@ -12,7 +12,7 @@ import { AvatarCustomizer } from '@/components/avatar-customizer';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { resolveLook } from '@/lib/avatars';
-import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
+import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, movieBody, movieSession, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
 import { ownedPet } from '@/lib/economy';
 import { economyQuery, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
@@ -38,6 +38,7 @@ function Cantinho() {
   useEffect(() => { const t = setInterval(() => setTick(n => n + 1), 60_000); return () => clearInterval(t); }, []);
   useRoomLive(rel, row => {
     if (row.sender_id === uid) return;
+    if (row.kind === 'touch' && touchInfo(row.body).key === 'movie') { toast('🍿 Seu par começou a Sessão Cinema — abram o filme e preparem o play!'); return; }
     if (row.kind === 'touch') { const t = touchInfo(row.body); setBurst({ key: Date.now(), emoji: t.emoji, target: 'me' }); toast(row.body === 'spoon' ? '💤 Seu par te abraçou de conchinha' : `${t.emoji} Seu par te mandou: ${t.label}`); }
     if (row.kind === 'fridge') toast('🧲 Seu par colou um recado na geladeira!');
     if (row.kind === 'invite') toast('💌 Seu par te chamou para ficar juntinho!');
@@ -59,6 +60,8 @@ function Cantinho() {
   const mySpot = resolveRoomSpot(room.data?.find(p => p.owner_id === uid)?.spot);
   const partnerSpot = room.data?.find(p => p.owner_id !== uid)?.spot;
   const spooning = isSpooning(list, room.data ?? []);
+  const movie = movieSession(list, room.data ?? []);
+  const bothOnSofa = (room.data ?? []).length >= 2 && (room.data ?? []).every(p => p.spot === 'sofa');
   const bothOnBed = (room.data ?? []).length >= 2 && (room.data ?? []).every(p => p.spot === 'bed');
   const invite = pendingInvite(list, uid);
   const sentInvite = list.find(e => e.kind === 'invite' && e.sender_id === uid && !e.response && Date.now() - Date.parse(e.created_at) < 2 * 3600_000);
@@ -98,8 +101,9 @@ function Cantinho() {
         onMove={spot => void move(spot)}
         bubbles={{ me: latestBubble(list, uid)?.body, partner: partnerMember ? latestBubble(list, partnerMember.user_id)?.body : undefined }}
         {...(burst ? { burst } : {})}
-        togetherLabel={spooning ? 'Dormindo de conchinha 💤' : partnerSpot === mySpot ? INVITE_TEXT[mySpot].together : undefined}
+        togetherLabel={spooning ? 'Dormindo de conchinha 💤' : movie ? 'Sessão cinema a dois 🍿' : partnerSpot === mySpot ? INVITE_TEXT[mySpot].together : undefined}
         spooning={spooning}
+        movie={!!movie}
         unlocked={purchases.filter(p => p.status === 'owned').map(p => p.item_key)}
         pet={pet}
       >
@@ -111,6 +115,9 @@ function Cantinho() {
           {...(sentInvite ? { sentInvite } : {})}
           canSpoon={bothOnBed}
           spooning={spooning}
+          canMovie={bothOnSofa}
+          {...(movie ? { movie } : {})}
+          onMovie={title => act(() => sendRoomEvent(rel, uid, { kind: 'touch', body: movieBody(title) }), 'Sessão Cinema iniciada 🍿')}
           onSay={text => act(() => sendRoomEvent(rel, uid, { kind: 'say', body: text }))}
           onInvite={() => act(() => sendRoomEvent(rel, uid, { kind: 'invite', spot: mySpot }), `Convite enviado para ${partnerName}.`)}
           onTouch={key => act(async () => { await sendRoomEvent(rel, uid, { kind: 'touch', body: key }); const t = touchInfo(key); setBurst({ key: Date.now(), emoji: t.emoji, target: 'partner' }); }, key === 'spoon' ? 'Conchinha 💤' : `${touchInfo(key).label} enviado 💗`)}

@@ -101,8 +101,27 @@ export const GESTURES: Record<string, 'kiss' | 'hug' | 'cuddle'> = { '😘': 'ki
 
 export const SPOON = { key: 'spoon', emoji: '💤', label: 'Conchinha' } as const;
 
+/** Movie night: a touch whose body is `movie` or `movie:<title>`; both press play at the shared countdown. */
+export const MOVIE = { key: 'movie', emoji: '🍿', label: 'Sessão Cinema' } as const;
+/** Seconds between the invite and the shared "play" moment. */
+export const MOVIE_COUNTDOWN_MS = 10_000;
+
+export function movieBody(title: string) {
+  const t = title.trim().slice(0, 120);
+  return t ? `${MOVIE.key}:${t}` : MOVIE.key;
+}
+
+/** The movie session holds while both sit on the sofa and nobody moved after the latest movie touch. */
+export function movieSession(events: RoomEvent[], positions: { spot: string; updated_at: string }[]) {
+  if (positions.length < 2 || positions.some(p => p.spot !== 'sofa')) return undefined;
+  const movie = events.filter(e => e.kind === 'touch' && (e.body === MOVIE.key || e.body.startsWith(`${MOVIE.key}:`))).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  if (!movie || !positions.every(p => Date.parse(p.updated_at) <= Date.parse(movie.created_at))) return undefined;
+  return { id: movie.id, sender: movie.sender_id, title: movie.body.slice(MOVIE.key.length + 1), playAt: Date.parse(movie.created_at) + MOVIE_COUNTDOWN_MS };
+}
+
 export function touchInfo(key: string) {
   if (key === SPOON.key) return SPOON;
+  if (key === MOVIE.key || key.startsWith(`${MOVIE.key}:`)) return MOVIE;
   return TOUCHES.find(t => t.key === key) ?? TOUCHES[0];
 }
 

@@ -303,3 +303,36 @@
 .economy-item.done { opacity: .6; }
 .economy-pending { padding: 14px; border-radius: 14px; border: 1px solid #f9a8d4; background: rgb(249 168 212 / .12); margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { .room-pet, .room-cuddle-hand, .room-person.hug-left, .room-person.hug-right { animation: none; } }
+
+/* Furniture interactions: hammock, sofa, fridge, watering, movie night */
+.room-front { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.balcony-hammock.front { opacity: .97; }
+.room-person.in-hammock { transform-origin: 50% 50%; animation: room-hammock 3.2s ease-in-out infinite; }
+.room-person.in-hammock figcaption { opacity: 0; }
+
+
+@keyframes room-hammock { 0%,100% { transform: translate(-50%, -50%) rotate(-80deg); } 50% { transform: translate(-44%, -47%) rotate(-74deg); } }
+.room-person.sitting { transform: translate(-50%, -96%) scale(.94); }
+.room-person.sitting.kiss-left { transform: translate(-50%, -96%) rotate(10deg); }
+.room-person.sitting.kiss-right { transform: translate(-50%, -96%) rotate(-10deg); }
+.room-fridge-inside { fill: oklch(.93 .06 90); }
+.room-fridge-shelf { stroke: oklch(.8 .03 90); stroke-width: 3; }
+.room-fridge-food.a { fill: #e86f8a; } .room-fridge-food.b { fill: #f2b84b; } .room-fridge-food.c { fill: #7fc6a4; }
+.room-fridge-door { transform-box: fill-box; transform-origin: 100% 50%; transition: transform .7s ease; }
+.room-fridge-door.open { transform: perspective(600px) rotateY(-68deg); }
+.room-watering { position: absolute; z-index: 5; left: 62%; top: 18%; width: 70%; pointer-events: none; }
+.room-watering .can { display: block; width: 60%; transform-origin: 20% 80%; animation: room-pour 2.4s ease-in-out infinite; }
+.room-watering i { position: absolute; left: 70%; top: 70%; width: 5px; height: 8px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #6cc4ff; opacity: 0; animation: room-drop 1.2s linear infinite; }
+.room-watering i:nth-of-type(2) { left: 80%; animation-delay: .3s; } .room-watering i:nth-of-type(3) { left: 90%; animation-delay: .6s; } .room-watering i:nth-of-type(4) { left: 75%; animation-delay: .9s; }
+@keyframes room-pour { 0%,100% { transform: rotate(0); } 40%,70% { transform: rotate(-35deg); } }
+@keyframes room-drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(60px); opacity: 0; } }
+.room-plants-glow circle { fill: oklch(.85 .15 150 / .35); animation: room-glow 2s ease-in-out infinite; }
+@keyframes room-glow { 50% { opacity: .2; } }
+.room-tv { position: absolute; z-index: 1; left: 50%; top: 9%; width: 26%; aspect-ratio: 16/9; transform: translateX(-50%); display: grid; place-items: center; border: 4px solid #111; border-radius: 8px; background: linear-gradient(135deg, #3b6cff, #9b5cff); box-shadow: 0 0 40px #5d8bff; animation: room-flicker 3s ease-in-out infinite; font-size: clamp(14px, 3vw, 32px); }
+.room-tv-light { position: absolute; z-index: 1; inset: 0; background: radial-gradient(ellipse at 50% 30%, oklch(.6 .15 260 / .35), transparent 65%); pointer-events: none; }
+.room-popcorn { position: absolute; z-index: 4; left: 48%; top: 66%; transform: translateX(-50%); font-size: clamp(16px, 2.6vw, 30px); animation: room-bob 1.8s ease-in-out infinite; }
+@keyframes room-flicker { 50% { filter: brightness(1.25) hue-rotate(25deg); } }
+@keyframes room-bob { 50% { transform: translate(-50%, -4px); } }
+.room-countdown { margin: 10px 0; font-size: 56px; font-weight: 800; line-height: 1; text-align: center; color: var(--primary); }
+.room-countdown.play { font-size: 28px; animation: room-glow 0.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .room-person.in-hammock, .room-watering .can, .room-watering i, .room-tv, .room-popcorn, .room-plants-glow circle, .room-countdown.play { animation: none; } .room-person.in-hammock { transform: translate(-50%, -50%) rotate(-77deg); } .room-fridge-door { transition: none; } }

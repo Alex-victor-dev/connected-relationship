@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Heart, LoaderCircle, MessageCircle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getRoomSpot, INVITE_TEXT, QUICK_PHRASES, SPOON, TOUCHES, type RoomEvent, type RoomSpot } from '@/lib/room';
 
 /** Talk, invite and affection controls; every action is persisted as a couple room event. */
-export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvite, canSpoon = false, spooning = false, onSay, onInvite, onTouch, onRespond }: {
+export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvite, canSpoon = false, spooning = false, canMovie = false, movie, onMovie, onSay, onInvite, onTouch, onRespond }: {
   mySpot: RoomSpot;
   partnerName: string;
   myName: string;
@@ -13,6 +13,9 @@ export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvi
   sentInvite?: RoomEvent;
   canSpoon?: boolean;
   spooning?: boolean;
+  canMovie?: boolean;
+  movie?: { title: string; playAt: number };
+  onMovie: (title: string) => Promise<void>;
   onSay: (text: string) => Promise<void>;
   onInvite: () => Promise<void>;
   onTouch: (key: string) => Promise<void>;
@@ -24,6 +27,15 @@ export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvi
     setBusy(key);
     try { await fn(); } finally { setBusy(null); }
   }
+  const [title, setTitle] = useState('');
+  const [now, setNow] = useState(Date.now());
+  const counting = !!movie && now < movie.playAt + 8000;
+  useEffect(() => {
+    if (!movie) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [movie?.playAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const left = movie ? Math.ceil((movie.playAt - now) / 1000) : 0;
   const inviteSpot = invite?.spot ? getRoomSpot(invite.spot) : null;
   void myName;
 
@@ -35,6 +47,20 @@ export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvi
         <Button disabled={busy !== null} onClick={() => void run('accept', () => onRespond(invite.id, true))}>{busy === 'accept' ? <LoaderCircle className="animate-spin" /> : <Heart />}Ir juntinho</Button>
         <Button variant="outline" disabled={busy !== null} onClick={() => void run('decline', () => onRespond(invite.id, false))}>Agora não</Button>
       </div>
+    </section>}
+
+    {(canMovie || movie) && <section className="room-panel room-movie" aria-live="polite">
+      <p className="eyebrow">🎬 SESSÃO CINEMA</p>
+      {movie ? <>
+        <p>{movie.title ? <>Filme: <strong>{movie.title}</strong></> : 'Filme a dois no sofá'}</p>
+        {counting && left > 0 ? <p className="room-countdown">{left}</p> : counting ? <p className="room-countdown play">DÊ O PLAY! ▶️</p> : <p className="form-note">Bom filme! Para outra contagem, toquem de novo.</p>}
+        <p className="form-note">Deixem o filme aberto na Netflix (ou outro app) pausado no início e apertem play juntos quando aparecer “Dê o play”.</p>
+        {!counting && <Button className="w-full mt-2" variant="outline" disabled={busy !== null} onClick={() => void run('movie', () => onMovie(movie.title))}>🍿 Nova contagem</Button>}
+      </> : <>
+        <p className="form-note">Vocês dois estão no sofá. Escolham o filme, abram no app de vocês e comecem uma contagem juntos.</p>
+        <Input aria-label="Nome do filme" maxLength={120} placeholder="Qual filme ou série? (opcional)" value={title} onChange={e => setTitle(e.target.value)} />
+        <Button className="w-full mt-2" disabled={busy !== null} onClick={() => void run('movie', () => onMovie(title))}>{busy === 'movie' ? <LoaderCircle className="animate-spin" /> : <span aria-hidden="true">🍿</span>}Começar contagem 3, 2, 1…</Button>
+      </>}
     </section>}
 
     <section className="room-panel">
