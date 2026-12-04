@@ -13,6 +13,7 @@ export const SHOP: ShopItem[] = [
   { key: 'quintal', emoji: '🌳', title: 'Quintal', description: 'Churrasqueira, balanço, piscininha e casinha do pet.', cost: 150, kind: 'area' },
   { key: 'pet_dog', emoji: '🐶', title: 'Adotar um cachorrinho', description: 'Ele passeia pelo Cantinho com vocês.', cost: 120, kind: 'pet' },
   { key: 'pet_cat', emoji: '🐱', title: 'Adotar um gatinho', description: 'Ele cochila e passeia pelo Cantinho.', cost: 120, kind: 'pet' },
+  { key: 'casa_grande', emoji: '🏡', title: 'Casa grande com piscina', description: 'O sonho do casal: uma casa enorme com piscina. Juntem muitas moedinhas!', cost: 10000, kind: 'area' },
   { key: 'pet_bunny', emoji: '🐰', title: 'Adotar um coelhinho', description: 'Pulinhos fofos pelo Cantinho.', cost: 90, kind: 'pet' },
 ];
 
