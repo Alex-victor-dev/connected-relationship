@@ -1,12 +1,26 @@
-export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf';
+export type RoomSpot = 'bed' | 'desk' | 'sofa' | 'kitchen' | 'shelf' | 'hammock' | 'telescope' | 'moon_table' | 'garden';
+export type RoomArea = 'quarto' | 'varanda';
 
-export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; label: string; status: string; x: number; y: number }> = [
-  { key: 'bed', label: 'Cama', status: 'Descansando', x: 22, y: 76 },
-  { key: 'desk', label: 'Mesa', status: 'Trabalhando', x: 73, y: 76 },
-  { key: 'sofa', label: 'Sofá', status: 'Relaxando no sofá', x: 48, y: 77 },
-  { key: 'kitchen', label: 'Cozinha', status: 'Na cozinha', x: 87, y: 63 },
-  { key: 'shelf', label: 'Prateleira dos robôs', status: 'Perto dos robôs', x: 49, y: 48 },
+export const ROOM_AREAS: ReadonlyArray<{ key: RoomArea; label: string }> = [
+  { key: 'quarto', label: '🛏️ Quarto' },
+  { key: 'varanda', label: '🌙 Varanda das Estrelas' },
 ];
+
+export const ROOM_SPOTS: ReadonlyArray<{ key: RoomSpot; area: RoomArea; label: string; status: string; x: number; y: number }> = [
+  { key: 'bed', area: 'quarto', label: 'Cama', status: 'Descansando', x: 22, y: 76 },
+  { key: 'desk', area: 'quarto', label: 'Mesa', status: 'Trabalhando', x: 73, y: 76 },
+  { key: 'sofa', area: 'quarto', label: 'Sofá', status: 'Relaxando no sofá', x: 48, y: 77 },
+  { key: 'kitchen', area: 'quarto', label: 'Cozinha', status: 'Na cozinha', x: 87, y: 63 },
+  { key: 'shelf', area: 'quarto', label: 'Prateleira dos robôs', status: 'Perto dos robôs', x: 49, y: 48 },
+  { key: 'hammock', area: 'varanda', label: 'Rede', status: 'Balançando na rede', x: 30, y: 62 },
+  { key: 'telescope', area: 'varanda', label: 'Telescópio', status: 'Olhando as estrelas', x: 76, y: 66 },
+  { key: 'moon_table', area: 'varanda', label: 'Mesinha ao luar', status: 'Brindando ao luar', x: 54, y: 80 },
+  { key: 'garden', area: 'varanda', label: 'Jardinzinho', status: 'Cuidando das plantas', x: 12, y: 82 },
+];
+
+export function spotArea(value?: string | null): RoomArea {
+  return getRoomSpot(value).area;
+}
 
 /** Stored or missing positions always resolve to a known place in the room. */
 export function resolveRoomSpot(value?: string | null): RoomSpot {
@@ -37,6 +51,10 @@ export const INVITE_TEXT: Record<RoomSpot, { ask: string; together: string }> = 
   kitchen: { ask: 'Chamar para beliscar algo junto', together: 'Cozinhando juntos' },
   desk: { ask: 'Chamar para trabalhar junto', together: 'Trabalhando lado a lado' },
   shelf: { ask: 'Chamar para brincar com os robôs', together: 'Brincando com os robôs' },
+  hammock: { ask: 'Chamar para deitar na rede', together: 'Balançando juntinhos na rede' },
+  telescope: { ask: 'Chamar para ver as estrelas', together: 'Vendo as estrelas juntos' },
+  moon_table: { ask: 'Chamar para um brinde ao luar', together: 'Brinde a dois ao luar' },
+  garden: { ask: 'Chamar para cuidar das plantas', together: 'Cuidando do jardim juntos' },
 };
 
 export const TOUCHES = [
@@ -49,8 +67,8 @@ export const QUICK_PHRASES = ['Tô com saudade 💕', 'Vem cá, amor', 'Pensando
 
 export type RoomEvent = { id: string; sender_id: string; kind: string; spot: string | null; body: string; response: string | null; created_at: string };
 
-/** A speech bubble lasts 30 minutes, so old phrases do not look like something said now. */
-export const BUBBLE_TTL_MS = 30 * 60_000;
+/** A speech bubble lasts 1 minute, so the room feels like a live conversation. */
+export const BUBBLE_TTL_MS = 60_000;
 /** Invites expire after 2 hours without an answer. */
 export const INVITE_TTL_MS = 2 * 60 * 60_000;
 

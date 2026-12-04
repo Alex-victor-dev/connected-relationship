@@ -26,3 +26,4 @@
 - Couple room talk, invites and affection touches live in append-only `couple_room_events`; invites are answered only via `respond_room_invite`, which also moves the invitee, so nobody can accept for the partner.
 - Couple fridge notes live in `couple_fridge_notes` (members read/delete, author inserts) with looks resolved via `src/lib/fridge.ts`, so notes persist until removed and stay private to the couple.
 - Room poses (lying, kissing, spooning) derive from saved positions and existing `touch` events (`spoon` body) in `src/lib/room.ts`; spooning ends when either partner moves, so no extra table is needed.
+- Cantinho areas (quarto, varanda) are a pure `area` field on each spot in `src/lib/room.ts`; adding a room means new spots plus widening the spot CHECK constraints, so positions/invites keep one table.

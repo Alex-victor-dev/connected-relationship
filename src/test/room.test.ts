@@ -29,8 +29,9 @@ describe('room interactions', () => {
     expect(pendingInvite([ev({ response: 'accepted' })], 'b', now)).toBeUndefined();
     expect(pendingInvite([ev({ created_at: '2026-12-04T00:30:00.000Z' })], 'b', now)).toBeUndefined();
   });
-  it('hides speech bubbles older than 30 minutes', () => {
-    expect(latestBubble([ev({ kind: 'say', body: 'oi' })], 'a', now)?.body).toBe('oi');
+  it('hides speech bubbles older than 1 minute', () => {
+    expect(latestBubble([ev({ kind: 'say', body: 'oi', created_at: new Date(now - 30_000).toISOString() })], 'a', now)?.body).toBe('oi');
+    expect(latestBubble([ev({ kind: 'say', body: 'oi', created_at: new Date(now - 61_000).toISOString() })], 'a', now)).toBeUndefined();
     expect(latestBubble([ev({ kind: 'say', body: 'oi', created_at: '2026-12-04T02:00:00.000Z' })], 'a', now)).toBeUndefined();
   });
 });

@@ -1,12 +1,12 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { BedDouble, Bot, BriefcaseBusiness, LoaderCircle, Refrigerator, Sofa } from 'lucide-react';
+import { BedDouble, Bot, BriefcaseBusiness, Flower2, LoaderCircle, Moon, Refrigerator, Sofa, Telescope, Wine } from 'lucide-react';
 import { MiniAvatar } from '@/components/mini-avatar';
 import { Robot } from '@/components/robot';
 import { Button } from '@/components/ui/button';
 import type { AvatarLook } from '@/lib/avatars';
 import { ROBOTS, resolveStyle } from '@/lib/robots';
-import { formatRoomActivity, getRoomSpot, ROOM_SPOTS, resolveRoomSpot, type RoomSpot } from '@/lib/room';
+import { formatRoomActivity, getRoomSpot, ROOM_AREAS, ROOM_SPOTS, resolveRoomSpot, spotArea, type RoomArea, type RoomSpot } from '@/lib/room';
 
 const SPOT_ICONS: Record<RoomSpot, LucideIcon> = {
   bed: BedDouble,
@@ -14,6 +14,10 @@ const SPOT_ICONS: Record<RoomSpot, LucideIcon> = {
   sofa: Sofa,
   kitchen: Refrigerator,
   shelf: Bot,
+  hammock: Moon,
+  telescope: Telescope,
+  moon_table: Wine,
+  garden: Flower2,
 };
 
 type SavedStyle = { owner_id: string; slot: number; nickname: string; skin: string; accessory: string };
@@ -76,6 +80,8 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
   ];
   const mySpot = resolveRoomSpot(myPosition?.spot);
   const sameSpot = !!myPosition && !!partnerPosition && resolveRoomSpot(partnerPosition.spot) === mySpot;
+  const [area, setArea] = useState<RoomArea>(spotArea(mySpot));
+  useEffect(() => { setArea(spotArea(mySpot)); }, [mySpot]);
   const [kissing, setKissing] = useState(false);
   useEffect(() => {
     if (!burst || burst.emoji !== '😘' || !sameSpot) return;
@@ -86,9 +92,15 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
 
   return <div className="room-layout">
     <div>
-      <div className="room-scene">
-        <svg className="room-scene-art" viewBox="0 0 960 620" role="group" aria-label="Quartinho virtual interativo do casal">
-          <rect width="960" height="620" className="room-wall" />
+      <div className="room-area-tabs" role="tablist" aria-label="Cômodos">
+        {ROOM_AREAS.map(a => <button key={a.key} type="button" role="tab" aria-selected={area === a.key} className={area === a.key ? 'active' : ''} onClick={() => setArea(a.key)}>
+          {a.label}
+          {people.filter(p => p.position && spotArea(p.position.spot) === a.key).map(p => <span key={p.id} className="room-area-dot" title={`${p.name} está aqui`}>{p.name.slice(0, 1)}</span>)}
+        </button>)}
+      </div>
+      <div className={`room-scene area-${area}`}>
+        <svg className="room-scene-art" viewBox="0 0 960 620" role="group" aria-label={area === 'quarto' ? 'Quartinho virtual interativo do casal' : 'Varanda das Estrelas do casal'}>
+          {area === 'quarto' ? <><rect width="960" height="620" className="room-wall" />
           <rect y="398" width="960" height="222" className="room-floor" />
           <path d="M0 398 H960" className="room-baseboard" />
           <path d="M0 620 L480 398 L960 620" className="room-floor-line" />
@@ -159,16 +171,55 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
             <circle cx="878" cy="390" r="10" className="room-lamp-base" />
             <rect x="714" y="397" width="93" height="7" rx="3" className="room-keyboard" />
           </Furniture>
+        </> : <><g>
+            <rect width="960" height="620" className="balcony-sky" />
+            {[[80,60],[160,140],[260,50],[340,110],[430,70],[520,150],[610,40],[700,120],[820,70],[900,150],[120,220],[600,230],[380,200]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" className="balcony-star" />)}
+            <circle cx="830" cy="110" r="48" className="room-moon" />
+            <path d="M300 90 L340 110 L380 95 L420 130" className="balcony-constellation" />
+            <rect y="430" width="960" height="190" className="balcony-deck" />
+            <path d="M0 470 H960 M0 520 H960 M0 570 H960" className="balcony-deck-line" />
+            <rect y="380" width="960" height="12" className="room-wood" />
+            {Array.from({ length: 25 }, (_, i) => <rect key={i} x={i * 40 + 10} y="392" width="7" height="44" className="room-wood-dark" />)}
+            <path d="M0 30 Q240 70 480 30 T960 30" className="balcony-lights-wire" />
+            {Array.from({ length: 16 }, (_, i) => <circle key={i} cx={i * 62 + 20} cy={44 + (i % 2) * 8} r="6" className="balcony-light" />)}
+          </g>
+
+          <Furniture spot="garden" selected={mySpot === 'garden'} busy={busy !== null} onMove={onMove} hit={{ x: 10, y: 430, width: 190, height: 180 }}>
+            <rect x="30" y="520" width="60" height="60" rx="8" className="balcony-pot" />
+            <rect x="110" y="530" width="56" height="50" rx="8" className="balcony-pot" />
+            <path d="M60 520 Q40 470 60 450 Q80 470 60 520 M60 520 Q90 480 100 470 M138 530 Q120 490 138 470 Q156 490 138 530" className="balcony-leaf" />
+            <circle cx="60" cy="450" r="9" className="balcony-flower" /><circle cx="138" cy="470" r="9" className="balcony-flower" />
+          </Furniture>
+
+          <Furniture spot="hammock" selected={mySpot === 'hammock'} busy={busy !== null} onMove={onMove} hit={{ x: 110, y: 200, width: 360, height: 230 }}>
+            <path d="M130 210 V430 M450 210 V430" className="room-wood-dark balcony-post" />
+            <path d="M130 240 Q290 400 450 240" className="balcony-rope" />
+            <path d="M140 250 Q290 420 440 250 Q290 380 140 250 Z" className="balcony-hammock" />
+          </Furniture>
+
+          <Furniture spot="moon_table" selected={mySpot === 'moon_table'} busy={busy !== null} onMove={onMove} hit={{ x: 410, y: 440, width: 200, height: 170 }}>
+            <ellipse cx="510" cy="500" rx="80" ry="18" className="room-wood" />
+            <rect x="503" y="500" width="14" height="80" className="room-wood-dark" />
+            <path d="M480 470 V492 M478 470 Q482 460 486 470 M535 466 V492 M533 466 Q537 456 541 466" className="balcony-glass" />
+            <rect x="504" y="470" width="12" height="20" rx="4" className="balcony-candle" /><circle cx="510" cy="464" r="5" className="balcony-flame" />
+          </Furniture>
+
+          <Furniture spot="telescope" selected={mySpot === 'telescope'} busy={busy !== null} onMove={onMove} hit={{ x: 640, y: 220, width: 270, height: 250 }}>
+            <rect x="680" y="270" width="160" height="34" rx="14" className="room-metal balcony-scope" transform="rotate(-25 760 287)" />
+            <path d="M760 300 L720 440 M760 300 L800 440 M760 300 V440" className="room-metal-line balcony-tripod" />
+          </Furniture>
+        </>}
         </svg>
 
         {people.map((person, index) => {
           const spot = getRoomSpot(person.position?.spot);
+          if (spot.area !== area) return null;
           const lying = !!person.position && spot.key === 'bed';
           // Lying: head on the pillow, side by side; spooning or kissing in bed brings them close together.
           const close = sameSpot && (spooning || kissing);
           const left = lying ? (close ? (index === 0 ? 20.5 : 22) : 21) : spot.x + (sameSpot ? (kissing ? (index === 0 ? -3.4 : 3.4) : (index === 0 ? -8 : 8)) : 0);
           const top = lying ? (close ? (index === 0 ? 59.5 : 64.5) : sameSpot ? (index === 0 ? 58 : 67) : 62) : spot.y;
-          const pose = lying ? (spooning ? 'lying spoon' : 'lying') : kissing ? `kissing kiss-${index === 0 ? 'left' : 'right'}` : '';
+          const pose = lying ? (spooning ? 'lying spoon' : 'lying') : spot.key === 'hammock' ? 'swinging' : kissing ? `kissing kiss-${index === 0 ? 'left' : 'right'}` : '';
           return <figure
             key={person.id}
             className={`room-person ${pose} ${person.customized ? '' : 'not-customized'}`}
@@ -180,10 +231,10 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
             <figcaption>{person.name}</figcaption>
           </figure>;
         })}
-        {people.some(p => p.position && getRoomSpot(p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
+        {area === 'quarto' && people.some(p => p.position && getRoomSpot(p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
         {spooning && !kissing && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}
-        {kissing && <div className="room-kiss-hearts" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y - 20}%` }} aria-hidden="true"><span>💋</span><span>💗</span><span>💞</span></div>}
-        {sameSpot && myPosition && partnerPosition && togetherLabel && <div className="room-together" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y + 5}%` }}>💞 {togetherLabel}</div>}
+        {kissing && spotArea(mySpot) === area && <div className="room-kiss-hearts" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y - 20}%` }} aria-hidden="true"><span>💋</span><span>💗</span><span>💞</span></div>}
+        {sameSpot && spotArea(mySpot) === area && myPosition && partnerPosition && togetherLabel && <div className="room-together" style={{ left: `${getRoomSpot(mySpot).x}%`, top: `${getRoomSpot(mySpot).y + 5}%` }}>💞 {togetherLabel}</div>}
       </div>
       <p className="room-scene-caption">Toque em um móvel para mudar seu boneco de lugar. Seu par vê a última posição que você salvou.</p>
     </div>
@@ -208,7 +259,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
         <h2>Onde você está?</h2>
         <p className="form-note">Escolha uma atividade para compartilhar com seu par.</p>
         <div className="room-controls">
-          {ROOM_SPOTS.map(spot => {
+          {ROOM_SPOTS.filter(spot => spot.area === area).map(spot => {
             const Icon = SPOT_ICONS[spot.key];
             const loading = busy === spot.key;
             return <Button key={spot.key} variant={mySpot === spot.key ? 'default' : 'outline'} aria-pressed={mySpot === spot.key} disabled={busy !== null} onClick={() => onMove(spot.key)}>

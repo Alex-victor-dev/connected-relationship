@@ -39,7 +39,7 @@ export function RoomInteractions({ mySpot, partnerName, myName, invite, sentInvi
 
     <section className="room-panel">
       <h2>Conversar no quartinho</h2>
-      <p className="form-note">Sua frase aparece num balão sobre o seu boneco por 30 minutos.</p>
+      <p className="form-note">Sua frase aparece num balão sobre o seu boneco por 1 minuto.</p>
       <form className="room-say" onSubmit={e => { e.preventDefault(); const t = text.trim(); if (t) void run('say', async () => { await onSay(t); setText(''); }); }}>
         <Input aria-label="Mensagem do balão" maxLength={140} placeholder="Dizer algo…" value={text} onChange={e => setText(e.target.value)} />
         <Button type="submit" size="icon" aria-label="Enviar fala" disabled={busy !== null || !text.trim()}>{busy === 'say' ? <LoaderCircle className="animate-spin" /> : <Send />}</Button>

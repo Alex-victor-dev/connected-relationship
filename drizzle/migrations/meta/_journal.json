@@ -85,6 +85,13 @@
       "when": 1796345607393,
       "tag": "0011_couple_fridge_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796346489725,
+      "tag": "0012_balcony_spots",
+      "breakpoints": true
     }
   ]
 }

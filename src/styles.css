@@ -225,3 +225,32 @@
 .fridge-swatch[aria-checked="true"], .fridge-mag[aria-checked="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent); }
 @keyframes fridge-pop { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
 @media (max-width: 800px) { .fridge-layout { grid-template-columns: 1fr; } .fridge-door { padding: 24px 34px 20px 16px; } .fridge-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+
+/* Varanda das Estrelas */
+.room-area-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.room-area-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
+.room-area-tabs button.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.room-area-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; background: #f9a8d4; color: #3b0a24; font-size: 10px; font-weight: 700; }
+.room-scene.area-varanda { background: #0b1033; }
+.balcony-sky { fill: #121a4a; }
+.balcony-star { fill: #fff8d6; animation: balcony-twinkle 3s ease-in-out infinite alternate; }
+.balcony-star:nth-child(3n) { animation-delay: 1.2s; }
+@keyframes balcony-twinkle { from { opacity: .35; } to { opacity: 1; } }
+.balcony-constellation { fill: none; stroke: #c7d2fe; stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .7; }
+.balcony-deck { fill: #6b4430; }
+.balcony-deck-line { stroke: #4a2d1f; stroke-width: 2; }
+.balcony-lights-wire { fill: none; stroke: #2a2a3a; stroke-width: 2; }
+.balcony-light { fill: #ffd27a; filter: drop-shadow(0 0 6px #ffcf70); }
+.balcony-pot { fill: #c06a43; }
+.balcony-leaf { fill: #3f9a5c; stroke: #2c6e41; stroke-width: 3; }
+.balcony-flower { fill: #f472b6; }
+.balcony-post { stroke: #4a2d1f; stroke-width: 12; stroke-linecap: round; fill: none; }
+.balcony-rope { fill: none; stroke: #e7d3a8; stroke-width: 3; }
+.balcony-hammock { fill: #e86f8a; stroke: #b84a66; stroke-width: 3; }
+.balcony-glass { fill: none; stroke: #fde2e4; stroke-width: 3; }
+.balcony-candle { fill: #fff3d6; }
+.balcony-flame { fill: #ffb347; filter: drop-shadow(0 0 8px #ffb347); }
+.balcony-tripod { stroke-width: 6; }
+.room-person.swinging { animation: room-swing 2.8s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes room-swing { 0%,100% { transform: translate(-50%, -50%) rotate(-5deg); } 50% { transform: translate(-50%, -50%) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .room-person.swinging, .balcony-star { animation: none; } }
