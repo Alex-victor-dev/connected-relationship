@@ -225,6 +225,39 @@ export type Database = {
           },
         ]
       }
+      couple_decor_layout: {
+        Row: {
+          item_key: string
+          relationship_id: string
+          updated_at: string
+          x: number
+          y: number
+        }
+        ComputedFields: never
+        Insert: {
+          item_key: string
+          relationship_id: string
+          updated_at?: string
+          x: number
+          y: number
+        }
+        Update: {
+          item_key?: string
+          relationship_id?: string
+          updated_at?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_decor_layout_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_fridge_notes: {
         Row: {
           author_id: string

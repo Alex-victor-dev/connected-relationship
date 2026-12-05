@@ -134,6 +134,13 @@
       "when": 1796348849625,
       "tag": "0018_mansion_spots",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796433152809,
+      "tag": "0019_couple_decor_layout",
+      "breakpoints": true
     }
   ]
 }
