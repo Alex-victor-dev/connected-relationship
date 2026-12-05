@@ -10,6 +10,10 @@ import { ROBOTS, resolveStyle } from '@/lib/robots';
 import { formatRoomActivity, GESTURES, getRoomSpot, LOCKED_AREAS, ROOM_AREAS, ROOM_SPOTS, resolveRoomSpot, spotArea, type RoomArea, type RoomSpot } from '@/lib/room';
 
 const SPOT_ICONS: Record<RoomSpot, LucideIcon> = {
+  big_pool: Waves,
+  sunbed: Flower2,
+  pool_bar: Wine,
+  mansion_door: Home,
   bed: BedDouble,
   desk: BriefcaseBusiness,
   sofa: Sofa,
