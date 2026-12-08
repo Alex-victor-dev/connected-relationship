@@ -155,3 +155,18 @@ export async function uploadFramePhoto(rel: string, file: File) {
   const { error } = await supabase.storage.from('couple-frame').upload(`${rel}/frame`, file, { upsert: true, contentType: file.type });
   if (error) throw new Error(error.message);
 }
+
+/** Where the couple placed each owned decoration; missing rows fall back to the shop default. */
+export const decorLayoutQuery = (rel: string) => ({
+  queryKey: ['couple-decor', rel],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('couple_decor_layout').select('item_key,x,y').eq('relationship_id', rel);
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map(r => [r.item_key, { x: Number(r.x), y: Number(r.y) }])) as Record<string, { x: number; y: number }>;
+  },
+});
+export async function saveDecorPosition(rel: string, item: string, x: number, y: number) {
+  const clamp = (v: number) => Math.round(Math.min(96, Math.max(4, v)) * 10) / 10;
+  const { error } = await supabase.from('couple_decor_layout').upsert({ relationship_id: rel, item_key: item, x: clamp(x), y: clamp(y), updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
+}

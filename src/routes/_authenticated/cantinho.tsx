@@ -15,7 +15,7 @@ import { resolveLook } from '@/lib/avatars';
 import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, movieBody, movieSession, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
 import { ownedPet, owns } from '@/lib/economy';
-import { economyQuery, frameQuery, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
+import { economyQuery, frameQuery, decorLayoutQuery, saveDecorPosition, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
 
 export const Route = createFileRoute('/_authenticated/cantinho')({
   head: () => pageHead('Nosso Cantinho', 'O quartinho virtual do casal, com mini-avatares e atividades compartilhadas.'),
@@ -33,6 +33,7 @@ function Cantinho() {
   const events = useQuery({ ...roomEventsQuery(rel ?? ''), enabled: !!rel });
   const economy = useQuery({ ...economyQuery(rel ?? ''), enabled: !!rel });
   const frame = useQuery({ ...frameQuery(rel ?? ''), enabled: !!rel });
+  const decor = useQuery({ ...decorLayoutQuery(rel ?? ''), enabled: !!rel });
   const [busy, setBusy] = useState<RoomSpot | null>(null);
   const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
   const [, setTick] = useState(0);
@@ -108,6 +109,8 @@ function Cantinho() {
         unlocked={purchases.filter(p => p.status === 'owned').map(p => p.item_key)}
         pet={pet}
         framePhoto={frame.data}
+        decorLayout={decor.data ?? {}}
+        onDecorMove={(item, x, y) => void saveDecorPosition(rel, item, x, y).then(() => qc.invalidateQueries({ queryKey: ['couple-decor', rel] }), err => toast.error((err as Error).message))}
       >
         <RoomInteractions
           mySpot={mySpot}

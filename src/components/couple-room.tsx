@@ -1,5 +1,5 @@
 import { SHOP } from '@/lib/economy';
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BedDouble, Bot, BriefcaseBusiness, Flame, Flower2, Home, LoaderCircle, Moon, Waves, Baby, Refrigerator, Sofa, Telescope, Wine } from 'lucide-react';
 import { MiniAvatar } from '@/components/mini-avatar';
@@ -64,7 +64,9 @@ function Furniture({ spot, selected, busy, onMove, children, hit }: {
 }
 
 /** Interactive room: furniture and the accessible controls save the same self-declared position. */
-export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, spooning = false, movie = false, unlocked = [], pet, framePhoto, children }: {
+export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, partnerCustomized, positions, styles, busy, onMove, bubbles = {}, burst, togetherLabel, spooning = false, movie = false, unlocked = [], pet, framePhoto, decorLayout = {}, onDecorMove, children }: {
+  decorLayout?: Record<string, { x: number; y: number }>;
+  onDecorMove?: (item: string, x: number, y: number) => void;
   framePhoto?: string | null | undefined;
   movie?: boolean;
   unlocked?: string[];
@@ -108,6 +110,13 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
   }, [burst?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const spotsUsed = new Set(people.filter(p => p.position).map(p => resolveRoomSpot(gesture ? gesture.spot : p.position!.spot)));
   const pairSpot = gesture ? gesture.spot : sameSpot ? mySpot : null;
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [arranging, setArranging] = useState(false);
+  const [drag, setDrag] = useState<{ key: string; x: number; y: number }>();
+  const scenePoint = (e: { clientX: number; clientY: number }) => {
+    const r = sceneRef.current!.getBoundingClientRect();
+    return { x: Math.min(96, Math.max(4, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(96, Math.max(4, ((e.clientY - r.top) / r.height) * 100)) };
+  };
   const isAreaLocked = (key: RoomArea) => { const item = LOCKED_AREAS[key]; return !!item && !unlocked.includes(item); };
 
   return <div className="room-layout">
@@ -118,7 +127,7 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
           {people.filter(p => p.position && spotArea(p.position.spot) === a.key).map(p => <span key={p.id} className="room-area-dot" title={`${p.name} está aqui`}>{p.name.slice(0, 1)}</span>)}
         </button>)}
       </div>
-      <div className={`room-scene area-${area}`}>
+      <div ref={sceneRef} className={`room-scene area-${area} ${arranging ? 'arranging' : ''}`}>
         <svg className="room-scene-art" viewBox="0 0 960 620" role="group" aria-label={area === 'quarto' ? 'Quartinho virtual interativo do casal' : area === 'varanda' ? 'Varanda das Estrelas do casal' : area === 'mansao' ? 'Mansão com piscina do casal' : 'Quintal do casal'}>
           {area === 'quarto' ? <><rect width="960" height="620" className="room-wall" />
           <rect y="398" width="960" height="222" className="room-floor" />
@@ -334,8 +343,13 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
           {area === 'varanda' && spotsUsed.has('garden') && <g className="room-plants-glow"><circle cx="60" cy="450" r="16" /><circle cx="138" cy="470" r="16" /></g>}
         </svg>
         {movie && area === 'quarto' && <><div className="room-tv" aria-hidden="true"><span>🎬</span></div><div className="room-tv-light" aria-hidden="true" /><div className="room-popcorn" aria-hidden="true">🍿</div></>}
-        {SHOP.filter(d => d.kind === 'decor' && d.area === area && unlocked.includes(d.key)).map(d => <div key={d.key} className="room-decor" style={{ left: `${d.x}%`, top: `${d.y}%` }} role="img" aria-label={d.title}>{d.key === 'decor_frame' && framePhoto ? <span className="room-frame-photo"><img src={framePhoto} alt="Foto do casal" /></span> : d.emoji}</div>)}
-        {pet && <div className={`room-pet area-${area}`} aria-label={`Pet do casal: ${pet.title}`} role="img">{pet.emoji}</div>}
+        {SHOP.filter(d => d.kind === 'decor' && d.area === area && unlocked.includes(d.key)).map(d => { const pos = drag?.key === d.key ? drag : decorLayout[d.key] ?? { x: d.x ?? 50, y: d.y ?? 50 }; return <div key={d.key} className={`room-decor ${drag?.key === d.key ? 'dragging' : ''}`} style={{ left: `${pos.x}%`, top: `${pos.y}%` }} role="img" aria-label={arranging ? `Arrastar ${d.title}` : d.title}
+          onPointerDown={arranging ? e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ key: d.key, ...scenePoint(e) }); } : undefined}
+          onPointerMove={arranging ? e => { if (drag?.key === d.key) setDrag({ key: d.key, ...scenePoint(e) }); } : undefined}
+          onPointerUp={arranging ? () => { if (drag?.key === d.key) { onDecorMove?.(d.key, drag.x, drag.y); setDrag(undefined); } } : undefined}>{d.key === 'decor_frame' && framePhoto ? <span className="room-frame-photo"><img src={framePhoto} alt="Foto do casal" /></span> : d.emoji}</div>; })}
+        {pet && <RoomPet key={area} pet={pet} area={area} />}
+        {onDecorMove && unlocked.some(k => SHOP.some(d => d.key === k && d.kind === 'decor' && d.area === area)) && <button type="button" className="room-arrange-toggle" aria-pressed={arranging} onClick={() => setArranging(v => !v)}>{arranging ? '✓ Pronto' : '✋ Arrumar enfeites'}</button>}
+        {arranging && <p className="room-arrange-hint">Arraste os enfeites para onde quiserem. Seu par vê a nova arrumação.</p>}
         {area === 'quarto' && people.some(p => p.position && getRoomSpot(gesture ? gesture.spot : p.position.spot).key === 'bed') && <div className="room-blanket-over" aria-hidden="true" />}
         {spooning && !gesture && <div className="room-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>}
         {gesture && pairSpot && spotArea(pairSpot) === area && <div className="room-kiss-hearts" style={{ left: `${getRoomSpot(pairSpot).x}%`, top: `${getRoomSpot(pairSpot).y - 20}%` }} aria-hidden="true">{gesture.kind === 'kiss' ? <><span>💋</span><span>💗</span><span>💞</span></> : gesture.kind === 'hug' ? <><span>🤗</span><span>💞</span><span>💗</span></> : <><span>💆</span><span>✨</span><span>💗</span></>}</div>}
@@ -376,4 +390,50 @@ export function CoupleRoom({ uid, myLook, partnerLook, myName, partnerName, part
       </section>
     </aside>
   </div>;
+}
+
+const PET_ACTIONS = [
+  { key: 'walk', label: 'passeando', fx: '' },
+  { key: 'sit', label: 'sentadinho', fx: '' },
+  { key: 'sleep', label: 'cochilando', fx: '💤' },
+  { key: 'sniff', label: 'farejando', fx: '👃' },
+  { key: 'play', label: 'brincando', fx: '🎾' },
+  { key: 'happy', label: 'abanando o rabo', fx: '💛' },
+] as const;
+type PetAction = (typeof PET_ACTIONS)[number]['key'];
+
+/** The pet wanders on its own: picks a spot, then a mood; tapping it makes it jump with joy. */
+function RoomPet({ pet, area }: { pet: { emoji: string; title: string }; area: RoomArea }) {
+  const [state, setState] = useState<{ x: number; y: number; face: 1 | -1; action: PetAction }>({ x: 45, y: 0, face: 1, action: 'walk' });
+  const [petted, setPetted] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    let t: ReturnType<typeof setTimeout>;
+    const step = () => {
+      if (!alive) return;
+      setState(prev => {
+        const roll = Math.random();
+        if (prev.action === 'walk' || roll < 0.45) {
+          if (prev.action === 'walk') {
+            const next = PET_ACTIONS[1 + Math.floor(Math.random() * (PET_ACTIONS.length - 1))]!.key;
+            return { ...prev, action: next };
+          }
+        }
+        const x = 8 + Math.random() * 84;
+        return { x, y: Math.random() * 10, face: x > prev.x ? 1 : -1, action: 'walk' };
+      });
+      t = setTimeout(step, 2500 + Math.random() * 3500);
+    };
+    t = setTimeout(step, 1200);
+    return () => { alive = false; clearTimeout(t); };
+  }, []);
+  const action = PET_ACTIONS.find(a => a.key === state.action)!;
+  const jumping = petted > 0 && Date.now() - petted < 1200;
+  return <button type="button" className={`room-pet area-${area} pet-${state.action} ${jumping ? 'pet-jump' : ''}`}
+    style={{ left: `${state.x}%`, marginBottom: `${state.y}%` }}
+    aria-label={`${pet.title}: ${action.label}. Toque para fazer carinho`}
+    onClick={() => { setPetted(Date.now()); setState(s => ({ ...s, action: 'happy' })); }}>
+    <span className="room-pet-body" style={{ transform: `scaleX(${state.face})` }}>{pet.emoji}</span>
+    {(jumping || action.fx) && <span className="room-pet-fx" aria-hidden="true">{jumping ? '💖' : action.fx}</span>}
+  </button>;
 }
