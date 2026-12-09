@@ -148,6 +148,13 @@
       "when": 1796781804833,
       "tag": "0020_room3d_live_channel",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796821079103,
+      "tag": "0021_couple_furniture_upgrades",
+      "breakpoints": true
     }
   ]
 }

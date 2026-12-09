@@ -39,3 +39,4 @@
 - 3D modes use refs and raw parent-local placements; `sceneWorld` derives meshes/physics without rebuilding, preventing double transforms. `local-layout.ts` saves only confirmed offsets per user/couple/scene on-device; inventory stays authoritative, leaving Decorar discards drafts, and layouts are not shared. Dev-only `window.__cantinhoEditor.state()/project(id)` provides read-only browser evidence.
 
 - Level scale drives models, physics and anchors.
+- Furniture levels live in append-only `couple_furniture_upgrades`, written only by `upgrade_couple_furniture` and subtracted in `couple_balance`, so coins cannot be double-spent; catalog prices must match its SQL.

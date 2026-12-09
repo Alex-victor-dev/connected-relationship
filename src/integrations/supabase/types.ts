@@ -304,6 +304,42 @@ export type Database = {
           },
         ]
       }
+      couple_furniture_upgrades: {
+        Row: {
+          cost: number
+          created_at: string
+          instance_id: string
+          level: number
+          relationship_id: string
+          upgraded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          created_at?: string
+          instance_id: string
+          level: number
+          relationship_id: string
+          upgraded_by: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          instance_id?: string
+          level?: number
+          relationship_id?: string
+          upgraded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_furniture_upgrades_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_mission_claims: {
         Row: {
           claimed_by: string
@@ -1354,6 +1390,10 @@ export type Database = {
       }
       decline_invite: { Args: { _token: string }; Returns: undefined }
       end_relationship: { Args: { _confirmation: string }; Returns: undefined }
+      furniture_upgrade_cost: {
+        Args: { _instance: string; _level: number }
+        Returns: number
+      }
       get_invite_info: { Args: { _token: string }; Returns: Json }
       has_role: {
         Args: {
@@ -1400,6 +1440,10 @@ export type Database = {
         Returns: string
       }
       surprise_exchange_state: { Args: { _id: string }; Returns: Json }
+      upgrade_couple_furniture: {
+        Args: { _instance: string; _level: number; _rel: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin"

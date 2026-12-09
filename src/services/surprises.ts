@@ -115,17 +115,25 @@ export async function removeFridgeNote(id: string) {
 export const economyQuery = (rel: string) => ({
   queryKey: ['couple-economy', rel],
   queryFn: async () => {
-    const [claims, purchases, balance] = await Promise.all([
+    const [claims, purchases, balance, upgrades] = await Promise.all([
       supabase.from('couple_mission_claims').select('mission_key,period,coins').eq('relationship_id', rel),
       supabase.from('couple_purchases').select('id,item_key,cost,status,proposed_by').eq('relationship_id', rel).order('created_at', { ascending: false }),
       supabase.rpc('couple_balance', { _rel: rel }),
+      supabase.from('couple_furniture_upgrades').select('instance_id,level').eq('relationship_id', rel),
     ]);
+    if (upgrades.error) throw upgrades.error;
+    const levels: Record<string, number> = {};
+    for (const u of upgrades.data ?? []) levels[u.instance_id] = Math.max(levels[u.instance_id] ?? 1, u.level);
     if (claims.error) throw claims.error;
     if (purchases.error) throw purchases.error;
     if (balance.error) throw balance.error;
-    return { claims: claims.data ?? [], purchases: purchases.data ?? [], balance: balance.data ?? 0 };
+    return { claims: claims.data ?? [], purchases: purchases.data ?? [], balance: balance.data ?? 0, levels };
   },
 });
+export async function upgradeFurniture(rel: string, instanceId: string, level: number) {
+  const { error } = await supabase.rpc('upgrade_couple_furniture', { _rel: rel, _instance: instanceId, _level: level });
+  if (error) throw new Error(error.message.includes('insufficient_coins') ? 'Moedas insuficientes para este aprimoramento.' : 'Não foi possível aprimorar agora. Tente novamente.');
+}
 export async function claimMission(rel: string, key: string) {
   const { data, error } = await supabase.rpc('claim_couple_mission', { _rel: rel, _key: key });
   if (error) throw new Error(error.message);

@@ -29,14 +29,15 @@ export const DECOR_START: Readonly<Record<string, { scene: Scene3D } & Seed>> = 
 };
 
 const builtinId = (scene: Scene3D, s: Seed) => `builtin:${scene}:${s.slug ?? s.defKey}`;
-const make = (id: string, scene: Scene3D, s: Seed, source: FurnitureInstance['source'], parentId: string | null = null): FurnitureInstance => ({
-  id, version: 1, defKey: s.defKey, scene, x: s.x, z: s.z, y: s.y ?? 0, rotation: s.rotation ?? 0, level: 1,
+const make = (id: string, scene: Scene3D, s: Seed, source: FurnitureInstance['source'], parentId: string | null = null, level = 1): FurnitureInstance => ({
+  id, version: 1, defKey: s.defKey, scene, x: s.x, z: s.z, y: s.y ?? 0, rotation: s.rotation ?? 0,
+  level: FURNITURE[s.defKey]?.levels.some(l => l.level === level) ? level : 1,
   variant: FURNITURE[s.defKey]?.variants[0]?.key ?? 'original', parentId, source, ...(s.label ? { label: s.label } : {}),
 });
 
 /** Raw placements: parent offsets stay local and are the only editable representation. */
-export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = []): FurnitureInstance[] {
-  const list = DEFAULT_LAYOUT[scene].map(s => make(builtinId(scene, s), scene, s, { kind: 'builtin' }));
+export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = [], levels: Readonly<Record<string, number>> = {}): FurnitureInstance[] {
+  const list = DEFAULT_LAYOUT[scene].map(s => { const id = builtinId(scene, s); return make(id, scene, s, { kind: 'builtin' }, null, levels[id] ?? 1); });
   for (const item of owned) {
     const start = DECOR_START[item]; if (!start || start.scene !== scene || !SHOP_TO_FURNITURE[item]) continue;
     const parentId = start.parent ? `builtin:${scene}:${start.parent}` : null;
@@ -46,6 +47,6 @@ export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = []): Fur
 }
 
 /** Scene consumers resolve raw placements exactly once; never edit this output. */
-export function layoutFor(scene: Scene3D, owned: readonly string[] = []): FurnitureInstance[] {
-  return resolveStack(rawLayoutFor(scene, owned), FURNITURE);
+export function layoutFor(scene: Scene3D, owned: readonly string[] = [], levels: Readonly<Record<string, number>> = {}): FurnitureInstance[] {
+  return resolveStack(rawLayoutFor(scene, owned, levels), FURNITURE);
 }

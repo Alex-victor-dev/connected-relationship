@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { FURNITURE } from '@/lib/furniture/catalog';
 import { furnitureTransform } from '@/lib/furniture/transform';
 import { rawLayoutFor } from '@/lib/furniture/layout';
+import { canAffordUpgrade, nextUpgrade } from '@/lib/furniture/economy';
 import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
 import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
 import type { FurnitureInstance } from '@/lib/furniture/types';
@@ -55,11 +56,11 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade }: { levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
-  const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
+  const [selected, setSelected] = useState<{ id: string; label: string; defKey: string; level: number } | null>(null);
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
   const finishes = useRef<Partial<Record<Scene3D, Partial<SurfaceChoices>>>>({});
   const [finishRevision, setFinishRevision] = useState(0);
@@ -98,6 +99,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   }, [rel, meId, showPartner]);
   const allowed = scenesFor(owned);
   const ownedKey = [...owned].sort().join(',');
+  const levelsKey = JSON.stringify(Object.entries(levels).sort());
+  const [upgradeStatus, setUpgradeStatus] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const frameRef = useRef(framePhoto); frameRef.current = framePhoto; const hasFrame = !!framePhoto;
   const [scene3d, setScene3d] = useState<Scene3D>('quarto');
   const ownedRef = useRef(owned); ownedRef.current = owned;
@@ -138,7 +141,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     applyFinish.current = choices => surfaces.apply(choices);
     surfaces.apply(finishes.current[scene3d] ?? {});
     const draftKey = meId && rel ? localLayoutKey(meId, rel, scene3d) : null;
-    const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : []);
+    const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : [], Object.fromEntries(JSON.parse(levelsKey) as [string, number][]));
     let stored = draftKey ? confirmed.current.get(draftKey) : undefined;
     if (!stored) {
       try { stored = draftKey ? readLocalLayout(window.localStorage, draftKey, initial) : initial; }
@@ -243,7 +246,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       const inst = pick(e), def = inst && FURNITURE[inst.defKey];
       if (!inst || !def) { clearSelection.current(); return; }
       selectedId = inst.id; const g = furniture.get(inst.id); if (g) selection.setFromObject(g);
-      selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}` }); showError(null);
+      selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}`, defKey: inst.defKey, level: inst.level }); setUpgradeStatus({ busy: false, message: null }); showError(null);
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -inst.y);
       if (ray.ray.intersectPlane(plane, hit)) drag = { pointer: e.pointerId, id: inst.id, before: raw, plane, offset: { x: inst.x - hit.x, z: inst.z - hit.z }, invalid: false };
     };
@@ -387,7 +390,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
-  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId]);
+  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey]);
 
   // Virtual joystick (own pointer, so it never fights the camera gestures).
   const base = useRef<HTMLDivElement>(null);
@@ -412,8 +415,19 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         <Button type="button" variant="outline" disabled={!dirty} onClick={() => saveLayout.current()}><Save /> Salvar</Button>
         <Button type="button" variant="ghost" disabled={!dirty} onClick={() => cancelLayout.current()}><X /> Cancelar</Button>
       </>}
-      {mode === 'decorate' && <div className="h-20 w-full min-w-0">
+      {mode === 'decorate' && <div className="min-h-20 w-full min-w-0">
         <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
+        {selected && (() => { const def = FURNITURE[selected.defKey]; if (!def || def.levels.length < 2) return null; const { current, next } = nextUpgrade(def, selected.level);
+          return <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm" data-testid="furniture-upgrade">
+            <span className="min-w-0 truncate">Nível {current.level} · {current.label}{next ? ` → ${next.label}` : ' (máximo)'}</span>
+            {next && <Button type="button" size="sm" className="shrink-0" disabled={upgradeStatus.busy || !onUpgrade || !canAffordUpgrade(balance, next.cost)} onClick={async () => {
+              setUpgradeStatus({ busy: true, message: null });
+              try { await onUpgrade?.(selected.id, next.level); setUpgradeStatus({ busy: false, message: `Aprimorado para ${next.label}!` }); }
+              catch (e) { setUpgradeStatus({ busy: false, message: e instanceof Error ? e.message : 'Não foi possível aprimorar.' }); }
+            }}>Aprimorar · {next.cost} 🪙</Button>}
+            {next && !canAffordUpgrade(balance, next.cost) && <span className="col-span-2 text-muted-foreground">Faltam {next.cost - balance} moedas.</span>}
+            {upgradeStatus.message && <span className="col-span-2" role="status">{upgradeStatus.message}</span>}
+          </div>; })()}
         {placementError && <span className="block text-sm text-destructive" role="alert">{({ occupied: 'Móvel em uso ou espaço ocupado por alguém.', outside: 'O móvel precisa ficar dentro do cômodo.', collision: 'Este espaço está ocupado.', support: 'Mantenha o objeto sobre a superfície de apoio.', wall: 'O quadro precisa continuar alinhado à parede.' })[placementError]}</span>}
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}
