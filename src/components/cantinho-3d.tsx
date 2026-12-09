@@ -10,6 +10,8 @@ import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLo
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
+import { surfaceMaterials } from '@/components/cantinho3d/surface-materials';
+import { DEFAULT_FINISHES, type Finish, type Surface, type SurfaceChoices } from '@/lib/furniture/surfaces';
 import { SurfacePicker } from '@/components/cantinho3d/surface-picker';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
@@ -58,6 +60,9 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
   const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
+  const finishes = useRef<Partial<Record<Scene3D, Partial<SurfaceChoices>>>>({});
+  const [finishRevision, setFinishRevision] = useState(0);
+  const applyFinish = useRef<(choices: Partial<SurfaceChoices>) => void>(() => {});
   const drafts = useRef(new Map<string, FurnitureInstance[]>());
   const confirmed = useRef(new Map<string, FurnitureInstance[]>());
   const [dirty, setDirty] = useState(false);
@@ -128,6 +133,9 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     // World = shell (structure) + furniture instances; physics and zones come from the same instances.
     const kit = makeKit(cache);
     buildShell(scene3d, scene, kit, sun);
+    const surfaces = surfaceMaterials(scene, el);
+    applyFinish.current = choices => surfaces.apply(choices);
+    surfaces.apply(finishes.current[scene3d] ?? {});
     const draftKey = meId && rel ? localLayoutKey(meId, rel, scene3d) : null;
     const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : []);
     let stored = draftKey ? confirmed.current.get(draftKey) : undefined;
@@ -273,7 +281,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
 
     if (import.meta.env.DEV) Object.assign(window, { __cantinhoEditor: {
-      state: () => ({ raw, instances: world.instances, obstacles: obs, zones, selectedId, avatar: { x: pos.x, z: pos.z, y } }),
+      state: () => ({ raw, instances: world.instances, obstacles: obs, zones, selectedId, finishes: finishes.current[scene3d] ?? {}, avatar: { x: pos.x, z: pos.z, y } }),
       project: (id: string) => { const g = furniture.get(id); if (!g) return null; const p = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + (p.x + 1) * r.width / 2, y: r.top + (1 - p.y) * r.height / 2 }; },
     } });
 
@@ -371,6 +379,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur);
+      surfaces.dispose(); applyFinish.current = () => {};
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
@@ -388,6 +397,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     stick.current = { x, z: y }; setKnob({ x: x * R * 0.6, y: y * R * 0.6 });
   };
   const release = () => { stickId.current = null; stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 }); };
+  const changeFinish = (surface: Surface, finish: Finish) => {
+    const choices = { ...finishes.current[scene3d], [surface]: finish };
+    finishes.current[scene3d] = choices; applyFinish.current(choices); setFinishRevision(revision => revision + 1);
+  };
   const locked = (Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro' && !allowed.includes(k));
   return <div className="cantinho-3d-wrap">
     <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Modo do Cantinho 3D">
@@ -404,7 +417,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}
     </div>
-    <div hidden={mode !== 'build'}><SurfacePicker scene={scene3d} /></div>
+    <div hidden={mode !== 'build'}><SurfacePicker choices={{ ...DEFAULT_FINISHES, ...finishes.current[scene3d] }} onChange={changeFinish} /></div>
     <div className="relative">
     <div className="c3d-areas" role="tablist" aria-label="Cômodos do Cantinho 3D">
       {(Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro').map(k => {
@@ -412,7 +425,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         return <button key={k} type="button" role="tab" aria-selected={on} disabled={lock} onClick={() => goTo(k)} title={lock ? 'Comprem na lojinha do casal para liberar' : undefined}>{lock ? '🔒 ' : ''}{SCENES_3D[k].label}</button>;
       })}
     </div>
-    <div ref={host} className="cantinho-3d" data-mode={mode} data-selected-furniture={selected?.id ?? ''} role="img" aria-label={mode === 'build' ? 'Cantinho 3D em modo Construir' : mode === 'decorate' ? 'Cantinho 3D em modo Decorar' : 'Sala do casal em 3D'} />
+    <div ref={host} className="cantinho-3d" data-mode={mode} data-finish-revision={finishRevision} data-selected-furniture={selected?.id ?? ''} role="img" aria-label={mode === 'build' ? 'Cantinho 3D em modo Construir' : mode === 'decorate' ? 'Cantinho 3D em modo Decorar' : 'Sala do casal em 3D'} />
     <div className="c3d-tools">
       <button type="button" onClick={() => recenter.current()}>🎯 Recentralizar</button>
       {mode === 'play' && touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}

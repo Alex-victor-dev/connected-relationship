@@ -37,3 +37,5 @@
 - Cantinho 3D furniture is data-driven: definitions in `src/lib/furniture/catalog.ts`, placed objects as `FurnitureInstance` (stable id, version, scene, transform, level, variant, parentId) from `layout.ts`, structure in `shells.ts`, and solids/zones/anchors derived by `transform.ts`; meshes live in `src/components/cantinho3d/`, so moving or adding furniture never needs hard-coded coordinates.
 - Resale refunds come only from `resaleRefund` (half of the cost actually paid, rounded down) and need partner approval; the server must enforce the same rule idempotently, so coins can never be duplicated.
 - 3D modes use refs and raw parent-local placements; `sceneWorld` derives meshes/physics without rebuilding, preventing double transforms. `local-layout.ts` saves only confirmed offsets per user/couple/scene on-device; inventory stays authoritative, leaving Decorar discards drafts, and layouts are not shared. Dev-only `window.__cantinhoEditor.state()/project(id)` provides read-only browser evidence.
+
+- Shell finishes are session-only; dispose resources.

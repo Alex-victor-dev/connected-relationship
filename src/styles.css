@@ -397,7 +397,7 @@
 .c3d-near { background: rgb(0 0 0 / .55); color: #fff; border-radius: 999px; padding: .4rem .8rem; font-size: .8rem; font-weight: 600; }
 
 /* Construction finish samples: semantic colors independent from furniture materials. */
-.c3d-surface-picker { --finish-pearl: #eeeae3; --finish-sage: #91b9a1; --finish-rose: #dab2c0; --finish-stone: #a6adb5; --finish-ink: #283630; --finish-seam: #5d686c; }
+.cantinho-3d-wrap { --finish-pearl: #eeeae3; --finish-sage: #91b9a1; --finish-rose: #dab2c0; --finish-stone: #a6adb5; --finish-ink: #283630; --finish-seam: #5d686c; }
 .c3d-tone-pearl { --finish-color: var(--finish-pearl); }
 .c3d-tone-sage { --finish-color: var(--finish-sage); }
 .c3d-tone-rose { --finish-color: var(--finish-rose); }
