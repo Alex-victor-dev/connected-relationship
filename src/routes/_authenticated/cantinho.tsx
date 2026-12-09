@@ -104,7 +104,7 @@ function Cantinho() {
         <Button type="button" variant={mode3d ? 'outline' : 'default'} size="sm" onClick={() => { if (mode3d) setMode3d(false); else if (supportsWebGL()) setMode3d(true); else toast.error('Seu navegador não suporta 3D. O modo clássico continua disponível.'); }}>
           {mode3d ? '↩ Voltar ao modo clássico' : '🎮 Experimentar Cantinho 3D'}
         </Button>
-        {mode3d && <span className="text-xs text-muted-foreground">Prévia 3D · arraste para girar. Suas posições e compras continuam no modo clássico.</span>}
+        {mode3d && <span className="text-xs text-muted-foreground">Toque no chão para andar · arraste para girar · pinça para zoom · no PC, WASD e Shift. Suas posições e compras continuam no modo clássico.</span>}
       </div>
       {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} onFail={fail3d} /></Suspense></ClientOnly>}
       {!mode3d && <CoupleRoom

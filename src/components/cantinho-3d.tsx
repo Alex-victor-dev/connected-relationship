@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AvatarLook } from '@/lib/avatars';
-import { avatarPalette, hairShape } from '@/lib/room3d';
+import { avatarPalette, findPath, hairShape, RUN_SPEED, slide, stickSpeed, WALK_SPEED, type P2 } from '@/lib/room3d';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -42,6 +42,12 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
 
 export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; onFail: () => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const stick = useRef({ x: 0, z: 0 });
+  const recenter = useRef<() => void>(() => {});
+  const [touch, setTouch] = useState(false);
+  const [showStick, setShowStick] = useState(true);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  useEffect(() => { setTouch(window.matchMedia('(pointer: coarse)').matches); }, []);
   useEffect(() => {
     const el = host.current; if (!el) return;
     let renderer: THREE.WebGLRenderer;
@@ -54,7 +60,6 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
     const cache = new Map<number, THREE.MeshStandardMaterial>();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     let angle = Math.PI / 4, zoom = 6.2;
-    const placeCamera = () => { camera.position.set(Math.sin(angle) * 14, 11, Math.cos(angle) * 14); camera.lookAt(0, 0.6, 0); };
 
     scene.add(new THREE.HemisphereLight(0xfff4e0, 0x8a6a50, 1.1));
     const sun = new THREE.DirectionalLight(0xffc98a, 2.2); sun.position.set(-6, 9, 3); sun.castShadow = true;
@@ -81,40 +86,120 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
     box(cache, 0xb5653a, 0.5, 0.5, 0.5, -3.2, 0.25, -3.2, scene);
     const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat(cache, 0x4f9a5a)); leaves.position.set(-3.2, 0.95, -3.2); leaves.castShadow = true; scene.add(leaves);
 
-    const me = buildAvatar(cache, myLook); me.group.position.set(-0.4, 0, 0.8); me.group.rotation.y = Math.PI / 4 + 0.5; scene.add(me.group);
+    const me = buildAvatar(cache, myLook); scene.add(me.group);
+    let pos: P2 = { x: -0.4, z: 0.8 }, facing = Math.PI / 4 + 0.5, path: P2[] = [], phase = 0, speedNow = 0;
     const partner = showPartner ? buildAvatar(cache, partnerLook) : null;
     if (partner) { partner.group.position.set(1.2, 0, 0.6); partner.group.rotation.y = Math.PI / 4 - 0.6; scene.add(partner.group); }
+    const marker = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.22, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
+    marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
 
+    const focus = new THREE.Vector3(pos.x, 0.6, pos.z);
+    const placeCamera = () => { camera.position.set(focus.x + Math.sin(angle) * 14, 11, focus.z + Math.cos(angle) * 14); camera.lookAt(focus); };
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h);
       const a = w / h; camera.left = -zoom * a; camera.right = zoom * a; camera.top = zoom; camera.bottom = -zoom; camera.updateProjectionMatrix();
     };
     resize(); placeCamera();
     const ro = new ResizeObserver(resize); ro.observe(el);
+    recenter.current = () => { angle = Math.PI / 4; zoom = 6.2; resize(); };
 
-    // Drag to rotate the camera; never blocks page scroll in the vertical direction.
-    let dragX: number | null = null;
-    const down = (e: PointerEvent) => { dragX = e.clientX; };
-    const move = (e: PointerEvent) => { if (dragX === null) return; angle -= (e.clientX - dragX) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); dragX = e.clientX; placeCamera(); };
-    const up = () => { dragX = null; };
-    renderer.domElement.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    renderer.domElement.style.touchAction = 'pan-y';
+    // Gestures on the canvas: tap = walk there, one-finger drag = rotate, two-finger pinch = zoom.
+    const pointers = new Map<number, { x: number; y: number; sx: number; sy: number }>();
+    let pinch = 0;
+    const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+    const down = (e: PointerEvent) => { renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a!.x - b!.x, a!.y - b!.y); } };
+    const move = (e: PointerEvent) => {
+      const pt = pointers.get(e.pointerId); if (!pt) return;
+      if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
+      pt.x = e.clientX; pt.y = e.clientY;
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a!.x - b!.x, a!.y - b!.y); if (pinch) { zoom = Math.max(3, Math.min(9, zoom * pinch / d)); resize(); } pinch = d; }
+    };
+    const up = (e: PointerEvent) => {
+      const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
+      if (!pt || e.type === 'pointercancel' || Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      if (ray.ray.intersectPlane(ground, hit)) { path = findPath(pos, { x: hit.x, z: hit.z }); const last = path[path.length - 1]; if (last) { marker.position.set(last.x, 0.03, last.z); marker.visible = true; } }
+    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.max(3, Math.min(9, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); resize(); };
+    const cv = renderer.domElement; cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', wheel, { passive: false });
+
+    // Keyboard: WASD / arrows, Shift to run. Keys are released when the tab loses focus.
+    const keys = new Set<string>();
+    const kd = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
+    const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+    const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; };
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
 
     const clock = new THREE.Clock(); let raf = 0;
     const tick = () => {
-      const t = clock.getElapsedTime();
-      [me, partner].forEach((a, i) => { if (!a) return; const s = reduce ? 0 : Math.sin(t * 2 + i); a.armL.rotation.x = s * 0.12; a.armR.rotation.x = -s * 0.12; a.group.position.y = reduce ? 0 : Math.abs(s) * 0.015; });
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      // Direct input in camera space (joystick or keys) cancels any tap path.
+      let ix = stick.current.x, iz = stick.current.z;
+      if (keys.has('a') || keys.has('arrowleft')) ix -= 1; if (keys.has('d') || keys.has('arrowright')) ix += 1;
+      if (keys.has('w') || keys.has('arrowup')) iz -= 1; if (keys.has('s') || keys.has('arrowdown')) iz += 1;
+      const mag = Math.min(1, Math.hypot(ix, iz));
+      let speed = 0, running = false, dir = { x: 0, z: 0 };
+      if (mag > 0.15) {
+        path = []; marker.visible = false;
+        const keyRun = keys.has('shift') && (keys.size > 1);
+        ({ speed, running } = keyRun ? { speed: RUN_SPEED, running: true } : stickSpeed(stick.current.x || stick.current.z ? mag : 0.5));
+        const c = Math.cos(angle), s = Math.sin(angle);
+        dir = { x: (ix * c + iz * s) / mag, z: (-ix * s + iz * c) / mag };
+      } else if (path.length) {
+        const next = path[0]!; const dx = next.x - pos.x, dz = next.z - pos.z, d = Math.hypot(dx, dz);
+        if (d < 0.08) { path.shift(); if (!path.length) marker.visible = false; }
+        else { speed = path.length > 6 ? RUN_SPEED : WALK_SPEED; running = speed === RUN_SPEED; dir = { x: dx / d, z: dz / d }; }
+      }
+      if (speed) {
+        const before = pos; pos = slide(pos, dir.x * speed * dt, dir.z * speed * dt);
+        if (pos === before && path.length) { path = []; marker.visible = false; }
+        const target = Math.atan2(dir.x, dir.z); let diff = target - facing; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); facing += diff * Math.min(1, dt * 12);
+      }
+      speedNow += (speed - speedNow) * Math.min(1, dt * 10);
+      // Walk vs run: different cadence and swing amplitude.
+      phase += dt * (running ? 13 : 8) * (speedNow > 0.05 ? 1 : 0);
+      const swing = reduce ? 0 : Math.min(1, speedNow / WALK_SPEED) * (running ? 0.9 : 0.55);
+      me.legL.rotation.x = Math.sin(phase) * swing; me.legR.rotation.x = -Math.sin(phase) * swing;
+      me.armL.rotation.x = -Math.sin(phase) * swing * 0.9 + (speedNow < 0.05 && !reduce ? Math.sin(t * 2) * 0.08 : 0); me.armR.rotation.x = Math.sin(phase) * swing * 0.9;
+      me.group.position.set(pos.x, reduce ? 0 : Math.abs(Math.sin(phase)) * (running ? 0.08 : 0.03), pos.z); me.group.rotation.y = facing;
+      if (partner && !reduce) { const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
+      if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
+      focus.lerp(new THREE.Vector3(pos.x * 0.6, 0.6, pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
       renderer.render(scene, camera); raf = requestAnimationFrame(tick);
     };
     tick();
-    const onVis = () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); };
+    const onVis = () => { cancelAnimationFrame(raf); blur(); if (!document.hidden) { clock.getDelta(); tick(); } };
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur);
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-      cache.forEach(m => m.dispose()); shade.material.dispose(); renderer.dispose(); renderer.domElement.remove();
+      cache.forEach(m => m.dispose()); shade.material.dispose(); marker.material.dispose(); renderer.dispose(); cv.remove();
     };
   }, [myLook, partnerLook, showPartner, onFail]);
-  return <div ref={host} className="cantinho-3d" role="img" aria-label="Sala do casal em 3D com sofá, tapete, luminária, planta e janela. Arraste para girar." />;
+
+  // Virtual joystick (own pointer, so it never fights the camera gestures).
+  const base = useRef<HTMLDivElement>(null);
+  const stickId = useRef<number | null>(null);
+  const setFrom = (e: React.PointerEvent) => {
+    const r = base.current?.getBoundingClientRect(); if (!r) return;
+    const R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    stick.current = { x, z: y }; setKnob({ x: x * R * 0.6, y: y * R * 0.6 });
+  };
+  const release = () => { stickId.current = null; stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 }); };
+  return <div className="cantinho-3d-wrap">
+    <div ref={host} className="cantinho-3d" role="img" aria-label="Sala do casal em 3D. Toque no chão para andar, arraste para girar e use dois dedos para aproximar. No computador use W, A, S, D e Shift para correr." />
+    <div className="c3d-tools">
+      <button type="button" onClick={() => recenter.current()}>🎯 Recentralizar</button>
+      {touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
+    </div>
+    {touch && showStick && <div ref={base} className="c3d-stick" aria-label="Controle de movimento"
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); stickId.current = e.pointerId; setFrom(e); }}
+      onPointerMove={e => { if (stickId.current === e.pointerId) setFrom(e); }}
+      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+      <span style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+    </div>}
+  </div>;
 }
