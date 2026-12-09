@@ -18,4 +18,6 @@
 - [x] Etapa 4: geladeira de recados do casal.
 - [x] Cantinho V2 · Bloco 01–02: diagnóstico e prévia 3D reversível (modo clássico continua padrão).
 - [x] Cantinho V2 · Bloco 03: andar pelo piso, joystick no celular, WASD e câmera.
-- [ ] Cantinho V2 · Blocos 03A–16: pulo, cômodos 3D (incl. interior da mansão), tempo real, carinhos, piscina, inventário, decoração, lanchonete e passeios.
+- [x] Cantinho V2 · Blocos 03A–03B: pulo, sofá/cama elásticos e interações.
+- [x] Cantinho V2 · Bloco 04: quarto, varanda, quintal, piscina da mansão e interior da mansão no 3D, com as mesmas travas de compra.
+- [ ] Cantinho V2 · Blocos 05–16: tempo real (próximo), carinhos, piscina, inventário, decoração, lanchonete e passeios.
