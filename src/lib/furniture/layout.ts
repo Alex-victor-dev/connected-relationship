@@ -34,13 +34,18 @@ const make = (id: string, scene: Scene3D, s: Seed, source: FurnitureInstance['so
   variant: FURNITURE[s.defKey]?.variants[0]?.key ?? 'original', parentId, source, ...(s.label ? { label: s.label } : {}),
 });
 
-/** Instances for one area: built-ins plus each owned shop decoration (unit 1 per purchase today), with stacked items resolved to world space. */
-export function layoutFor(scene: Scene3D, owned: readonly string[] = []): FurnitureInstance[] {
+/** Raw placements: parent offsets stay local and are the only editable representation. */
+export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = []): FurnitureInstance[] {
   const list = DEFAULT_LAYOUT[scene].map(s => make(builtinId(scene, s), scene, s, { kind: 'builtin' }));
   for (const item of owned) {
     const start = DECOR_START[item]; if (!start || start.scene !== scene || !SHOP_TO_FURNITURE[item]) continue;
     const parentId = start.parent ? `builtin:${scene}:${start.parent}` : null;
     list.push(make(`purchase:${item}:1`, scene, start, { kind: 'purchase', itemKey: item, unit: 1 }, parentId && list.some(i => i.id === parentId) ? parentId : null));
   }
-  return resolveStack(list, FURNITURE);
+  return list;
+}
+
+/** Scene consumers resolve raw placements exactly once; never edit this output. */
+export function layoutFor(scene: Scene3D, owned: readonly string[] = []): FurnitureInstance[] {
+  return resolveStack(rawLayoutFor(scene, owned), FURNITURE);
 }

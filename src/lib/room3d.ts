@@ -1,7 +1,7 @@
 import { FURNITURE } from '@/lib/furniture/catalog';
 import { layoutFor } from '@/lib/furniture/layout';
 import { SHELLS } from '@/lib/furniture/shells';
-import { solidsFor, zonesFor } from '@/lib/furniture/transform';
+import { resolveStack, solidsFor, zonesFor } from '@/lib/furniture/transform';
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { LOCKED_AREAS, type RoomArea } from '@/lib/room';
 import { HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, type AvatarLook } from '@/lib/avatars';
@@ -152,8 +152,8 @@ export type Action3D = 'sit' | 'lie' | 'lamp' | 'door_in' | 'door_out' | 'look';
 export type Zone3D = Box2 & { key: string; label: string; action: Action3D; seat?: P2; facing?: number };
 export type SceneDef = { key: Scene3D; label: string; area: RoomArea; obstacles: Solid[]; zones: Zone3D[]; spawn: P2 };
 /** Shell (structure) + furniture instances of one area → solids and zones. Moving an instance moves its physics with it. */
-export function sceneWorld(k: Scene3D, owned: readonly string[] = []): { instances: FurnitureInstance[]; obstacles: Solid[]; zones: Zone3D[] } {
-  const shell = SHELLS[k], instances = layoutFor(k, owned);
+export function sceneWorld(k: Scene3D, owned: readonly string[] = [], raw?: readonly FurnitureInstance[]): { instances: FurnitureInstance[]; obstacles: Solid[]; zones: Zone3D[] } {
+  const shell = SHELLS[k], instances = raw ? resolveStack(raw, FURNITURE) : layoutFor(k, owned);
   return { instances, obstacles: [...shell.solids, ...solidsFor(instances, FURNITURE)], zones: [...zonesFor(instances, FURNITURE), ...shell.zones] };
 }
 

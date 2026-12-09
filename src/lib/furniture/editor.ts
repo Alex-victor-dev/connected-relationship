@@ -1,0 +1,62 @@
+import type { Box2, LivePose, P2 } from '@/lib/room3d';
+import { FURNITURE } from './catalog';
+import { SHELLS } from './shells';
+import { boxToWorld, resolveStack, solidsFor } from './transform';
+import type { FurnitureInstance } from './types';
+
+export const QUARTER_TURN = Math.PI / 2;
+export type PlacementError = 'occupied' | 'outside' | 'collision' | 'support' | 'wall';
+export type EditResult = { placements: FurnitureInstance[]; error: null } | { error: PlacementError; placements?: never };
+const overlap = (a: Box2, b: Box2) => a.minX < b.maxX - 0.001 && a.maxX > b.minX + 0.001 && a.minZ < b.maxZ - 0.001 && a.maxZ > b.minZ + 0.001;
+const contains = (outer: Box2, inner: Box2) => inner.minX >= outer.minX - 0.001 && inner.maxX <= outer.maxX + 0.001 && inner.minZ >= outer.minZ - 0.001 && inner.maxZ <= outer.maxZ + 0.001;
+
+export function footprint(inst: FurnitureInstance): Box2 {
+  const def = FURNITURE[inst.defKey];
+  if (!def) return { minX: inst.x, maxX: inst.x, minZ: inst.z, maxZ: inst.z };
+  return boxToWorld(inst, { minX: -def.size.w / 2, maxX: def.size.w / 2, minZ: -def.size.d / 2, maxZ: def.size.d / 2 });
+}
+
+/** Pose coordinates are the rendered body origin, not a stored furniture ID. */
+export function furnitureInUse(inst: FurnitureInstance, people: readonly LivePose[]): boolean {
+  const def = FURNITURE[inst.defKey];
+  if (!def || def.layer !== 'base') return false;
+  const b = footprint(inst);
+  return people.some(p => p.scene === inst.scene && p.st !== 'swim' && (p.st === 'sit' || p.st === 'lie' || p.y > inst.y + 0.1)
+    && p.x >= b.minX - 0.25 && p.x <= b.maxX + 0.25 && p.z >= b.minZ - 0.25 && p.z <= b.maxZ + 0.25
+    && p.y >= inst.y - 0.5 && p.y <= inst.y + def.size.h + 1.8);
+}
+
+/** Edit only raw placements; resolve for validation, never feed resolved coordinates back into storage. */
+export function editPlacement(raw: readonly FurnitureInstance[], id: string, change: P2 | 'rotate', people: readonly LivePose[] = []): EditResult {
+  const inst = raw.find(i => i.id === id), def = inst && FURNITURE[inst.defKey];
+  if (!inst || !def) return { error: 'outside' };
+  if (change === 'rotate' && def.layer === 'wall') return { error: 'wall' };
+  const family = new Set([id]);
+  for (let depth = 0; depth < raw.length; depth++) for (const i of raw) if (i.parentId && family.has(i.parentId)) family.add(i.id);
+  const current = resolveStack(raw, FURNITURE);
+  if (current.some(i => family.has(i.id) && furnitureInUse(i, people))) return { error: 'occupied' };
+  let updated: FurnitureInstance;
+  if (change === 'rotate') updated = { ...inst, rotation: (inst.rotation + QUARTER_TURN) % (Math.PI * 2) };
+  else {
+    if (![change.x, change.z].every(Number.isFinite)) return { error: 'outside' };
+    const parent = current.find(i => i.id === inst.parentId);
+    const dx = change.x - (parent?.x ?? 0), dz = change.z - (parent?.z ?? 0), a = parent?.rotation ?? 0;
+    updated = { ...inst, x: Math.round((dx * Math.cos(a) - dz * Math.sin(a)) * 1000) / 1000,
+      z: def.layer === 'wall' ? inst.z : Math.round((dx * Math.sin(a) + dz * Math.cos(a)) * 1000) / 1000 };
+  }
+  const placements = raw.map(i => i.id === id ? updated : i);
+  const resolved = resolveStack(placements, FURNITURE), shell = SHELLS[inst.scene];
+  for (const i of resolved.filter(i => family.has(i.id))) {
+    const d = FURNITURE[i.defKey]; if (!d) continue;
+    const b = footprint(i);
+    if (d.layer === 'wall') { if (b.minX < shell.floor.minX || b.maxX > shell.floor.maxX) return { error: 'outside' }; continue; }
+    if (!contains(shell.floor, b)) return { error: 'outside' };
+    const parent = resolved.find(p => p.id === i.parentId);
+    if (parent && !contains(footprint(parent), b)) return { error: 'support' };
+  }
+  const movingSolids = solidsFor(resolved.filter(i => family.has(i.id)), FURNITURE);
+  const otherSolids = solidsFor(resolved.filter(i => !family.has(i.id) && i.id !== inst.parentId), FURNITURE);
+  if (movingSolids.some(s => [...otherSolids, ...shell.solids, ...shell.zones.filter(z => z.action === 'door_in' || z.action === 'door_out').map(z => ({ ...z, h: 3 }))].some(o => overlap(s, o)))) return { error: 'collision' };
+  if (movingSolids.some(s => people.some(p => p.scene === inst.scene && p.y < s.h && overlap(s, { minX: p.x - 0.25, maxX: p.x + 0.25, minZ: p.z - 0.25, maxZ: p.z + 0.25 })))) return { error: 'occupied' };
+  return { placements, error: null };
+}

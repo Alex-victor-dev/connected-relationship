@@ -4,11 +4,14 @@ import type { AvatarLook } from '@/lib/avatars';
 import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, sceneWorld, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, stepUp, surfaceAt, swimY, verticalStep, waterAt, WALK_SPEED, type P2, followStep, liveVisible, LIVE_SEND_MS, LIVE_STALE_MS, type LivePose } from '@/lib/room3d';
 import { supabase } from '@/integrations/supabase/client';
 import { FURNITURE } from '@/lib/furniture/catalog';
+import { rawLayoutFor } from '@/lib/furniture/layout';
+import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
+import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
-import { Gamepad2, Paintbrush, X } from 'lucide-react';
+import { Gamepad2, Paintbrush, RotateCw, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -52,6 +55,9 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const [mode, setMode] = useState<'play' | 'decorate'>('play');
   const modeRef = useRef<'play' | 'decorate'>('play');
   const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
+  const [placementError, setPlacementError] = useState<PlacementError | null>(null);
+  const drafts = useRef(new Map<string, FurnitureInstance[]>());
+  const rotateSelected = useRef<() => void>(() => {});
   const clearSelection = useRef<() => void>(() => {});
   const stopMovement = useRef<() => void>(() => {});
   const changeMode = (next: 'play' | 'decorate') => {
@@ -114,15 +120,21 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     // World = shell (structure) + furniture instances; physics and zones come from the same instances.
     const kit = makeKit(cache);
     buildShell(scene3d, scene, kit, sun);
-    const world = sceneWorld(scene3d, ownedKey ? ownedKey.split(',') : []);
+    const draftKey = `${rel ?? ''}:${scene3d}`;
+    const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : []);
+    const previous = drafts.current.get(draftKey);
+    let raw = initial.map(i => previous?.find(p => p.id === i.id) ?? i);
+    let world = sceneWorld(scene3d, [], raw);
     const furniture = new Map<string, THREE.Group>();
     for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); furniture.set(inst.id, g); scene.add(g); } }
     const selection = new THREE.BoxHelper(new THREE.Object3D());
-    selection.material.color.set(getComputedStyle(el).getPropertyValue('--c3d-selection').trim());
+    const selectionColor = getComputedStyle(el).getPropertyValue('--c3d-selection').trim();
+    const invalidColor = getComputedStyle(el).getPropertyValue('--destructive').trim();
+    selection.material.color.set(selectionColor);
     selection.material.depthTest = false; selection.renderOrder = 10; selection.visible = false; scene.add(selection);
     clearSelection.current = () => { selection.visible = false; setSelected(null); };
     clearSelection.current();
-    const obs = world.obstacles, zones = world.zones;
+    let obs = world.obstacles, zones = world.zones;
     const lampsOn = new Map<string, boolean>();
 
     const me = buildAvatar(cache, myLook); scene.add(me.group);
@@ -149,34 +161,76 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const ro = new ResizeObserver(resize); ro.observe(el);
     recenter.current = () => { angle = Math.PI / 4; zoom = 6.2; resize(); };
 
-    // Gestures on the canvas: tap = walk there, one-finger drag = rotate, two-finger pinch = zoom.
+    // Decorate: drag furniture; empty-space drag rotates the camera; pinch always zooms.
     const pointers = new Map<number, { x: number; y: number; sx: number; sy: number }>();
     let pinch = 0;
     const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
-    const down = (e: PointerEvent) => { renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); } };
+    let selectedId: string | null = null;
+    let drag: { pointer: number; id: string; before: FurnitureInstance[]; plane: THREE.Plane; offset: P2; invalid: boolean } | null = null;
+    const updateWorld = (placements: FurnitureInstance[]) => {
+      raw = placements; drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
+      obs = world.obstacles; zones = world.zones;
+      for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; } }
+      path = []; marker.visible = false; lastNear = null; setNear(null);
+      scene.updateMatrixWorld(true);
+      const g = selectedId ? furniture.get(selectedId) : undefined; if (g) selection.setFromObject(g);
+    };
+    const showError = (error: PlacementError | null) => { setPlacementError(error); selection.material.color.set(error ? invalidColor : selectionColor); };
+    const cancelDrag = () => { if (drag) { const before = drag.before; drag = null; updateWorld(before); } };
+    clearSelection.current = () => { cancelDrag(); selectedId = null; selection.visible = false; setSelected(null); showError(null); };
+    const rayAt = (e: PointerEvent) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    };
+    const pick = (e: PointerEvent) => {
+      rayAt(e); scene.updateMatrixWorld(true);
+      let object: THREE.Object3D | null = ray.intersectObjects([...furniture.values()], true)[0]?.object ?? null;
+      while (object && typeof object.userData['instanceId'] !== 'string') object = object.parent;
+      const id: unknown = object?.userData['instanceId'];
+      return typeof id === 'string' ? world.instances.find(i => i.id === id) : undefined;
+    };
+    const people = (): LivePose[] => {
+      const rp = remote.current;
+      return [{ scene: scene3d, x: me.group.position.x, z: me.group.position.z, y: seated ? seatY : y, f: facing, s: 0, st: lying ? 'lie' : seated ? 'sit' : swim ? 'swim' : 'stand', at: Date.now() },
+        ...(rp && liveVisible(rp, scene3d, Date.now()) ? [rp] : [])];
+    };
+    const edit = (id: string, change: P2 | 'rotate') => {
+      const result = editPlacement(raw, id, change, people()); showError(result.error);
+      if (result.error) return false;
+      updateWorld(result.placements); return true;
+    };
+    rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate'); };
+    const down = (e: PointerEvent) => {
+      renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+      if (pointers.size === 2) { cancelDrag(); showError(null); const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
+      if (modeRef.current !== 'decorate' || pointers.size !== 1) return;
+      const inst = pick(e), def = inst && FURNITURE[inst.defKey];
+      if (!inst || !def) { clearSelection.current(); return; }
+      selectedId = inst.id; const g = furniture.get(inst.id); if (g) selection.setFromObject(g);
+      selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}` }); showError(null);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -inst.y);
+      if (ray.ray.intersectPlane(plane, hit)) drag = { pointer: e.pointerId, id: inst.id, before: raw, plane, offset: { x: inst.x - hit.x, z: inst.z - hit.z }, invalid: false };
+    };
     const move = (e: PointerEvent) => {
       const pt = pointers.get(e.pointerId); if (!pt) return;
-      if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
+      if (pointers.size === 1 && drag?.pointer === e.pointerId) {
+        if (Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) {
+          rayAt(e); if (ray.ray.intersectPlane(drag.plane, hit)) drag.invalid = !edit(drag.id, { x: hit.x + drag.offset.x, z: hit.z + drag.offset.z });
+        }
+      } else if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
       pt.x = e.clientX; pt.y = e.clientY;
       if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d > 0) { zoom = Math.max(3, Math.min(9, zoom * pinch / d)); resize(); } pinch = d; } }
     };
     const up = (e: PointerEvent) => {
       const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
+      if (drag?.pointer === e.pointerId) {
+        if (e.type === 'pointercancel' || drag.invalid || editPlacement(raw, drag.id, { x: world.instances.find(i => i.id === drag?.id)?.x ?? 0, z: world.instances.find(i => i.id === drag?.id)?.z ?? 0 }, people()).error) cancelDrag();
+        drag = null; return;
+      }
+      if (modeRef.current === 'decorate') return;
       if (!pt || e.type === 'pointercancel' || Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) return;
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      if (modeRef.current === 'decorate') {
-        scene.updateMatrixWorld(true);
-        const picked = ray.intersectObjects([...furniture.values()], true)[0];
-        let object: THREE.Object3D | null = picked?.object ?? null;
-        while (object && typeof object.userData['instanceId'] !== 'string') object = object.parent;
-        const id: unknown = object?.userData['instanceId'];
-        const inst = typeof id === 'string' ? world.instances.find(i => i.id === id) : undefined;
-        const def = inst ? FURNITURE[inst.defKey] : undefined;
-        if (object && inst && def) { selection.setFromObject(object); selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}` }); }
-        else clearSelection.current();
-        return;
-      }
       if (ray.ray.intersectPlane(ground, hit)) { path = findPath(pos, { x: hit.x, z: hit.z }, obs); const last = path[path.length - 1]; if (last) { marker.position.set(last.x, 0.03, last.z); marker.visible = true; } }
     };
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.max(3, Math.min(9, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); resize(); };
@@ -187,9 +241,14 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const keys = new Set<string>();
     const kd = (e: KeyboardEvent) => { if (modeRef.current === 'decorate') { if (e.key === 'Escape') clearSelection.current(); return; } const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
     const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
-    const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; };
+    const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; cancelDrag(); pointers.clear(); };
     stopMovement.current = () => { blur(); path = []; marker.visible = false; speedNow = 0; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
+
+    if (import.meta.env.DEV) Object.assign(window, { __cantinhoEditor: {
+      state: () => ({ raw, instances: world.instances, obstacles: obs, zones, selectedId, avatar: { x: pos.x, z: pos.z, y } }),
+      project: (id: string) => { const g = furniture.get(id); if (!g) return null; const p = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + (p.x + 1) * r.width / 2, y: r.top + (1 - p.y) * r.height / 2 }; },
+    } });
 
     const clock = new THREE.Clock(); let raf = 0; const GRAV_DROP = 9;
     const tick = () => {
@@ -276,8 +335,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         } else if (!reduce) { partner.group.visible = true; const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
       }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
-      focus.lerp(new THREE.Vector3(pos.x * 0.6, 0.6, pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
-      renderer.render(scene, camera); raf = requestAnimationFrame(tick);
+      focus.lerp(new THREE.Vector3(modeRef.current === 'decorate' ? 0 : pos.x * 0.6, 0.6, modeRef.current === 'decorate' ? 0 : pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
+      renderer.render(scene, camera); el.dataset['sceneReady'] = 'true'; raf = requestAnimationFrame(tick);
     };
     tick();
     const onVis = () => { cancelAnimationFrame(raf); blur(); if (!document.hidden) { clock.getDelta(); tick(); } };
@@ -288,9 +347,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
-      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {};
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {};
+      delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
-  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame]);
+  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel]);
 
   // Virtual joystick (own pointer, so it never fights the camera gestures).
   const base = useRef<HTMLDivElement>(null);
@@ -306,7 +366,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Modo do Cantinho 3D">
       <Button type="button" variant={mode === 'play' ? 'default' : 'outline'} aria-pressed={mode === 'play'} onClick={() => changeMode('play')}><Gamepad2 /> Jogar</Button>
       <Button type="button" variant={mode === 'decorate' ? 'default' : 'outline'} aria-pressed={mode === 'decorate'} onClick={() => changeMode('decorate')}><Paintbrush /> Decorar</Button>
-      {mode === 'decorate' && selected && <div className="flex min-w-0 items-center gap-2" role="status"><span className="text-sm text-primary break-words">{selected.label}</span><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></div>}
+      {mode === 'decorate' && <div className="h-20 w-full min-w-0">
+        <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
+        {placementError && <span className="block text-sm text-destructive" role="alert">{({ occupied: 'Móvel em uso ou espaço ocupado por alguém.', outside: 'O móvel precisa ficar dentro do cômodo.', collision: 'Este espaço está ocupado.', support: 'Mantenha o objeto sobre a superfície de apoio.', wall: 'O quadro precisa continuar alinhado à parede.' })[placementError]}</span>}
+      </div>}
     </div>
     <div className="relative">
     <div className="c3d-areas" role="tablist" aria-label="Cômodos do Cantinho 3D">
