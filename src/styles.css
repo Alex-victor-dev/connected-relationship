@@ -382,6 +382,9 @@
 .cantinho-3d-wrap { position: relative; }
 .c3d-tools { position: absolute; top: .6rem; right: .6rem; display: flex; gap: .4rem; }
 .c3d-tools button { background: rgb(255 255 255 / .85); color: #3a2a1e; border-radius: 999px; padding: .35rem .7rem; font-size: .75rem; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / .15); }
+.c3d-actions { position: absolute; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.c3d-actions button { background: rgb(255 255 255 / .9); color: #3a2a1e; border-radius: 999px; padding: .55rem .95rem; font-size: .85rem; font-weight: 700; box-shadow: 0 2px 10px rgb(0 0 0 / .18); touch-action: manipulation; }
+.c3d-actions .c3d-jump { width: 4.2rem; height: 4.2rem; padding: 0; border-radius: 50%; background: #c0603e; color: #fff; font-size: .8rem; }
 .c3d-stick { position: absolute; left: 1rem; bottom: 1rem; width: 7.5rem; height: 7.5rem; border-radius: 50%; background: rgb(255 255 255 / .35); border: 2px solid rgb(255 255 255 / .7); touch-action: none; display: grid; place-items: center; }
 .c3d-stick span { width: 3rem; height: 3rem; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 2px 8px rgb(0 0 0 / .2); pointer-events: none; }
 .cantinho-3d { width: 100%; height: min(70vh, 560px); min-height: 360px; border-radius: 1.25rem; overflow: hidden; cursor: grab; }

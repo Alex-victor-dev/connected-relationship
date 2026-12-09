@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AvatarLook } from '@/lib/avatars';
-import { avatarPalette, findPath, hairShape, RUN_SPEED, slide, stickSpeed, WALK_SPEED, type P2 } from '@/lib/room3d';
+import { avatarPalette, findPath, hairShape, JUMP_SPEED, nearbyFurniture, RUN_SPEED, slide, stickSpeed, surfaceAt, verticalStep, WALK_SPEED, type P2 } from '@/lib/room3d';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -44,6 +44,11 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
   const host = useRef<HTMLDivElement>(null);
   const stick = useRef({ x: 0, z: 0 });
   const recenter = useRef<() => void>(() => {});
+  const jumpReq = useRef(false);
+  const interactReq = useRef(false);
+  const [near, setNear] = useState<'sofa' | 'lamp' | null>(null);
+  const [sitting, setSitting] = useState(false);
+  const [lampOn, setLampOn] = useState(true);
   const [touch, setTouch] = useState(false);
   const [showStick, setShowStick] = useState(true);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
@@ -88,6 +93,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
 
     const me = buildAvatar(cache, myLook); scene.add(me.group);
     let pos: P2 = { x: -0.4, z: 0.8 }, facing = Math.PI / 4 + 0.5, path: P2[] = [], phase = 0, speedNow = 0;
+    let y = 0, vy = 0, squash = 0, seated = false, lamp = true, lastNear: string | null = null, acc = 0;
     const partner = showPartner ? buildAvatar(cache, partnerLook) : null;
     if (partner) { partner.group.position.set(1.2, 0, 0.6); partner.group.rotation.y = Math.PI / 4 - 0.6; scene.add(partner.group); }
     const marker = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.22, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
@@ -127,7 +133,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
 
     // Keyboard: WASD / arrows, Shift to run. Keys are released when the tab loses focus.
     const keys = new Set<string>();
-    const kd = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
+    const kd = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
     const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
     const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
@@ -152,8 +158,23 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
         if (d < 0.08) { path.shift(); if (!path.length) marker.visible = false; }
         else { speed = path.length > 6 ? RUN_SPEED : WALK_SPEED; running = speed === RUN_SPEED; dir = { x: dx / d, z: dz / d }; }
       }
+      // Sitting: any movement stands up; jump also stands up.
+      if (seated && (speed || jumpReq.current)) { seated = false; setSitting(false); pos = { x: pos.x, z: -1.85 }; y = 0; }
+      const nf = nearbyFurniture(pos);
+      if (interactReq.current) {
+        interactReq.current = false;
+        if (seated) { seated = false; setSitting(false); pos = { x: pos.x, z: -1.85 }; y = 0; }
+        else if (nf === 'sofa' && y < 0.05) { seated = true; setSitting(true); path = []; marker.visible = false; pos = { x: Math.max(-0.5, Math.min(1.3, pos.x)), z: -2.45 }; facing = 0; vy = 0; }
+        else if (nf === 'lamp') { lamp = !lamp; setLampOn(lamp); lampLight.intensity = lamp ? 6 : 0; shade.material.emissiveIntensity = lamp ? 0.6 : 0; }
+      }
+      if (nf !== lastNear) { lastNear = nf; setNear(nf); }
+      if (jumpReq.current) { jumpReq.current = false; const s0 = surfaceAt(pos, y); if (!seated && Math.abs(y - (s0 ? s0.h : 0)) < 0.03 && vy === 0) vy = JUMP_SPEED; }
+      // Fixed-step vertical physics; less horizontal control in the air.
+      if (!seated) { acc += dt; while (acc >= 1 / 120) { const st = verticalStep(pos, y, vy, 1 / 120); if (st.bounced || st.landed) squash = 1; y = st.y; vy = st.vy; acc -= 1 / 120; } }
+      squash = Math.max(0, squash - dt * 4);
+      if (vy !== 0 || y > 0.05) speed *= vy !== 0 ? 0.8 : 1;
       if (speed) {
-        const before = pos; pos = slide(pos, dir.x * speed * dt, dir.z * speed * dt);
+        const before = pos; pos = slide(pos, dir.x * speed * dt, dir.z * speed * dt, y);
         if (pos === before && path.length) { path = []; marker.visible = false; }
         const target = Math.atan2(dir.x, dir.z); let diff = target - facing; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); facing += diff * Math.min(1, dt * 12);
       }
@@ -163,7 +184,12 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
       const swing = reduce ? 0 : Math.min(1, speedNow / WALK_SPEED) * (running ? 0.9 : 0.55);
       me.legL.rotation.x = Math.sin(phase) * swing; me.legR.rotation.x = -Math.sin(phase) * swing;
       me.armL.rotation.x = -Math.sin(phase) * swing * 0.9 + (speedNow < 0.05 && !reduce ? Math.sin(t * 2) * 0.08 : 0); me.armR.rotation.x = Math.sin(phase) * swing * 0.9;
-      me.group.position.set(pos.x, reduce ? 0 : Math.abs(Math.sin(phase)) * (running ? 0.08 : 0.03), pos.z); me.group.rotation.y = facing;
+      const air = vy !== 0;
+      if (air) { me.armL.rotation.x = me.armR.rotation.x = -2.6; me.legL.rotation.x = 0.3; me.legR.rotation.x = -0.3; }
+      if (seated) { me.legL.rotation.x = me.legR.rotation.x = -1.45; me.armL.rotation.x = me.armR.rotation.x = -0.35; }
+      const bob = seated || air || reduce ? 0 : Math.abs(Math.sin(phase)) * (running ? 0.08 : 0.03);
+      me.group.position.set(pos.x, (seated ? 0.62 - 0.45 : y) + bob, pos.z); me.group.rotation.y = facing;
+      me.group.scale.set(1 + squash * 0.12, 1 - squash * 0.18, 1 + squash * 0.12);
       if (partner && !reduce) { const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
       focus.lerp(new THREE.Vector3(pos.x * 0.6, 0.6, pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
@@ -190,10 +216,16 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, onFail }:
   };
   const release = () => { stickId.current = null; stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 }); };
   return <div className="cantinho-3d-wrap">
-    <div ref={host} className="cantinho-3d" role="img" aria-label="Sala do casal em 3D. Toque no chão para andar, arraste para girar e use dois dedos para aproximar. No computador use W, A, S, D e Shift para correr." />
+    <div ref={host} className="cantinho-3d" role="img" aria-label="Sala do casal em 3D. Toque no chão para andar, arraste para girar e use dois dedos para aproximar. No computador use W, A, S, D, Shift para correr, Espaço para pular e E para interagir." />
     <div className="c3d-tools">
       <button type="button" onClick={() => recenter.current()}>🎯 Recentralizar</button>
       {touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
+    </div>
+    <div className="c3d-actions">
+      {(near || sitting) && <button type="button" onClick={() => { interactReq.current = true; }}>
+        {sitting ? '🧍 Levantar' : near === 'sofa' ? '🛋️ Sentar no sofá' : lampOn ? '💡 Apagar luminária' : '💡 Acender luminária'}
+      </button>}
+      <button type="button" className="c3d-jump" onClick={() => { jumpReq.current = true; }} aria-label="Pular">⬆️ Pular</button>
     </div>
     {touch && showStick && <div ref={base} className="c3d-stick" aria-label="Controle de movimento"
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); stickId.current = e.pointerId; setFrom(e); }}

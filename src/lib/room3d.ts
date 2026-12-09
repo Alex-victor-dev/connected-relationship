@@ -29,29 +29,60 @@ export function supportsWebGL(): boolean {
 export type Box2 = { minX: number; maxX: number; minZ: number; maxZ: number };
 export type P2 = { x: number; z: number };
 export const FLOOR: Box2 = { minX: -3.85, maxX: 3.9, minZ: -3.85, maxZ: 3.9 };
-/** Solid volumes on the floor (sofa, plant, lamp). The rug is walkable, so it is not listed. */
-export const OBSTACLES: Box2[] = [
-  { minX: -1.05, maxX: 1.85, minZ: -3.1, maxZ: -2.1 },
-  { minX: -3.5, maxX: -2.9, minZ: -3.5, maxZ: -2.9 },
-  { minX: 2.85, maxX: 3.15, minZ: -3.15, maxZ: -2.85 },
+/** Solid volumes with their top height h. Sofa seat, arms and back are separate so the seat can be jumped on. The rug is walkable. */
+export type Solid = Box2 & { h: number; bouncy?: number };
+export const OBSTACLES: Solid[] = [
+  { minX: -0.85, maxX: 1.65, minZ: -3.1, maxZ: -2.1, h: 0.62, bouncy: 0.55 },
+  { minX: -1.05, maxX: -0.85, minZ: -3.1, maxZ: -2.1, h: 0.8 },
+  { minX: 1.65, maxX: 1.85, minZ: -3.1, maxZ: -2.1, h: 0.8 },
+  { minX: -1.05, maxX: 1.85, minZ: -3.1, maxZ: -2.85, h: 1.15 },
+  { minX: -3.5, maxX: -2.9, minZ: -3.5, maxZ: -2.9, h: 1.5 },
+  { minX: 2.85, maxX: 3.15, minZ: -3.15, maxZ: -2.85, h: 2.3 },
 ];
 export const AVATAR_RADIUS = 0.25;
 export const WALK_SPEED = 1.6;
 export const RUN_SPEED = 3.4;
 
-export function blocked(p: P2, r = AVATAR_RADIUS): boolean {
+const over = (p: P2, o: Box2, r: number) => p.x + r > o.minX && p.x - r < o.maxX && p.z + r > o.minZ && p.z - r < o.maxZ;
+/** Walls always block; furniture blocks only while the feet (y) are below its top. */
+export function blocked(p: P2, r = AVATAR_RADIUS, y = 0): boolean {
   if (p.x - r < FLOOR.minX || p.x + r > FLOOR.maxX || p.z - r < FLOOR.minZ || p.z + r > FLOOR.maxZ) return true;
-  return OBSTACLES.some(o => p.x + r > o.minX && p.x - r < o.maxX && p.z + r > o.minZ && p.z - r < o.maxZ);
+  return OBSTACLES.some(o => o.h > y + 0.02 && over(p, o, r));
 }
 
+/** Highest surface under the feet that is at or below y (floor = 0). */
+export function surfaceAt(p: P2, y: number): Solid | null {
+  let best: Solid | null = null;
+  for (const o of OBSTACLES) if (o.h <= y + 0.05 && over(p, o, 0.05) && (!best || o.h > best.h)) best = o;
+  return best;
+}
+
+export const GRAVITY = 18, JUMP_SPEED = 6.2;
+/** One fixed physics step for the vertical axis: lands on floor (no rebound) or bounces on soft surfaces until energy runs out. */
+export function verticalStep(p: P2, y: number, vy: number, dt: number): { y: number; vy: number; landed: boolean; bounced: boolean } {
+  const nvy = vy - GRAVITY * dt, ny = y + nvy * dt;
+  const s = surfaceAt(p, y), top = s ? s.h : 0;
+  if (ny > top) return { y: ny, vy: nvy, landed: false, bounced: false };
+  if (s?.bouncy && nvy < -2.2) return { y: top, vy: -nvy * s.bouncy, landed: false, bounced: true };
+  return { y: top, vy: 0, landed: y > top || vy !== 0, bounced: false };
+}
+
+/** Which furniture you can interact with from p (within reach), if any. */
+export function nearbyFurniture(p: P2): 'sofa' | 'lamp' | null {
+  if (p.x > 2.4 && p.z < -2.3) return 'lamp';
+  if (p.x > -1.3 && p.x < 2.1 && p.z < -1.4) return 'sofa';
+  return null;
+}
+
+
 /** Moves by (dx,dz); when the full step hits something, slides along whichever axis is free. */
-export function slide(p: P2, dx: number, dz: number): P2 {
+export function slide(p: P2, dx: number, dz: number, y = 0): P2 {
   const full = { x: p.x + dx, z: p.z + dz };
-  if (!blocked(full)) return full;
+  if (!blocked(full, AVATAR_RADIUS, y)) return full;
   const onX = { x: p.x + dx, z: p.z };
-  if (dx && !blocked(onX)) return onX;
+  if (dx && !blocked(onX, AVATAR_RADIUS, y)) return onX;
   const onZ = { x: p.x, z: p.z + dz };
-  if (dz && !blocked(onZ)) return onZ;
+  if (dz && !blocked(onZ, AVATAR_RADIUS, y)) return onZ;
   return p;
 }
 

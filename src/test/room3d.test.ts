@@ -32,3 +32,20 @@ describe('caminhar no Cantinho 3D', () => {
     expect(stickSpeed(0.95).running).toBe(true);
   });
 });
+
+import { verticalStep, nearbyFurniture } from '@/lib/room3d';
+describe('pulo e móveis no Cantinho 3D', () => {
+  const fall = (p: { x: number; z: number }, y: number, vy: number) => { let st = { y, vy, landed: false, bounced: false }, bounces = 0; for (let i = 0; i < 600; i++) { st = verticalStep(p, st.y, st.vy, 1 / 60); if (st.bounced) bounces++; } return { ...st, bounces }; };
+  it('no chão o pulo não quica e para no piso', () => { const r = fall({ x: 0, z: 1 }, 0, 6.2); expect(r.y).toBe(0); expect(r.vy).toBe(0); expect(r.bounces).toBe(0); });
+  it('no sofá quica algumas vezes e depois para sentado no assento', () => { const r = fall({ x: 0.4, z: -2.5 }, 2, 0); expect(r.bounces).toBeGreaterThan(0); expect(r.y).toBeCloseTo(0.62); expect(r.vy).toBe(0); });
+  it('pulando dá para subir no sofá, mas andando no chão não', () => {
+    expect(blocked({ x: 0.4, z: -2.4 })).toBe(true);
+    expect(blocked({ x: 0.4, z: -2.4 }, undefined, 0.8)).toBe(false);
+    expect(blocked({ x: 0.4, z: -2.9 }, undefined, 0.8)).toBe(true);
+  });
+  it('perto do sofá ou da luminária aparece a interação certa', () => {
+    expect(nearbyFurniture({ x: 0.4, z: -1.8 })).toBe('sofa');
+    expect(nearbyFurniture({ x: 2.6, z: -2.6 })).toBe('lamp');
+    expect(nearbyFurniture({ x: 0, z: 2 })).toBeNull();
+  });
+});
