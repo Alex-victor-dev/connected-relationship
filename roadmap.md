@@ -22,6 +22,7 @@
 - [x] Cantinho V2 · Bloco 04: quarto, varanda, quintal, piscina da mansão e interior da mansão no 3D, com as mesmas travas de compra.
 - [x] Cantinho V2 · Bloco 05: parceiro andando ao vivo no 3D (canal privado do casal).
 - [x] Decoração 3D · Entrega 1: catálogo de móveis, instâncias com física própria e enfeites comprados no 3D.
-- [ ] Decoração 3D · Entrega 2: modo Decorar (aguarda aprovação do Alex).
+- [x] Decoração 3D · Passo 2.1: alternar Jogar/Decorar e destacar o móvel selecionado.
+- [ ] Decoração 3D · Restante da Entrega 2: mover e girar móveis (aguarda próxima aprovação do Alex).
 - [ ] Decoração 3D · Entregas 3–5: física reativa e empilhamento, inventário e economia, persistência e tempo real.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.

@@ -7,6 +7,8 @@ import { FURNITURE } from '@/lib/furniture/catalog';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
+import { Button } from '@/components/ui/button';
+import { Gamepad2, Paintbrush, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -47,6 +49,16 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
 
 export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<'play' | 'decorate'>('play');
+  const modeRef = useRef<'play' | 'decorate'>('play');
+  const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
+  const clearSelection = useRef<() => void>(() => {});
+  const stopMovement = useRef<() => void>(() => {});
+  const changeMode = (next: 'play' | 'decorate') => {
+    modeRef.current = next; setMode(next); clearSelection.current(); stopMovement.current();
+    stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 });
+    jumpReq.current = false; interactReq.current = false;
+  };
   // Live sync: one private channel per couple; poses are broadcast only, never stored.
   const remote = useRef<LivePose | null>(null);
   const sendRef = useRef<(p: LivePose) => void>(() => {});
@@ -103,7 +115,13 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const kit = makeKit(cache);
     buildShell(scene3d, scene, kit, sun);
     const world = sceneWorld(scene3d, ownedKey ? ownedKey.split(',') : []);
-    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) scene.add(buildFurniture(inst, def, kit, frameRef.current)); }
+    const furniture = new Map<string, THREE.Group>();
+    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); furniture.set(inst.id, g); scene.add(g); } }
+    const selection = new THREE.BoxHelper(new THREE.Object3D());
+    selection.material.color.set(getComputedStyle(el).getPropertyValue('--c3d-selection').trim());
+    selection.material.depthTest = false; selection.renderOrder = 10; selection.visible = false; scene.add(selection);
+    clearSelection.current = () => { selection.visible = false; setSelected(null); };
+    clearSelection.current();
     const obs = world.obstacles, zones = world.zones;
     const lampsOn = new Map<string, boolean>();
 
@@ -135,18 +153,30 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const pointers = new Map<number, { x: number; y: number; sx: number; sy: number }>();
     let pinch = 0;
     const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
-    const down = (e: PointerEvent) => { renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a!.x - b!.x, a!.y - b!.y); } };
+    const down = (e: PointerEvent) => { renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); } };
     const move = (e: PointerEvent) => {
       const pt = pointers.get(e.pointerId); if (!pt) return;
       if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
       pt.x = e.clientX; pt.y = e.clientY;
-      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a!.x - b!.x, a!.y - b!.y); if (pinch) { zoom = Math.max(3, Math.min(9, zoom * pinch / d)); resize(); } pinch = d; }
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d > 0) { zoom = Math.max(3, Math.min(9, zoom * pinch / d)); resize(); } pinch = d; } }
     };
     const up = (e: PointerEvent) => {
       const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
       if (!pt || e.type === 'pointercancel' || Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) return;
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      if (modeRef.current === 'decorate') {
+        scene.updateMatrixWorld(true);
+        const picked = ray.intersectObjects([...furniture.values()], true)[0];
+        let object: THREE.Object3D | null = picked?.object ?? null;
+        while (object && typeof object.userData['instanceId'] !== 'string') object = object.parent;
+        const id: unknown = object?.userData['instanceId'];
+        const inst = typeof id === 'string' ? world.instances.find(i => i.id === id) : undefined;
+        const def = inst ? FURNITURE[inst.defKey] : undefined;
+        if (object && inst && def) { selection.setFromObject(object); selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}` }); }
+        else clearSelection.current();
+        return;
+      }
       if (ray.ray.intersectPlane(ground, hit)) { path = findPath(pos, { x: hit.x, z: hit.z }, obs); const last = path[path.length - 1]; if (last) { marker.position.set(last.x, 0.03, last.z); marker.visible = true; } }
     };
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.max(3, Math.min(9, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); resize(); };
@@ -155,9 +185,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
 
     // Keyboard: WASD / arrows, Shift to run. Keys are released when the tab loses focus.
     const keys = new Set<string>();
-    const kd = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
+    const kd = (e: KeyboardEvent) => { if (modeRef.current === 'decorate') { if (e.key === 'Escape') clearSelection.current(); return; } const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
     const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
     const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; };
+    stopMovement.current = () => { blur(); path = []; marker.visible = false; speedNow = 0; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
 
     const clock = new THREE.Clock(); let raf = 0; const GRAV_DROP = 9;
@@ -175,8 +206,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         ({ speed, running } = keyRun ? { speed: RUN_SPEED, running: true } : stickSpeed(stick.current.x || stick.current.z ? mag : 0.5));
         const c = Math.cos(angle), s = Math.sin(angle);
         dir = { x: (ix * c + iz * s) / mag, z: (-ix * s + iz * c) / mag };
-      } else if (path.length) {
-        const next = path[0]!; const dx = next.x - pos.x, dz = next.z - pos.z, d = Math.hypot(dx, dz);
+      } else if (path[0]) {
+        const next = path[0]; const dx = next.x - pos.x, dz = next.z - pos.z, d = Math.hypot(dx, dz);
         if (d < 0.08) { path.shift(); if (!path.length) marker.visible = false; }
         else { speed = path.length > 6 ? RUN_SPEED : WALK_SPEED; running = speed === RUN_SPEED; dir = { x: dx / d, z: dz / d }; }
       }
@@ -257,6 +288,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {};
     };
   }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame]);
 
@@ -271,31 +303,38 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const release = () => { stickId.current = null; stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 }); };
   const locked = (Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro' && !allowed.includes(k));
   return <div className="cantinho-3d-wrap">
+    <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Modo do Cantinho 3D">
+      <Button type="button" variant={mode === 'play' ? 'default' : 'outline'} aria-pressed={mode === 'play'} onClick={() => changeMode('play')}><Gamepad2 /> Jogar</Button>
+      <Button type="button" variant={mode === 'decorate' ? 'default' : 'outline'} aria-pressed={mode === 'decorate'} onClick={() => changeMode('decorate')}><Paintbrush /> Decorar</Button>
+      {mode === 'decorate' && selected && <div className="flex min-w-0 items-center gap-2" role="status"><span className="text-sm text-primary break-words">{selected.label}</span><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></div>}
+    </div>
+    <div className="relative">
     <div className="c3d-areas" role="tablist" aria-label="Cômodos do Cantinho 3D">
       {(Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro').map(k => {
         const on = scene3d === k || (k === 'mansao' && scene3d === 'mansao_dentro'); const lock = locked.includes(k);
         return <button key={k} type="button" role="tab" aria-selected={on} disabled={lock} onClick={() => goTo(k)} title={lock ? 'Comprem na lojinha do casal para liberar' : undefined}>{lock ? '🔒 ' : ''}{SCENES_3D[k].label}</button>;
       })}
     </div>
-    <div ref={host} className="cantinho-3d" role="img" aria-label="Sala do casal em 3D. Toque no chão para andar, arraste para girar e use dois dedos para aproximar. No computador use W, A, S, D, Shift para correr, Espaço para pular e E para interagir." />
+    <div ref={host} className="cantinho-3d" data-mode={mode} data-selected-furniture={selected?.id ?? ''} role="img" aria-label={mode === 'decorate' ? 'Cantinho 3D em modo Decorar' : 'Sala do casal em 3D'} />
     <div className="c3d-tools">
       <button type="button" onClick={() => recenter.current()}>🎯 Recentralizar</button>
-      {touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
+      {mode === 'play' && touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
     </div>
     <div className="c3d-actions">
       {showPartner && <span className="c3d-near" aria-live="polite">{partnerWhere ? (partnerWhere === scene3d || (partnerWhere === 'mansao_dentro' && scene3d === 'mansao_dentro') ? `💞 ${partnerName ?? 'Seu par'} está aqui com você, ao vivo` : `📍 ${partnerName ?? 'Seu par'} está em ${SCENES_3D[partnerWhere].label}`) : `💤 ${partnerName ?? 'Seu par'} não está no 3D agora`}</span>}
-      {swimming && <span className="c3d-near">🏊 Nadando — ande até a borda para sair</span>}
-      {near?.action === 'look' && !sitting && !swimming && <span className="c3d-near">{near.label}</span>}
-      {(sitting || (near && near.action !== 'look')) && <button type="button" onClick={() => { interactReq.current = true; }}>
+      {mode === 'play' && swimming && <span className="c3d-near">🏊 Nadando — ande até a borda para sair</span>}
+      {mode === 'play' && near?.action === 'look' && !sitting && !swimming && <span className="c3d-near">{near.label}</span>}
+      {mode === 'play' && (sitting || (near && near.action !== 'look')) && <button type="button" onClick={() => { interactReq.current = true; }}>
         {sitting ? '🧍 Levantar' : near?.action === 'lamp' ? (lampOn ? '💡 Apagar luminária' : '💡 Acender luminária') : near?.label}
       </button>}
-      <button type="button" className="c3d-jump" onClick={() => { jumpReq.current = true; }} aria-label="Pular">⬆️ Pular</button>
+      {mode === 'play' && <button type="button" className="c3d-jump" onClick={() => { jumpReq.current = true; }} aria-label="Pular">⬆️ Pular</button>}
     </div>
-    {touch && showStick && <div ref={base} className="c3d-stick" aria-label="Controle de movimento"
+    {mode === 'play' && touch && showStick && <div ref={base} className="c3d-stick" aria-label="Controle de movimento"
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); stickId.current = e.pointerId; setFrom(e); }}
       onPointerMove={e => { if (stickId.current === e.pointerId) setFrom(e); }}
       onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
       <span style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
     </div>}
+    </div>
   </div>;
 }
