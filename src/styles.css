@@ -378,3 +378,6 @@
 .mansion-palm-leaf { stroke: #3e9b4f; stroke-width: 10; fill: none; stroke-linecap: round; }
 .mansion-palm-bush { fill: #4caf63; }
 .room-pet.area-mansao { bottom: 22%; }
+
+.cantinho-3d { width: 100%; height: min(70vh, 560px); min-height: 360px; border-radius: 1.25rem; overflow: hidden; cursor: grab; }
+.cantinho-3d:active { cursor: grabbing; }

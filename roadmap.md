@@ -16,3 +16,6 @@
 - [x] Etapa 2: cenário interativo e posições salvas no quartinho.
 - [x] Etapa 3: falas, convites para ficar juntinho, carinhos e atualização imediata no quartinho.
 - [x] Etapa 4: geladeira de recados do casal.
+- [x] Cantinho V2 · Bloco 01–02: diagnóstico e prévia 3D reversível (modo clássico continua padrão).
+- [ ] Cantinho V2 · Bloco 03: andar pelo piso, joystick no celular, WASD e câmera.
+- [ ] Cantinho V2 · Blocos 03A–16: pulo, cômodos 3D (incl. interior da mansão), tempo real, carinhos, piscina, inventário, decoração, lanchonete e passeios.

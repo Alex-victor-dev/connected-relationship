@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { ClientOnly } from '@tanstack/react-router';
+import { supportsWebGL } from '@/lib/room3d';
 import { toast } from 'sonner';
 import { useRelationship } from '@/components/relationship-context';
 import { CoupleRoom } from '@/components/couple-room';
@@ -16,6 +18,8 @@ import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, movieBody, movieSes
 import { pageHead } from '@/lib/meta';
 import { ownedPet, owns } from '@/lib/economy';
 import { economyQuery, frameQuery, decorLayoutQuery, saveDecorPosition, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
+
+const Cantinho3D = lazy(() => import('@/components/cantinho-3d'));
 
 export const Route = createFileRoute('/_authenticated/cantinho')({
   head: () => pageHead('Nosso Cantinho', 'O quartinho virtual do casal, com mini-avatares e atividades compartilhadas.'),
@@ -36,6 +40,8 @@ function Cantinho() {
   const decor = useQuery({ ...decorLayoutQuery(rel ?? ''), enabled: !!rel });
   const [busy, setBusy] = useState<RoomSpot | null>(null);
   const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
+  const [mode3d, setMode3d] = useState(false);
+  const fail3d = useCallback(() => { setMode3d(false); toast.error('Seu aparelho não conseguiu abrir o modo 3D. Voltamos ao clássico.'); }, []);
   const [, setTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setTick(n => n + 1), 60_000); return () => clearInterval(t); }, []);
   useRoomLive(rel, row => {
@@ -46,6 +52,10 @@ function Cantinho() {
     if (row.kind === 'invite') toast('💌 Seu par te chamou para ficar juntinho!');
     if (row.kind === 'purchase') toast('🛍️ Seu par quer comprar algo na lojinha — confirme lá embaixo!');
   });
+
+  const mineRow = avatars.data?.find(a => a.owner_id === uid);
+  const otherRow = avatars.data?.find(a => a.owner_id !== uid);
+  const look3d = useMemo(() => ({ me: resolveLook(mineRow), partner: resolveLook(otherRow) }), [mineRow, otherRow]);
 
   if (!rel || data.members.length < 2) return <Empty title="Conectem-se primeiro" description="O Nosso Cantinho fica disponível quando vocês dois estão no mesmo relacionamento."><Button asChild><Link to="/meu-relacionamento">Meu relacionamento</Link></Button></Empty>;
   if (avatars.isPending || room.isPending || styles.isPending || events.isPending || economy.isPending) return <Loading />;
@@ -90,7 +100,14 @@ function Cantinho() {
       <div className="section-top">
         <div><p className="eyebrow">NOSSO CANTINHO</p><h1>O quartinho de vocês</h1><p>Escolha um móvel para contar ao seu par o que está fazendo. Os avatares e as posições ficam salvos neste espaço privado.</p></div>
       </div>
-      <CoupleRoom
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Button type="button" variant={mode3d ? 'outline' : 'default'} size="sm" onClick={() => { if (mode3d) setMode3d(false); else if (supportsWebGL()) setMode3d(true); else toast.error('Seu navegador não suporta 3D. O modo clássico continua disponível.'); }}>
+          {mode3d ? '↩ Voltar ao modo clássico' : '🎮 Experimentar Cantinho 3D'}
+        </Button>
+        {mode3d && <span className="text-xs text-muted-foreground">Prévia 3D · arraste para girar. Suas posições e compras continuam no modo clássico.</span>}
+      </div>
+      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} onFail={fail3d} /></Suspense></ClientOnly>}
+      {!mode3d && <CoupleRoom
         uid={uid}
         myLook={resolveLook(mine)}
         partnerLook={resolveLook(partnerRow)}
@@ -128,7 +145,7 @@ function Cantinho() {
           onTouch={key => act(async () => { await sendRoomEvent(rel, uid, { kind: 'touch', body: key }); const t = touchInfo(key); setBurst({ key: Date.now(), emoji: t.emoji, target: 'partner' }); }, key === 'spoon' ? 'Conchinha 💤' : `${touchInfo(key).label} enviado 💗`)}
           onRespond={(id, accept) => act(async () => { await respondRoomInvite(id, accept); await qc.invalidateQueries({ queryKey: ['couple-room', rel] }); }, accept ? 'Vocês estão juntinhos agora 💞' : undefined)}
         />
-      </CoupleRoom>
+      </CoupleRoom>}
     </section>
     <section className="analytics-section" id="missoes">
       <div className="section-top"><div><p className="eyebrow">MISSÕES DO CASAL</p><h2>Moedinhas para ampliar a casa</h2><p>Cada missão feita junto rende moedinhas para liberar o Quintal e adotar um pet.</p></div></div>
