@@ -6,12 +6,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { FURNITURE } from '@/lib/furniture/catalog';
 import { rawLayoutFor } from '@/lib/furniture/layout';
 import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
+import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
-import { Gamepad2, Paintbrush, RotateCw, X } from 'lucide-react';
+import { Gamepad2, Paintbrush, RotateCw, Save, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -57,10 +58,16 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
   const drafts = useRef(new Map<string, FurnitureInstance[]>());
+  const confirmed = useRef(new Map<string, FurnitureInstance[]>());
+  const [dirty, setDirty] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const saveLayout = useRef<() => void>(() => {});
+  const cancelLayout = useRef<() => void>(() => {});
   const rotateSelected = useRef<() => void>(() => {});
   const clearSelection = useRef<() => void>(() => {});
   const stopMovement = useRef<() => void>(() => {});
   const changeMode = (next: 'play' | 'decorate') => {
+    if (next === 'play') cancelLayout.current();
     modeRef.current = next; setMode(next); clearSelection.current(); stopMovement.current();
     stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 });
     jumpReq.current = false; interactReq.current = false;
@@ -87,7 +94,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const frameRef = useRef(framePhoto); frameRef.current = framePhoto; const hasFrame = !!framePhoto;
   const [scene3d, setScene3d] = useState<Scene3D>('quarto');
   const ownedRef = useRef(owned); ownedRef.current = owned;
-  const goTo = useCallback((k: Scene3D) => { if (scenesFor(ownedRef.current).includes(k)) setScene3d(k); }, []);
+  const goTo = useCallback((k: Scene3D) => { if (scenesFor(ownedRef.current).includes(k)) { cancelLayout.current(); setScene3d(k); } }, []);
   const stick = useRef({ x: 0, z: 0 });
   const recenter = useRef<() => void>(() => {});
   const jumpReq = useRef(false);
@@ -120,10 +127,18 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     // World = shell (structure) + furniture instances; physics and zones come from the same instances.
     const kit = makeKit(cache);
     buildShell(scene3d, scene, kit, sun);
-    const draftKey = `${rel ?? ''}:${scene3d}`;
+    const draftKey = meId && rel ? localLayoutKey(meId, rel, scene3d) : null;
     const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : []);
-    const previous = drafts.current.get(draftKey);
-    let raw = initial.map(i => previous?.find(p => p.id === i.id) ?? i);
+    let stored = draftKey ? confirmed.current.get(draftKey) : undefined;
+    if (!stored) {
+      try { stored = draftKey ? readLocalLayout(window.localStorage, draftKey, initial) : initial; }
+      catch { stored = initial; }
+    }
+    let baseline = mergePositions(initial, stored);
+    if (draftKey) confirmed.current.set(draftKey, baseline);
+    const previous = draftKey ? drafts.current.get(draftKey) : undefined;
+    let raw = mergePositions(initial, previous ?? baseline);
+    setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
     let world = sceneWorld(scene3d, [], raw);
     const furniture = new Map<string, THREE.Group>();
     for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); furniture.set(inst.id, g); scene.add(g); } }
@@ -168,7 +183,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     let selectedId: string | null = null;
     let drag: { pointer: number; id: string; before: FurnitureInstance[]; plane: THREE.Plane; offset: P2; invalid: boolean } | null = null;
     const updateWorld = (placements: FurnitureInstance[]) => {
-      raw = placements; drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
+      raw = placements; if (draftKey) drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
+      setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
       obs = world.obstacles; zones = world.zones;
       for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; } }
       path = []; marker.visible = false; lastNear = null; setNear(null);
@@ -178,6 +194,16 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const showError = (error: PlacementError | null) => { setPlacementError(error); selection.material.color.set(error ? invalidColor : selectionColor); };
     const cancelDrag = () => { if (drag) { const before = drag.before; drag = null; updateWorld(before); } };
     clearSelection.current = () => { cancelDrag(); selectedId = null; selection.visible = false; setSelected(null); showError(null); };
+    cancelLayout.current = () => { clearSelection.current(); updateWorld(mergePositions(initial, baseline)); };
+    saveLayout.current = () => {
+      cancelDrag();
+      if (!draftKey) { setSaveStatus('Não foi possível identificar sua conta.'); return; }
+      let saved = false;
+      try { saved = writeLocalLayout(window.localStorage, draftKey, raw); } catch { /* Storage can be blocked by the device. */ }
+      if (!saved) { setSaveStatus('Não foi possível salvar neste aparelho. Tente novamente.'); return; }
+      baseline = [...raw]; confirmed.current.set(draftKey, baseline); setDirty(false);
+      clearSelection.current(); setSaveStatus('Arrumação salva neste aparelho.');
+    };
     const rayAt = (e: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -347,10 +373,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
-      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {};
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
-  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel]);
+  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId]);
 
   // Virtual joystick (own pointer, so it never fights the camera gestures).
   const base = useRef<HTMLDivElement>(null);
@@ -366,9 +392,14 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Modo do Cantinho 3D">
       <Button type="button" variant={mode === 'play' ? 'default' : 'outline'} aria-pressed={mode === 'play'} onClick={() => changeMode('play')}><Gamepad2 /> Jogar</Button>
       <Button type="button" variant={mode === 'decorate' ? 'default' : 'outline'} aria-pressed={mode === 'decorate'} onClick={() => changeMode('decorate')}><Paintbrush /> Decorar</Button>
+      {mode === 'decorate' && <>
+        <Button type="button" variant="outline" disabled={!dirty} onClick={() => saveLayout.current()}><Save /> Salvar</Button>
+        <Button type="button" variant="ghost" disabled={!dirty} onClick={() => cancelLayout.current()}><X /> Cancelar</Button>
+      </>}
       {mode === 'decorate' && <div className="h-20 w-full min-w-0">
         <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
         {placementError && <span className="block text-sm text-destructive" role="alert">{({ occupied: 'Móvel em uso ou espaço ocupado por alguém.', outside: 'O móvel precisa ficar dentro do cômodo.', collision: 'Este espaço está ocupado.', support: 'Mantenha o objeto sobre a superfície de apoio.', wall: 'O quadro precisa continuar alinhado à parede.' })[placementError]}</span>}
+        {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}
     </div>
     <div className="relative">

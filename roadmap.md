@@ -24,6 +24,6 @@
 - [x] Decoração 3D · Entrega 1: catálogo de móveis, instâncias com física própria e enfeites comprados no 3D.
 - [x] Decoração 3D · Passo 2.1: alternar Jogar/Decorar e destacar o móvel selecionado.
 - [x] Decoração 3D · Passo 2.2: arrastar e girar móveis 90° com colisões e interações acompanhando (38 testes e navegador em tela pequena/grande).
-- [ ] Decoração 3D · Próximo passo: confirmar arrumação local (aguarda aprovação do Alex); gravação compartilhada fica na Entrega 5.
+- [x] Decoração 3D · Passo 2.3: salvar/cancelar arrumação neste aparelho (43 testes; navegador em celular/computador, recarga com colisões e interações preservadas); gravação compartilhada fica na Entrega 5.
 - [ ] Decoração 3D · Entregas 3–5: física reativa e empilhamento, inventário e economia, persistência e tempo real.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
