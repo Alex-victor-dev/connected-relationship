@@ -17,7 +17,7 @@ import { resolveLook } from '@/lib/avatars';
 import { getRoomSpot, INVITE_TEXT, isSpooning, latestBubble, movieBody, movieSession, pendingInvite, resolveRoomSpot, touchInfo, type RoomSpot } from '@/lib/room';
 import { pageHead } from '@/lib/meta';
 import { ownedPet, owns } from '@/lib/economy';
-import { economyQuery, upgradeFurniture, frameQuery, decorLayoutQuery, saveDecorPosition, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
+import { economyQuery, upgradeFurniture, proposeResale, answerResale, frameQuery, decorLayoutQuery, saveDecorPosition, uploadFramePhoto, coupleAvatarsQuery, coupleRoomQuery, robotStylesQuery, respondRoomInvite, roomEventsQuery, saveRoomSpot, sendRoomEvent } from '@/services/surprises';
 
 const Cantinho3D = lazy(() => import('@/components/cantinho-3d'));
 
@@ -106,7 +106,7 @@ function Cantinho() {
         </Button>
         {mode3d && <span className="text-xs text-muted-foreground">Toque no chão para andar · arraste para girar · pinça para zoom · no PC, WASD e Shift. Suas posições e compras continuam no modo clássico.</span>}
       </div>
-      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D framePhoto={frame.data ?? null} myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} levels={economy.data?.levels ?? {}} balance={economy.data?.balance ?? 0} onUpgrade={async (id, level) => { await upgradeFurniture(rel ?? '', id, level); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} /></Suspense></ClientOnly>}
+      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D framePhoto={frame.data ?? null} myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} levels={economy.data?.levels ?? {}} balance={economy.data?.balance ?? 0} onUpgrade={async (id, level) => { await upgradeFurniture(rel ?? '', id, level); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} resales={economy.data?.resales ?? []} paidCosts={Object.fromEntries(purchases.filter(p => p.status === 'owned').map(p => [p.item_key, p.cost]))} onSell={async item => { await proposeResale(rel ?? '', item); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} onAnswerSale={async (id, ok) => { await answerResale(id, ok); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} /></Suspense></ClientOnly>}
       {!mode3d && <CoupleRoom
         uid={uid}
         myLook={resolveLook(mine)}

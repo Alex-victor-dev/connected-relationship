@@ -424,6 +424,61 @@ export type Database = {
           },
         ]
       }
+      couple_resales: {
+        Row: {
+          answered_at: string | null
+          answered_by: string | null
+          created_at: string
+          id: string
+          item_key: string
+          proposed_by: string
+          purchase_id: string
+          refund: number
+          relationship_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          id?: string
+          item_key: string
+          proposed_by: string
+          purchase_id: string
+          refund: number
+          relationship_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          id?: string
+          item_key?: string
+          proposed_by?: string
+          purchase_id?: string
+          refund?: number
+          relationship_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_resales_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "couple_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_resales_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_events: {
         Row: {
           body: string
@@ -1367,6 +1422,10 @@ export type Database = {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
+      answer_couple_resale: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
+      }
       can_access_entity: {
         Args: { _id: string; _type: string }
         Returns: boolean
@@ -1417,6 +1476,10 @@ export type Database = {
         Returns: undefined
       }
       propose_couple_purchase: {
+        Args: { _item: string; _rel: string }
+        Returns: string
+      }
+      propose_couple_resale: {
         Args: { _item: string; _rel: string }
         Returns: string
       }

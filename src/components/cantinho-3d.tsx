@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { FURNITURE } from '@/lib/furniture/catalog';
 import { furnitureTransform } from '@/lib/furniture/transform';
 import { rawLayoutFor } from '@/lib/furniture/layout';
-import { canAffordUpgrade, nextUpgrade } from '@/lib/furniture/economy';
+import { canAffordUpgrade, nextUpgrade, resaleRefund } from '@/lib/furniture/economy';
 import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
 import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
 import type { FurnitureInstance } from '@/lib/furniture/types';
@@ -56,7 +56,7 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade }: { levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
@@ -427,6 +427,16 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
             }}>Aprimorar · {next.cost} 🪙</Button>}
             {next && !canAffordUpgrade(balance, next.cost) && <span className="col-span-2 text-muted-foreground">Faltam {next.cost - balance} moedas.</span>}
             {upgradeStatus.message && <span className="col-span-2" role="status">{upgradeStatus.message}</span>}
+          </div>; })()}
+        {selected?.id.startsWith('purchase:') && (() => { const item = selected.id.split(':')[1] ?? ''; const sale = resales.find(r => r.item_key === item);
+          const paid = paidCosts[item] ?? 0;
+          const run = async (f: () => Promise<void> | undefined, ok: string) => { setUpgradeStatus({ busy: true, message: null }); try { await f(); setUpgradeStatus({ busy: false, message: ok }); } catch (e) { setUpgradeStatus({ busy: false, message: e instanceof Error ? e.message : 'Algo deu errado.' }); } };
+          return <div className="mt-1 flex flex-wrap items-center gap-2 text-sm" data-testid="furniture-resale">
+            {!sale && <Button type="button" size="sm" variant="outline" disabled={upgradeStatus.busy || !onSell} onClick={() => run(() => onSell?.(item), `Venda proposta. ${partnerName ?? 'Seu par'} precisa aprovar.`)}>Vender · recebe {resaleRefund(paid)} 🪙</Button>}
+            {sale && sale.proposed_by === meId && <span className="text-muted-foreground">Venda por {sale.refund} 🪙 aguardando {partnerName ?? 'seu par'}.</span>}
+            {sale && sale.proposed_by !== meId && <><span className="min-w-0">Vender por {sale.refund} 🪙?</span>
+              <Button type="button" size="sm" disabled={upgradeStatus.busy} onClick={() => run(() => onAnswerSale?.(sale.id, true), 'Venda aprovada. Moedas devolvidas!')}>Aprovar venda</Button>
+              <Button type="button" size="sm" variant="ghost" disabled={upgradeStatus.busy} onClick={() => run(() => onAnswerSale?.(sale.id, false), 'Venda recusada.')}>Recusar</Button></>}
           </div>; })()}
         {placementError && <span className="block text-sm text-destructive" role="alert">{({ occupied: 'Móvel em uso ou espaço ocupado por alguém.', outside: 'O móvel precisa ficar dentro do cômodo.', collision: 'Este espaço está ocupado.', support: 'Mantenha o objeto sobre a superfície de apoio.', wall: 'O quadro precisa continuar alinhado à parede.' })[placementError]}</span>}
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}

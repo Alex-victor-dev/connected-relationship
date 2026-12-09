@@ -35,8 +35,8 @@
 - 3D areas are declared in `SCENES_3D` (`src/lib/room3d.ts`: solids, zones, spawn) and gated by `scenesFor` using `LOCKED_AREAS`; the component builds only the active area, so collisions and visuals stay in one place per area.
 - 3D live sync (Bloco 05) broadcasts poses on private topic `room3d:<relationship_id>` guarded by realtime.messages policies using `is_member`; poses are never stored, so live movement adds no database writes.
 - Cantinho 3D furniture is data-driven: definitions in `src/lib/furniture/catalog.ts`, placed objects as `FurnitureInstance` (stable id, version, scene, transform, level, variant, parentId) from `layout.ts`, structure in `shells.ts`, and solids/zones/anchors derived by `transform.ts`; meshes live in `src/components/cantinho3d/`, so moving or adding furniture never needs hard-coded coordinates.
-- Resale refunds come only from `resaleRefund` (half of the cost actually paid, rounded down) and need partner approval; the server must enforce the same rule idempotently, so coins can never be duplicated.
 - 3D modes use refs and raw parent-local placements; `sceneWorld` derives meshes/physics without rebuilding, preventing double transforms. `local-layout.ts` saves only confirmed offsets per user/couple/scene on-device; inventory stays authoritative, leaving Decorar discards drafts, and layouts are not shared. Dev-only `window.__cantinhoEditor.state()/project(id)` provides read-only browser evidence.
 
 - Level scale drives models, physics and anchors.
 - Furniture levels live in append-only `couple_furniture_upgrades`, written only by `upgrade_couple_furniture` and subtracted in `couple_balance`, so coins cannot be double-spent; catalog prices must match its SQL.
+- Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.

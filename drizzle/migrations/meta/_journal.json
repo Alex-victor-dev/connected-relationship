@@ -155,6 +155,13 @@
       "when": 1796821079103,
       "tag": "0021_couple_furniture_upgrades",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796822386796,
+      "tag": "0022_couple_resales",
+      "breakpoints": true
     }
   ]
 }
