@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { FurnitureDef, FurnitureInstance } from '@/lib/furniture/types';
+import { furnitureTransform } from '@/lib/furniture/transform';
 import type { Kit } from './kit';
 
 type Ctx = { kit: Kit; g: THREE.Group; c: (k: string, fallback: number) => number; framePhoto: string | null };
@@ -92,8 +93,8 @@ export function buildFurniture(inst: FurnitureInstance, def: FurnitureDef, kit: 
   const ctx: Ctx = { kit, g, c: (k, fb) => colors[k] ?? fb, framePhoto };
   (MODELS[def.model] ?? (({ kit: k, g: gg }) => { k.box(0xc9b28f, def.size.w, def.size.h, def.size.d, 0, def.size.h / 2, 0, gg); }))(ctx);
   if (def.light) { const l = new THREE.PointLight(def.light.color, def.light.intensity, 6); l.position.y = def.light.y; l.name = 'lampLight'; g.add(l); }
-  const sc = def.levels.find(l => l.level === inst.level)?.scale ?? 1;
-  g.position.set(inst.x, inst.y, inst.z); g.rotation.y = inst.rotation; g.scale.setScalar(sc);
+  const { scale } = furnitureTransform(inst, def);
+  g.position.set(inst.x, inst.y, inst.z); g.rotation.y = inst.rotation; g.scale.setScalar(scale);
   return g;
 }
 

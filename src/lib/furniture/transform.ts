@@ -13,14 +13,29 @@ export function boxToWorld(inst: Pick<FurnitureInstance, 'x' | 'z' | 'rotation'>
   return { minX: Math.min(...pts.map(p => p.x)), maxX: Math.max(...pts.map(p => p.x)), minZ: Math.min(...pts.map(p => p.z)), maxZ: Math.max(...pts.map(p => p.z)) };
 }
 
+/** One level-aware transform shared by rendering, physics, anchors and support placement.
+ * Child offsets scale with their support; each child's own model scale stays independent.
+ */
+export function furnitureTransform(inst: FurnitureInstance, def: FurnitureDef) {
+  const scale = def.levels.find(level => level.level === inst.level)?.scale ?? 1;
+  const point = (p: P2): P2 => toWorld(inst, { x: p.x * scale, z: p.z * scale });
+  const box = (b: Box2): Box2 => boxToWorld(inst, { minX: b.minX * scale, maxX: b.maxX * scale, minZ: b.minZ * scale, maxZ: b.maxZ * scale });
+  const height = (y: number) => r3(inst.y + y * scale);
+  const local = (p: P2): P2 => {
+    const dx = p.x - inst.x, dz = p.z - inst.z, c = Math.cos(inst.rotation), s = Math.sin(inst.rotation);
+    return { x: r3((dx * c - dz * s) / scale), z: r3((dx * s + dz * c) / scale) };
+  };
+  return { scale, point, box, height, local };
+}
+
 /** Collision solids of placed objects. Elastic colliders bounce with the object's own elasticity; height includes the instance's y and level scale. */
 export function solidsFor(instances: readonly FurnitureInstance[], defs: Readonly<Record<string, FurnitureDef>>): Solid[] {
   const out: Solid[] = [];
   for (const inst of instances) {
     const def = defs[inst.defKey]; if (!def) continue;
-    const sc = def.levels.find(l => l.level === inst.level)?.scale ?? 1;
+    const transform = furnitureTransform(inst, def);
     for (const c of def.colliders) {
-      const solid: Solid = { ...boxToWorld(inst, c), h: r3(inst.y + c.h * sc) };
+      const solid: Solid = { ...transform.box(c), h: transform.height(c.h) };
       if (c.elastic && def.physics.elasticity > 0) solid.bouncy = def.physics.elasticity;
       out.push(solid);
     }
@@ -33,10 +48,11 @@ export function zonesFor(instances: readonly FurnitureInstance[], defs: Readonly
   const out: Zone3D[] = [];
   for (const inst of instances) {
     const def = defs[inst.defKey]; if (!def) continue;
+    const transform = furnitureTransform(inst, def);
     for (const i of def.interactions) {
       if (i.minLevel && inst.level < i.minLevel) continue;
-      const z: Zone3D = { key: `${inst.id}:${i.key}`, label: inst.label ?? i.label, action: i.action, ...boxToWorld(inst, i.area) };
-      if (i.anchor) z.seat = toWorld(inst, i.anchor);
+      const z: Zone3D = { key: `${inst.id}:${i.key}`, label: inst.label ?? i.label, action: i.action, ...transform.box(i.area) };
+      if (i.anchor) z.seat = transform.point(i.anchor);
       if (i.facing !== undefined) z.facing = r3(i.facing + inst.rotation);
       out.push(z);
     }
@@ -47,7 +63,8 @@ export function zonesFor(instances: readonly FurnitureInstance[], defs: Readonly
 /** World pose of an animation anchor (bed spooning slots, kiss spots…). */
 export function anchorWorld(inst: FurnitureInstance, def: FurnitureDef, key: string) {
   const a = def.anchors.find(x => x.key === key); if (!a) return null;
-  return { ...toWorld(inst, a), y: r3(inst.y + a.y), facing: r3(a.facing + inst.rotation) };
+  const transform = furnitureTransform(inst, def);
+  return { ...transform.point(a), y: transform.height(a.y), facing: r3(a.facing + inst.rotation) };
 }
 
 /** Children follow their parent: world x/z/y/rotation from parent transform + local offset stored on the child. */
@@ -60,8 +77,9 @@ export function resolveStack(instances: readonly FurnitureInstance[], defs: Read
     let out = inst;
     if (parent && depth < 4) {
       const p = solve(parent, depth + 1), pdef = defs[p.defKey];
-      const w = toWorld(p, { x: inst.x, z: inst.z });
-      out = { ...inst, x: w.x, z: w.z, y: r3(p.y + (pdef?.supportHeight ?? 0)), rotation: r3(p.rotation + inst.rotation) };
+      const transform = pdef ? furnitureTransform(p, pdef) : null;
+      const w = transform ? transform.point(inst) : toWorld(p, inst);
+      out = { ...inst, x: w.x, z: w.z, y: transform ? transform.height(pdef?.supportHeight ?? 0) : p.y, rotation: r3(p.rotation + inst.rotation) };
     }
     done.set(inst.id, out); return out;
   };

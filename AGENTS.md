@@ -38,4 +38,4 @@
 - Resale refunds come only from `resaleRefund` (half of the cost actually paid, rounded down) and need partner approval; the server must enforce the same rule idempotently, so coins can never be duplicated.
 - 3D modes use refs and raw parent-local placements; `sceneWorld` derives meshes/physics without rebuilding, preventing double transforms. `local-layout.ts` saves only confirmed offsets per user/couple/scene on-device; inventory stays authoritative, leaving Decorar discards drafts, and layouts are not shared. Dev-only `window.__cantinhoEditor.state()/project(id)` provides read-only browser evidence.
 
-- Shell finishes are session-only; dispose resources.
+- Level scale drives models, physics and anchors.

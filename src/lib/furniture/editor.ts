@@ -1,7 +1,7 @@
 import type { Box2, LivePose, P2 } from '@/lib/room3d';
 import { FURNITURE } from './catalog';
 import { SHELLS } from './shells';
-import { boxToWorld, resolveStack, solidsFor } from './transform';
+import { furnitureTransform, resolveStack, solidsFor } from './transform';
 import type { FurnitureInstance } from './types';
 
 export const QUARTER_TURN = Math.PI / 2;
@@ -13,7 +13,7 @@ const contains = (outer: Box2, inner: Box2) => inner.minX >= outer.minX - 0.001 
 export function footprint(inst: FurnitureInstance): Box2 {
   const def = FURNITURE[inst.defKey];
   if (!def) return { minX: inst.x, maxX: inst.x, minZ: inst.z, maxZ: inst.z };
-  return boxToWorld(inst, { minX: -def.size.w / 2, maxX: def.size.w / 2, minZ: -def.size.d / 2, maxZ: def.size.d / 2 });
+  return furnitureTransform(inst, def).box({ minX: -def.size.w / 2, maxX: def.size.w / 2, minZ: -def.size.d / 2, maxZ: def.size.d / 2 });
 }
 
 /** Pose coordinates are the rendered body origin, not a stored furniture ID. */
@@ -23,7 +23,7 @@ export function furnitureInUse(inst: FurnitureInstance, people: readonly LivePos
   const b = footprint(inst);
   return people.some(p => p.scene === inst.scene && p.st !== 'swim' && (p.st === 'sit' || p.st === 'lie' || p.y > inst.y + 0.1)
     && p.x >= b.minX - 0.25 && p.x <= b.maxX + 0.25 && p.z >= b.minZ - 0.25 && p.z <= b.maxZ + 0.25
-    && p.y >= inst.y - 0.5 && p.y <= inst.y + def.size.h + 1.8);
+    && p.y >= inst.y - 0.5 && p.y <= furnitureTransform(inst, def).height(def.size.h) + 1.8);
 }
 
 /** Edit only raw placements; resolve for validation, never feed resolved coordinates back into storage. */
@@ -40,9 +40,10 @@ export function editPlacement(raw: readonly FurnitureInstance[], id: string, cha
   else {
     if (![change.x, change.z].every(Number.isFinite)) return { error: 'outside' };
     const parent = current.find(i => i.id === inst.parentId);
-    const dx = change.x - (parent?.x ?? 0), dz = change.z - (parent?.z ?? 0), a = parent?.rotation ?? 0;
-    updated = { ...inst, x: Math.round((dx * Math.cos(a) - dz * Math.sin(a)) * 1000) / 1000,
-      z: def.layer === 'wall' ? inst.z : Math.round((dx * Math.sin(a) + dz * Math.cos(a)) * 1000) / 1000 };
+    const parentDef = parent && FURNITURE[parent.defKey];
+    const local = parent && parentDef ? furnitureTransform(parent, parentDef).local(change) : change;
+    updated = { ...inst, x: Math.round(local.x * 1000) / 1000,
+      z: def.layer === 'wall' ? inst.z : Math.round(local.z * 1000) / 1000 };
   }
   const placements = raw.map(i => i.id === id ? updated : i);
   const resolved = resolveStack(placements, FURNITURE), shell = SHELLS[inst.scene];

@@ -4,6 +4,7 @@ import type { AvatarLook } from '@/lib/avatars';
 import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, sceneWorld, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, stepUp, surfaceAt, swimY, verticalStep, waterAt, WALK_SPEED, type P2, followStep, liveVisible, LIVE_SEND_MS, LIVE_STALE_MS, type LivePose } from '@/lib/room3d';
 import { supabase } from '@/integrations/supabase/client';
 import { FURNITURE } from '@/lib/furniture/catalog';
+import { furnitureTransform } from '@/lib/furniture/transform';
 import { rawLayoutFor } from '@/lib/furniture/layout';
 import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
 import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
@@ -195,7 +196,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       raw = placements; if (draftKey) drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
       setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
       obs = world.obstacles; zones = world.zones;
-      for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; } }
+      for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; const def = FURNITURE[i.defKey]; if (def) g.scale.setScalar(furnitureTransform(i, def).scale); } }
       path = []; marker.visible = false; lastNear = null; setNear(null);
       scene.updateMatrixWorld(true);
       const g = selectedId ? furniture.get(selectedId) : undefined; if (g) selection.setFromObject(g);

@@ -27,5 +27,6 @@
 - [x] Decoração 3D · Passo 2.3: salvar/cancelar arrumação neste aparelho (43 testes; navegador em celular/computador, recarga com colisões e interações preservadas); gravação compartilhada fica na Entrega 5.
 - [x] Decoração 3D · Passo 3.1 do roteiro econômico: modo Construir com amostras de cores e texturas de piso/parede; sem aplicação na cena ou gravação.
 - [x] Decoração 3D · Passo 3.2 do roteiro econômico: cores/texturas aplicadas aos pisos e paredes por cômodo nesta sessão, sem alterar móveis, dimensões ou navegação (43 testes; navegador em celular/computador).
+- [x] Decoração 3D · Pré-requisito aprovado dos aprimoramentos: colisões, interações, animações, apoios e edição usam a escala do nível (49 testes; cena real e cama King girada de teste verificadas em celular/computador); sem compras ou gasto de moedas.
 - [ ] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade e economia, persistência compartilhada e tempo real.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
