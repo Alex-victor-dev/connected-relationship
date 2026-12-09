@@ -10,9 +10,10 @@ import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLo
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
+import { SurfacePicker } from '@/components/cantinho3d/surface-picker';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
-import { Gamepad2, Paintbrush, RotateCw, Save, X } from 'lucide-react';
+import { Gamepad2, Hammer, Paintbrush, RotateCw, Save, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -53,8 +54,8 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
 
 export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<'play' | 'decorate'>('play');
-  const modeRef = useRef<'play' | 'decorate'>('play');
+  const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
+  const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
   const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
   const drafts = useRef(new Map<string, FurnitureInstance[]>());
@@ -66,8 +67,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const rotateSelected = useRef<() => void>(() => {});
   const clearSelection = useRef<() => void>(() => {});
   const stopMovement = useRef<() => void>(() => {});
-  const changeMode = (next: 'play' | 'decorate') => {
-    if (next === 'play') cancelLayout.current();
+  const changeMode = (next: 'play' | 'decorate' | 'build') => {
+    if (next !== 'decorate') cancelLayout.current();
     modeRef.current = next; setMode(next); clearSelection.current(); stopMovement.current();
     stick.current = { x: 0, z: 0 }; setKnob({ x: 0, y: 0 });
     jumpReq.current = false; interactReq.current = false;
@@ -253,7 +254,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         if (e.type === 'pointercancel' || drag.invalid || editPlacement(raw, drag.id, { x: world.instances.find(i => i.id === drag?.id)?.x ?? 0, z: world.instances.find(i => i.id === drag?.id)?.z ?? 0 }, people()).error) cancelDrag();
         drag = null; return;
       }
-      if (modeRef.current === 'decorate') return;
+      if (modeRef.current !== 'play') return;
       if (!pt || e.type === 'pointercancel' || Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) return;
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -265,7 +266,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
 
     // Keyboard: WASD / arrows, Shift to run. Keys are released when the tab loses focus.
     const keys = new Set<string>();
-    const kd = (e: KeyboardEvent) => { if (modeRef.current === 'decorate') { if (e.key === 'Escape') clearSelection.current(); return; } const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
+    const kd = (e: KeyboardEvent) => { if (modeRef.current !== 'play') { if (e.key === 'Escape') clearSelection.current(); return; } const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); jumpReq.current = true; return; } if (k === 'e') { interactReq.current = true; return; } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); } };
     const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
     const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; cancelDrag(); pointers.clear(); };
     stopMovement.current = () => { blur(); path = []; marker.visible = false; speedNow = 0; };
@@ -361,7 +362,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         } else if (!reduce) { partner.group.visible = true; const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
       }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
-      focus.lerp(new THREE.Vector3(modeRef.current === 'decorate' ? 0 : pos.x * 0.6, 0.6, modeRef.current === 'decorate' ? 0 : pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
+      focus.lerp(new THREE.Vector3(modeRef.current !== 'play' ? 0 : pos.x * 0.6, 0.6, modeRef.current !== 'play' ? 0 : pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
       renderer.render(scene, camera); el.dataset['sceneReady'] = 'true'; raf = requestAnimationFrame(tick);
     };
     tick();
@@ -392,6 +393,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Modo do Cantinho 3D">
       <Button type="button" variant={mode === 'play' ? 'default' : 'outline'} aria-pressed={mode === 'play'} onClick={() => changeMode('play')}><Gamepad2 /> Jogar</Button>
       <Button type="button" variant={mode === 'decorate' ? 'default' : 'outline'} aria-pressed={mode === 'decorate'} onClick={() => changeMode('decorate')}><Paintbrush /> Decorar</Button>
+      <Button type="button" variant={mode === 'build' ? 'default' : 'outline'} aria-pressed={mode === 'build'} onClick={() => changeMode('build')}><Hammer /> Construir</Button>
       {mode === 'decorate' && <>
         <Button type="button" variant="outline" disabled={!dirty} onClick={() => saveLayout.current()}><Save /> Salvar</Button>
         <Button type="button" variant="ghost" disabled={!dirty} onClick={() => cancelLayout.current()}><X /> Cancelar</Button>
@@ -402,6 +404,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}
     </div>
+    <div hidden={mode !== 'build'}><SurfacePicker scene={scene3d} /></div>
     <div className="relative">
     <div className="c3d-areas" role="tablist" aria-label="Cômodos do Cantinho 3D">
       {(Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro').map(k => {
@@ -409,7 +412,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         return <button key={k} type="button" role="tab" aria-selected={on} disabled={lock} onClick={() => goTo(k)} title={lock ? 'Comprem na lojinha do casal para liberar' : undefined}>{lock ? '🔒 ' : ''}{SCENES_3D[k].label}</button>;
       })}
     </div>
-    <div ref={host} className="cantinho-3d" data-mode={mode} data-selected-furniture={selected?.id ?? ''} role="img" aria-label={mode === 'decorate' ? 'Cantinho 3D em modo Decorar' : 'Sala do casal em 3D'} />
+    <div ref={host} className="cantinho-3d" data-mode={mode} data-selected-furniture={selected?.id ?? ''} role="img" aria-label={mode === 'build' ? 'Cantinho 3D em modo Construir' : mode === 'decorate' ? 'Cantinho 3D em modo Decorar' : 'Sala do casal em 3D'} />
     <div className="c3d-tools">
       <button type="button" onClick={() => recenter.current()}>🎯 Recentralizar</button>
       {mode === 'play' && touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}

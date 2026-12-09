@@ -395,3 +395,18 @@
 .c3d-areas button[aria-selected="true"] { background: #c0603e; color: #fff; }
 .c3d-areas button:disabled { opacity: .55; cursor: not-allowed; }
 .c3d-near { background: rgb(0 0 0 / .55); color: #fff; border-radius: 999px; padding: .4rem .8rem; font-size: .8rem; font-weight: 600; }
+
+/* Construction finish samples: semantic colors independent from furniture materials. */
+.c3d-surface-picker { --finish-pearl: #eeeae3; --finish-sage: #91b9a1; --finish-rose: #dab2c0; --finish-stone: #a6adb5; --finish-ink: #283630; --finish-seam: #5d686c; }
+.c3d-tone-pearl { --finish-color: var(--finish-pearl); }
+.c3d-tone-sage { --finish-color: var(--finish-sage); }
+.c3d-tone-rose { --finish-color: var(--finish-rose); }
+.c3d-tone-stone { --finish-color: var(--finish-stone); }
+.c3d-finish-swatch { background: var(--finish-color); color: var(--finish-ink); width: 40px; height: 40px; }
+.c3d-finish-swatch:hover { background: var(--finish-color); }
+.c3d-finish-swatch[aria-pressed=true] { outline: 2px solid var(--primary); outline-offset: 2px; }
+.c3d-finish-sample { background-color: var(--finish-color); border: 1px solid var(--border); border-radius: 6px; height: 96px; }
+.c3d-pattern-planks { background-image: repeating-linear-gradient(90deg, transparent 0 18px, var(--finish-seam) 18px 19px); }
+.c3d-pattern-tiles { background-image: linear-gradient(var(--finish-seam) 1px, transparent 1px), linear-gradient(90deg, var(--finish-seam) 1px, transparent 1px); background-size: 24px 24px; }
+.c3d-pattern-panels { background-image: repeating-linear-gradient(90deg, transparent 0 30px, var(--finish-seam) 30px 32px); }
+.c3d-pattern-brick { background-image: linear-gradient(var(--finish-seam) 1px, transparent 1px), linear-gradient(90deg, var(--finish-seam) 1px, transparent 1px); background-size: 32px 16px; }
