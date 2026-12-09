@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AvatarLook } from '@/lib/avatars';
-import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, surfaceAt, verticalStep, WALK_SPEED, type P2 } from '@/lib/room3d';
+import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, stepUp, surfaceAt, swimY, verticalStep, waterAt, WALK_SPEED, type P2 } from '@/lib/room3d';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -134,7 +134,8 @@ function buildScene(k: Scene3D, scene: THREE.Scene, cache: Cache, sun: THREE.Dir
   const rug = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.03, 2.4), mat(cache, 0xe9d7b8)); rug.position.set(0, 0.02, -1.2); scene.add(rug);
   box(cache, 0x3a2f28, 1.6, 0.42, 0.7, 0, 0.22, -1.25, scene); sphere(cache, 0xf2c94c, 0.12, 0.3, 0.55, -1.25, scene);
   box(cache, 0x2b2f3a, 0.5, 0.6, 4.6, 3.6, 0.3, 0, scene); box(cache, 0x111318, 0.08, 1.3, 2.6, 3.4, 1.4, 0, scene); box(cache, 0x3a6fb0, 0.02, 1.15, 2.45, 3.35, 1.4, 0, scene);
-  for (let i = 0; i < 8; i++) box(cache, 0xb98b5e, 1.2, 0.3, 0.34, -3.25, 0.15 + i * 0.3, -1.4 - i * 0.32, scene);
+  for (let i = 0; i < 8; i++) { box(cache, 0xb98b5e, 1.2, 0.3, 0.34, -3.25, 0.15 + i * 0.3, -1.4 - i * 0.32, scene); if (i > 0) box(cache, 0x6b4a33, 0.05, 0.8, 0.05, -2.65, 0.7 + i * 0.3, -1.4 - i * 0.32, scene); }
+  const rail = box(cache, 0x6b4a33, 0.07, 0.07, 2.5, -2.65, 2.15, -2.5, scene); rail.rotation.x = -0.75;
   box(cache, 0xfafafa, 1.0, 0.9, 1.5, -3.35, 0.45, 1.8, scene); box(cache, 0x2f2f2f, 1.1, 0.06, 1.6, -3.35, 0.92, 1.8, scene);
   box(cache, 0x7a5236, 1.6, 2.4, 0.1, 0, 1.2, 3.95, scene); box(cache, 0x9fe4ff, 1.2, 1.6, 0.04, 0, 1.4, 3.9, scene);
   box(cache, 0xb5653a, 0.5, 0.5, 0.5, 2.8, 0.25, 3.3, scene); sphere(cache, 0x4f9a5a, 0.5, 2.8, 0.9, 3.3, scene);
@@ -154,6 +155,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const interactReq = useRef(false);
   const [near, setNear] = useState<Zone3D | null>(null);
   const [sitting, setSitting] = useState(false);
+  const [swimming, setSwimming] = useState(false);
   const [lampOn, setLampOn] = useState(true);
   const [touch, setTouch] = useState(false);
   const [showStick, setShowStick] = useState(true);
@@ -167,7 +169,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
-    setNear(null); setSitting(false);
+    setNear(null); setSitting(false); setSwimming(false);
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4e6d4);
     const cache = new Map<number, THREE.MeshStandardMaterial>();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
@@ -182,9 +184,14 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
 
     const me = buildAvatar(cache, myLook); scene.add(me.group);
     let pos: P2 = { ...SCENES_3D[scene3d].spawn }, facing = Math.PI / 4 + 0.5, path: P2[] = [], phase = 0, speedNow = 0;
-    let y = 0, vy = 0, squash = 0, seated = false, seatY = 0, standAt: P2 = pos, lamp = true, lastNear: string | null = null, acc = 0;
+    let y = 0, vy = 0, squash = 0, seated = false, lying = false, swim = false, hop = 0, seatY = 0, standAt: P2 = pos, lamp = true, lastNear: string | null = null, acc = 0;
     const partner = showPartner ? buildAvatar(cache, partnerLook) : null;
     if (partner) { partner.group.position.set(pos.x + 1.1, 0, pos.z - 0.2); partner.group.rotation.y = Math.PI / 4 - 0.6; scene.add(partner.group); }
+    me.group.rotation.order = 'YXZ';
+    // Splash: a small reusable pool of droplets.
+    const dropGeo = new THREE.SphereGeometry(0.05, 6, 5), dropMat = new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, opacity: 0.9 });
+    const drops = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(dropGeo, dropMat); m.visible = false; scene.add(m); return { m, vx: 0, vy: 0, vz: 0, life: 0 }; });
+    const splash = (at: P2, power: number) => { if (reduce) return; drops.forEach((d, i) => { const a = (i / drops.length) * Math.PI * 2; d.m.position.set(at.x, 0.3, at.z); d.vx = Math.cos(a) * (0.6 + Math.random()) * power; d.vz = Math.sin(a) * (0.6 + Math.random()) * power; d.vy = (2 + Math.random() * 2) * power; d.life = 0.8; d.m.visible = true; }); };
     const marker = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.22, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
     marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
 
@@ -227,7 +234,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     const blur = () => { keys.clear(); stick.current = { x: 0, z: 0 }; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
 
-    const clock = new THREE.Clock(); let raf = 0;
+    const clock = new THREE.Clock(); let raf = 0; const GRAV_DROP = 9;
     const tick = () => {
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       // Direct input in camera space (joystick or keys) cancels any tap path.
@@ -248,21 +255,28 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
         else { speed = path.length > 6 ? RUN_SPEED : WALK_SPEED; running = speed === RUN_SPEED; dir = { x: dx / d, z: dz / d }; }
       }
       // Sitting: any movement stands up; jump also stands up.
-      const standUp = () => { seated = false; setSitting(false); pos = standAt; y = 0; };
+      const standUp = () => { seated = false; lying = false; setSitting(false); pos = standAt; y = surfaceAt(standAt, 5, obs)?.h ?? 0; vy = 0; };
       if (seated && (speed || jumpReq.current)) standUp();
       const nf = seated ? null : zoneAt(scene3d, pos);
       if (interactReq.current) {
         interactReq.current = false;
         if (seated) standUp();
         else if (nf?.action === 'sit' && nf.seat && y < 0.05) { standAt = pos; seated = true; setSitting(true); path = []; marker.visible = false; pos = { ...nf.seat }; seatY = (surfaceAt(pos, 5, obs)?.h ?? 0.45) - 0.45; facing = Math.abs(nf.seat.z) > Math.abs(nf.seat.x) ? (nf.seat.z < 0 ? 0 : Math.PI) : (nf.seat.x < 0 ? Math.PI / 2 : -Math.PI / 2); vy = 0; }
+        else if (nf?.action === 'lie' && nf.seat && vy === 0) { standAt = pos; seated = true; lying = true; setSitting(true); path = []; marker.visible = false; pos = { ...nf.seat }; seatY = (surfaceAt(pos, 5, obs)?.h ?? 0.5) + 0.15; facing = nf.facing ?? 0; }
         else if (nf?.action === 'lamp' && shade) { lamp = !lamp; setLampOn(lamp); lampLight.intensity = lamp ? 6 : 0; shade.material.emissiveIntensity = lamp ? 0.6 : 0; }
         else if (nf?.action === 'door_in') goTo('mansao_dentro');
         else if (nf?.action === 'door_out') goTo('mansao');
       }
       if ((nf?.key ?? null) !== lastNear) { lastNear = nf?.key ?? null; setNear(nf); }
+      if (jumpReq.current && swim) { jumpReq.current = false; hop = 1; splash(pos, 0.6); }
       if (jumpReq.current) { jumpReq.current = false; const s0 = surfaceAt(pos, y, obs); if (!seated && Math.abs(y - (s0 ? s0.h : 0)) < 0.03 && vy === 0) vy = JUMP_SPEED; }
       // Fixed-step vertical physics; less horizontal control in the air.
-      if (!seated) { acc += dt; while (acc >= 1 / 120) { const st = verticalStep(pos, y, vy, 1 / 120, obs); if (st.bounced || st.landed) squash = 1; y = st.y; vy = st.vy; acc -= 1 / 120; } }
+      const pool = seated ? null : waterAt(pos, obs);
+      if (!seated && !swim) { acc += dt; while (acc >= 1 / 120) { const v0 = vy; const st = verticalStep(pos, y, vy, 1 / 120, obs); if (st.bounced || (st.landed && v0 < -4)) squash = 1; y = st.y; vy = st.vy; acc -= 1 / 120; if (pool && vy === 0 && y <= pool.h) { swim = true; setSwimming(true); splash(pos, Math.min(1.6, Math.max(0.5, -v0 / 4))); break; } } }
+      if (swim && !pool) { swim = false; setSwimming(false); y = surfaceAt(pos, 0.3, obs)?.h ?? 0; vy = 0; acc = 0; }
+      if (swim && pool) { y += (swimY(pool) - y) * Math.min(1, dt * 5); hop = Math.max(0, hop - dt * 2.5); speed *= 0.55; running = false; }
+      if (!seated && !swim && vy === 0) y = stepUp(pos, y, obs);
+      drops.forEach(d => { if (d.life <= 0) return; d.life -= dt; d.vy -= GRAV_DROP * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; if (d.life <= 0 || d.m.position.y < 0.2) { d.life = 0; d.m.visible = false; } });
       squash = Math.max(0, squash - dt * 4);
       if (vy !== 0 || y > 0.05) speed *= vy !== 0 ? 0.8 : 1;
       if (speed) {
@@ -278,9 +292,13 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       me.armL.rotation.x = -Math.sin(phase) * swing * 0.9 + (speedNow < 0.05 && !reduce ? Math.sin(t * 2) * 0.08 : 0); me.armR.rotation.x = Math.sin(phase) * swing * 0.9;
       const air = vy !== 0;
       if (air) { me.armL.rotation.x = me.armR.rotation.x = -2.6; me.legL.rotation.x = 0.3; me.legR.rotation.x = -0.3; }
-      if (seated) { me.legL.rotation.x = me.legR.rotation.x = -1.45; me.armL.rotation.x = me.armR.rotation.x = -0.35; }
-      const bob = seated || air || reduce ? 0 : Math.abs(Math.sin(phase)) * (running ? 0.08 : 0.03);
-      me.group.position.set(pos.x, (seated ? seatY : y) + bob, pos.z); me.group.rotation.y = facing;
+      if (seated && !lying) { me.legL.rotation.x = me.legR.rotation.x = -1.45; me.armL.rotation.x = me.armR.rotation.x = -0.35; }
+      if (lying) { me.legL.rotation.x = me.legR.rotation.x = 0; me.armL.rotation.x = 0.15; me.armR.rotation.x = -2.9 + (reduce ? 0 : Math.sin(t * 1.2) * 0.05); }
+      if (swim) { const k = reduce ? 0 : t * (speedNow > 0.1 ? 6 : 2.5); me.armL.rotation.x = -2.0 + Math.sin(k) * 0.7; me.armR.rotation.x = -2.0 + Math.sin(k + Math.PI) * 0.7; me.legL.rotation.x = Math.sin(k * 1.6) * 0.35; me.legR.rotation.x = -Math.sin(k * 1.6) * 0.35; }
+      const bob = swim ? (reduce ? 0 : Math.sin(t * 2.5) * 0.04) + Math.sin(hop * Math.PI) * 0.35 : seated || air || reduce ? 0 : Math.abs(Math.sin(phase)) * (running ? 0.08 : 0.03);
+      // Lying: body flat on its back, head toward the zone's facing; pos is the body centre.
+      const lx = lying ? Math.sin(facing) * 0.7 : 0, lz = lying ? Math.cos(facing) * 0.7 : 0;
+      me.group.position.set(pos.x + lx, (seated ? seatY : y) + bob, pos.z + lz); me.group.rotation.y = facing; me.group.rotation.x = lying ? -Math.PI / 2 : swim && speedNow > 0.1 ? 0.35 : 0;
       me.group.scale.set(1 + squash * 0.12, 1 - squash * 0.18, 1 + squash * 0.12);
       if (partner && !reduce) { const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
@@ -321,7 +339,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       {touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
     </div>
     <div className="c3d-actions">
-      {near?.action === 'look' && !sitting && <span className="c3d-near">{near.label}</span>}
+      {swimming && <span className="c3d-near">🏊 Nadando — ande até a borda para sair</span>}
+      {near?.action === 'look' && !sitting && !swimming && <span className="c3d-near">{near.label}</span>}
       {(sitting || (near && near.action !== 'look')) && <button type="button" onClick={() => { interactReq.current = true; }}>
         {sitting ? '🧍 Levantar' : near?.action === 'lamp' ? (lampOn ? '💡 Apagar luminária' : '💡 Acender luminária') : near?.label}
       </button>}
