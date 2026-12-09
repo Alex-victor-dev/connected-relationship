@@ -1,3 +1,8 @@
+import { FURNITURE } from '@/lib/furniture/catalog';
+import { layoutFor } from '@/lib/furniture/layout';
+import { SHELLS } from '@/lib/furniture/shells';
+import { solidsFor, zonesFor } from '@/lib/furniture/transform';
+import type { FurnitureInstance } from '@/lib/furniture/types';
 import { LOCKED_AREAS, type RoomArea } from '@/lib/room';
 import { HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, type AvatarLook } from '@/lib/avatars';
 
@@ -34,14 +39,8 @@ export const FLOOR: Box2 = { minX: -3.85, maxX: 3.9, minZ: -3.85, maxZ: 3.9 };
 /** step: a stair tread you walk up when it is at most STEP_UP above the feet. water: walk-in pool whose surface is h. */
 export type Solid = Box2 & { h: number; bouncy?: number; step?: boolean; water?: boolean };
 export const STEP_UP = 0.35;
-export const OBSTACLES: Solid[] = [
-  { minX: -0.85, maxX: 1.65, minZ: -3.1, maxZ: -2.1, h: 0.62, bouncy: 0.55 },
-  { minX: -1.05, maxX: -0.85, minZ: -3.1, maxZ: -2.1, h: 0.8 },
-  { minX: 1.65, maxX: 1.85, minZ: -3.1, maxZ: -2.1, h: 0.8 },
-  { minX: -1.05, maxX: 1.85, minZ: -3.1, maxZ: -2.85, h: 1.15 },
-  { minX: -3.5, maxX: -2.9, minZ: -3.5, maxZ: -2.9, h: 1.5 },
-  { minX: 2.85, maxX: 3.15, minZ: -3.15, maxZ: -2.85, h: 2.3 },
-];
+/** Quarto furniture that blocks the default path checks (sofa seat/arms/back, plant, lamp), derived from the catalog. */
+export const OBSTACLES: Solid[] = solidsFor(layoutFor('quarto').filter(i => ['sofa', 'potted_plant', 'floor_lamp'].includes(i.defKey)), FURNITURE);
 export const AVATAR_RADIUS = 0.25;
 export const WALK_SPEED = 1.6;
 export const RUN_SPEED = 3.4;
@@ -152,70 +151,17 @@ export type Scene3D = 'quarto' | 'varanda' | 'quintal' | 'mansao' | 'mansao_dent
 export type Action3D = 'sit' | 'lie' | 'lamp' | 'door_in' | 'door_out' | 'look';
 export type Zone3D = Box2 & { key: string; label: string; action: Action3D; seat?: P2; facing?: number };
 export type SceneDef = { key: Scene3D; label: string; area: RoomArea; obstacles: Solid[]; zones: Zone3D[]; spawn: P2 };
-const zone = (key: string, label: string, action: Action3D, minX: number, maxX: number, minZ: number, maxZ: number, seat?: P2, facing?: number): Zone3D => ({ key, label, action, minX, maxX, minZ, maxZ, ...(seat ? { seat } : {}), ...(facing !== undefined ? { facing } : {}) });
+/** Shell (structure) + furniture instances of one area → solids and zones. Moving an instance moves its physics with it. */
+export function sceneWorld(k: Scene3D, owned: readonly string[] = []): { instances: FurnitureInstance[]; obstacles: Solid[]; zones: Zone3D[] } {
+  const shell = SHELLS[k], instances = layoutFor(k, owned);
+  return { instances, obstacles: [...shell.solids, ...solidsFor(instances, FURNITURE)], zones: [...zonesFor(instances, FURNITURE), ...shell.zones] };
+}
 
-export const SCENES_3D: Record<Scene3D, SceneDef> = {
-  quarto: { key: 'quarto', label: '🛏️ Quarto', area: 'quarto', spawn: { x: -0.4, z: 0.8 }, obstacles: [
-    ...OBSTACLES,
-    { minX: -3.85, maxX: -2.05, minZ: 0.6, maxZ: 3.3, h: 0.55, bouncy: 0.75 }, // bed (mattress)
-    { minX: -3.85, maxX: -3.6, minZ: 0.6, maxZ: 3.3, h: 1.1 },               // headboard
-    { minX: 2.6, maxX: 3.9, minZ: 1.2, maxZ: 2.8, h: 0.8 },                   // desk
-  ], zones: [
-    zone('sofa', '🛋️ Sentar no sofá', 'sit', -1.3, 2.1, -3.1, -1.4, { x: 0.4, z: -2.45 }),
-    zone('lamp', '💡 Luminária', 'lamp', 2.4, 3.9, -3.9, -2.3),
-    zone('desk', '💻 Mesa de trabalho', 'look', 2.0, 3.9, 0.8, 3.2),
-    zone('bed', '🛏️ Deitar na cama', 'lie', -3.6, -1.4, 0.6, 3.3, { x: -2.8, z: 1.95 }, Math.PI / 2),
-  ] },
-  varanda: { key: 'varanda', label: '🌙 Varanda', area: 'varanda', spawn: { x: 0, z: 1.5 }, obstacles: [
-    { minX: -3.3, maxX: -0.9, minZ: -3.2, maxZ: -2.4, h: 0.7, bouncy: 0.5 },  // hammock
-    { minX: 2.4, maxX: 3.1, minZ: -2.9, maxZ: -2.2, h: 1.4 },                 // telescope
-    { minX: 0.1, maxX: 1.1, minZ: 0.1, maxZ: 1.1 - 0.0, h: 0.75 },            // moon table
-    { minX: -3.9, maxX: -2.6, minZ: 2.4, maxZ: 3.9, h: 0.5 },                 // garden bed
-  ], zones: [
-    zone('hammock', '🌙 Deitar na rede', 'sit', -3.4, -0.8, -3.2, -1.7, { x: -2.1, z: -2.8 }),
-    zone('telescope', '🔭 Olhar as estrelas', 'look', 1.9, 3.9, -3.5, -1.6),
-    zone('moon_table', '🥂 Mesinha ao luar', 'look', -0.4, 1.6, -0.4, 1.6),
-    zone('garden', '🌱 Jardinzinho', 'look', -3.9, -2.0, 1.9, 3.9),
-  ] },
-  quintal: { key: 'quintal', label: '🌳 Quintal', area: 'quintal', spawn: { x: 0, z: 2.6 }, obstacles: [
-    { minX: -3.7, maxX: -2.5, minZ: -3.6, maxZ: -2.8, h: 1.0 },               // grill
-    { minX: 0.95, maxX: 3.45, minZ: 0.55, maxZ: 2.45, h: 0.28, water: true }, // small pool (walk in and swim)
-    { minX: 2.6, maxX: 3.7, minZ: -3.7, maxZ: -2.6, h: 1.3 },                 // pet house
-    { minX: -0.8, maxX: 0.6, minZ: -3.2, maxZ: -2.9, h: 2.0 },                // swing frame
-  ], zones: [
-    zone('grill', '🍖 Churrasqueira', 'look', -3.9, -2.0, -3.9, -2.2),
-    zone('swing', '🎠 Sentar no balanço', 'sit', -0.9, 0.7, -2.9, -1.9, { x: -0.1, z: -2.5 }),
-    zone('pool', '🏊 Piscininha', 'look', 0.4, 3.9, 0.0, 3.0),
-    zone('pet_house', '🐾 Casinha do pet', 'look', 2.1, 3.9, -3.9, -2.1),
-  ] },
-  mansao: { key: 'mansao', label: '🏊 Piscina da Mansão', area: 'mansao', spawn: { x: 0, z: 2.8 }, obstacles: [
-    { minX: -3.9, maxX: 3.9, minZ: -3.9, maxZ: -3.1, h: 3 },                  // mansion facade
-    { minX: -1.8, maxX: 1.8, minZ: -1.4, maxZ: 1.0, h: 0.28, water: true },   // big pool (walk in and swim)
-    { minX: -3.7, maxX: -3.0, minZ: -0.8, maxZ: 1.0, h: 0.45 },               // sunbed 1
-    { minX: -3.7, maxX: -3.0, minZ: 1.6, maxZ: 3.4, h: 0.45 },                // sunbed 2
-    { minX: 3.1, maxX: 3.9, minZ: 0.4, maxZ: 3.0, h: 1.1 },                   // pool bar
-  ], zones: [
-    zone('door', '🚪 Entrar na mansão', 'door_in', -1.2, 1.2, -3.1, -1.7),
-    zone('sunbed1', '☀️ Deitar na espreguiçadeira 1', 'lie', -3.0, -2.3, -0.8, 1.3, { x: -3.35, z: 0.1 }, 0),
-    zone('sunbed2', '☀️ Deitar na espreguiçadeira 2', 'lie', -3.0, -2.3, 1.3, 3.4, { x: -3.35, z: 2.5 }, 0),
-    zone('pool_bar', '🍹 Bar da piscina', 'look', 2.5, 3.1, 0.4, 3.0),
-    zone('big_pool', '🏊 Entre na água para nadar', 'look', -2.2, 2.2, 1.0, 1.6),
-  ] },
-  mansao_dentro: { key: 'mansao_dentro', label: '🏡 Dentro da mansão', area: 'mansao', spawn: { x: 0, z: 2.9 }, obstacles: [
-    { minX: -2.0, maxX: 2.0, minZ: -3.4, maxZ: -2.6, h: 0.62, bouncy: 0.55 }, // big sofa seat
-    { minX: -2.0, maxX: 2.0, minZ: -3.7, maxZ: -3.4, h: 1.2 },                // sofa back
-    { minX: -0.8, maxX: 0.8, minZ: -1.6, maxZ: -0.9, h: 0.45 },               // coffee table
-    { minX: 3.1, maxX: 3.9, minZ: -2.4, maxZ: 2.4, h: 1.6 },                  // TV wall
-    ...Array.from({ length: 8 }, (_, i): Solid => ({ minX: -3.85, maxX: -2.65, minZ: -1.57 - i * 0.32, maxZ: -1.23 - i * 0.32, h: 0.3 * (i + 1), step: true })), // stair treads
-    { minX: -2.7, maxX: -2.6, minZ: -3.85, maxZ: -1.75, h: 3 },               // stair railing (enter from the front)
-    { minX: -3.9, maxX: -2.8, minZ: 1.0, maxZ: 2.6, h: 0.9 },                 // kitchen island
-  ], zones: [
-    zone('sofa', '🛋️ Sentar no sofão', 'sit', -2.2, 2.2, -2.6, -1.8, { x: 0, z: -3.0 }),
-    zone('tv', '📺 Televisão', 'look', 2.4, 3.1, -2.4, 2.4),
-    zone('stairs', '🪜 Suba pela frente da escada', 'look', -2.6, -1.9, -3.9, -1.2),
-    zone('door', '🏊 Sair para a piscina', 'door_out', -1.0, 1.0, 2.5, 3.9),
-  ] },
-};
+/** Built-in layout of each area (no purchases), kept for callers that need a static view. */
+export const SCENES_3D: Record<Scene3D, SceneDef> = Object.fromEntries((Object.keys(SHELLS) as Scene3D[]).map(k => {
+  const { obstacles, zones } = sceneWorld(k), sh = SHELLS[k];
+  return [k, { key: k, label: sh.label, area: sh.area, spawn: sh.spawn, obstacles, zones }];
+})) as Record<Scene3D, SceneDef>;
 
 /** Areas the couple may enter in 3D: same lock rule as the classic room. */
 export function scenesFor(owned: string[]): Scene3D[] {
@@ -223,8 +169,8 @@ export function scenesFor(owned: string[]): Scene3D[] {
 }
 
 /** Interactive zone at p in a scene, if any. */
-export function zoneAt(scene: Scene3D, p: P2): Zone3D | null {
-  return SCENES_3D[scene].zones.find(z => p.x >= z.minX && p.x <= z.maxX && p.z >= z.minZ && p.z <= z.maxZ) ?? null;
+export function zoneAt(scene: Scene3D, p: P2, zones: readonly Zone3D[] = SCENES_3D[scene].zones): Zone3D | null {
+  return zones.find(z => p.x >= z.minX && p.x <= z.maxX && p.z >= z.minZ && p.z <= z.maxZ) ?? null;
 }
 
 // ---- Live sync (Bloco 05): poses travel over a private broadcast channel, never the database ----

@@ -106,7 +106,7 @@ function Cantinho() {
         </Button>
         {mode3d && <span className="text-xs text-muted-foreground">Toque no chão para andar · arraste para girar · pinça para zoom · no PC, WASD e Shift. Suas posições e compras continuam no modo clássico.</span>}
       </div>
-      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} /></Suspense></ClientOnly>}
+      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D framePhoto={frame.data ?? null} myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} /></Suspense></ClientOnly>}
       {!mode3d && <CoupleRoom
         uid={uid}
         myLook={resolveLook(mine)}
