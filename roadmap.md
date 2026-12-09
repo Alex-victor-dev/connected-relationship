@@ -20,4 +20,5 @@
 - [x] Cantinho V2 · Bloco 03: andar pelo piso, joystick no celular, WASD e câmera.
 - [x] Cantinho V2 · Blocos 03A–03B: pulo, sofá/cama elásticos e interações.
 - [x] Cantinho V2 · Bloco 04: quarto, varanda, quintal, piscina da mansão e interior da mansão no 3D, com as mesmas travas de compra.
-- [ ] Cantinho V2 · Blocos 05–16: tempo real (próximo), carinhos, piscina, inventário, decoração, lanchonete e passeios.
+- [x] Cantinho V2 · Bloco 05: parceiro andando ao vivo no 3D (canal privado do casal).
+- [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.

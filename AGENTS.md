@@ -33,3 +33,4 @@
 - Decoration placement lives in `couple_decor_layout` (one row per couple and owned decor, both members move it) with shop x/y as fallback; the pet's wandering moods are client-only and never saved.
 - The 3D Cantinho uses plain Three.js (no react-three-fiber) lazy-loaded behind `<ClientOnly>` in `src/components/cantinho-3d.tsx`, with pure helpers in `src/lib/room3d.ts`; the classic 2D room stays the default and the 3D view never writes positions, so it can be dropped without data loss.
 - 3D areas are declared in `SCENES_3D` (`src/lib/room3d.ts`: solids, zones, spawn) and gated by `scenesFor` using `LOCKED_AREAS`; the component builds only the active area, so collisions and visuals stay in one place per area.
+- 3D live sync (Bloco 05) broadcasts poses on private topic `room3d:<relationship_id>` guarded by realtime.messages policies using `is_member`; poses are never stored, so live movement adds no database writes.

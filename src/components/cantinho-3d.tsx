@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AvatarLook } from '@/lib/avatars';
-import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, stepUp, surfaceAt, swimY, verticalStep, waterAt, WALK_SPEED, type P2 } from '@/lib/room3d';
+import { avatarPalette, findPath, hairShape, JUMP_SPEED, RUN_SPEED, SCENES_3D, scenesFor, zoneAt, type Scene3D, type Zone3D, slide, stickSpeed, stepUp, surfaceAt, swimY, verticalStep, waterAt, WALK_SPEED, type P2, followStep, liveVisible, LIVE_SEND_MS, LIVE_STALE_MS, type LivePose } from '@/lib/room3d';
+import { supabase } from '@/integrations/supabase/client';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -143,8 +144,25 @@ function buildScene(k: Scene3D, scene: THREE.Scene, cache: Cache, sun: THREE.Dir
   return { shade };
 }
 
-export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void }) {
+export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName }: { myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string }) {
   const host = useRef<HTMLDivElement>(null);
+  // Live sync: one private channel per couple; poses are broadcast only, never stored.
+  const remote = useRef<LivePose | null>(null);
+  const sendRef = useRef<(p: LivePose) => void>(() => {});
+  const [partnerWhere, setPartnerWhere] = useState<Scene3D | null>(null);
+  useEffect(() => {
+    if (!rel || !meId || !showPartner) return;
+    const ch = supabase.channel(`room3d:${rel}`, { config: { private: true, broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'pose' }, ({ payload }) => {
+      const p = payload as LivePose & { id?: string }; if (p.id === meId) return;
+      remote.current = { ...p, at: Date.now() };
+      setPartnerWhere(w => w === p.scene ? w : p.scene);
+    }).on('broadcast', { event: 'bye' }, () => { remote.current = null; setPartnerWhere(null); }).subscribe();
+    let ready = true;
+    sendRef.current = p => { if (ready) void ch.send({ type: 'broadcast', event: 'pose', payload: { ...p, id: meId } }); };
+    const stale = setInterval(() => { if (remote.current && Date.now() - remote.current.at > LIVE_STALE_MS) { remote.current = null; setPartnerWhere(null); } }, 2000);
+    return () => { ready = false; clearInterval(stale); void ch.send({ type: 'broadcast', event: 'bye', payload: {} }); sendRef.current = () => {}; void supabase.removeChannel(ch); };
+  }, [rel, meId, showPartner]);
   const allowed = scenesFor(owned);
   const [scene3d, setScene3d] = useState<Scene3D>('quarto');
   const ownedRef = useRef(owned); ownedRef.current = owned;
@@ -187,7 +205,8 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     let y = 0, vy = 0, squash = 0, seated = false, lying = false, swim = false, hop = 0, seatY = 0, standAt: P2 = pos, lamp = true, lastNear: string | null = null, acc = 0;
     const partner = showPartner ? buildAvatar(cache, partnerLook) : null;
     if (partner) { partner.group.position.set(pos.x + 1.1, 0, pos.z - 0.2); partner.group.rotation.y = Math.PI / 4 - 0.6; scene.add(partner.group); }
-    me.group.rotation.order = 'YXZ';
+    me.group.rotation.order = 'YXZ'; if (partner) partner.group.rotation.order = 'YXZ';
+    let pp = { x: pos.x + 1.1, z: pos.z - 0.2, y: 0, f: Math.PI / 4 - 0.6 }, pPhase = 0, lastSent = 0, lastKey = '';
     // Splash: a small reusable pool of droplets.
     const dropGeo = new THREE.SphereGeometry(0.05, 6, 5), dropMat = new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, opacity: 0.9 });
     const drops = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(dropGeo, dropMat); m.visible = false; scene.add(m); return { m, vx: 0, vy: 0, vz: 0, life: 0 }; });
@@ -300,7 +319,24 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       const lx = lying ? Math.sin(facing) * 0.7 : 0, lz = lying ? Math.cos(facing) * 0.7 : 0;
       me.group.position.set(pos.x + lx, (seated ? seatY : y) + bob, pos.z + lz); me.group.rotation.y = facing; me.group.rotation.x = lying ? -Math.PI / 2 : swim && speedNow > 0.1 ? 0.35 : 0;
       me.group.scale.set(1 + squash * 0.12, 1 - squash * 0.18, 1 + squash * 0.12);
-      if (partner && !reduce) { const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
+      // Send my pose ~10x/s while it changes, plus a 1s heartbeat; follow the partner's latest pose.
+      const now = Date.now(), st: LivePose['st'] = lying ? 'lie' : seated ? 'sit' : swim ? 'swim' : 'stand';
+      const mine: LivePose = { scene: scene3d, x: +(seated ? pos.x + lx : pos.x).toFixed(2), z: +(seated ? pos.z + lz : pos.z).toFixed(2), y: +(seated ? seatY : y).toFixed(2), f: +facing.toFixed(2), s: +speedNow.toFixed(2), st, at: now };
+      const key = `${mine.scene}${mine.x}${mine.z}${mine.y}${mine.f}${st}`;
+      if (now - lastSent > (key !== lastKey ? LIVE_SEND_MS : 1000)) { lastSent = now; lastKey = key; sendRef.current(mine); }
+      if (partner) {
+        const rp = remote.current;
+        if (rp) {
+          partner.group.visible = liveVisible(rp, scene3d, now);
+          pp = followStep(pp, rp, dt);
+          const sw = reduce ? 0 : Math.min(1, rp.s / WALK_SPEED) * 0.6; pPhase += dt * 8 * (rp.s > 0.05 ? 1 : 0);
+          partner.legL.rotation.x = Math.sin(pPhase) * sw; partner.legR.rotation.x = -Math.sin(pPhase) * sw; partner.armL.rotation.x = -Math.sin(pPhase) * sw; partner.armR.rotation.x = Math.sin(pPhase) * sw;
+          if (rp.st === 'sit') { partner.legL.rotation.x = partner.legR.rotation.x = -1.45; partner.armL.rotation.x = partner.armR.rotation.x = -0.35; }
+          if (rp.st === 'lie') { partner.legL.rotation.x = partner.legR.rotation.x = 0; partner.armR.rotation.x = -2.9; }
+          if (rp.st === 'swim') { const k = reduce ? 0 : t * 4; partner.armL.rotation.x = -2 + Math.sin(k) * 0.7; partner.armR.rotation.x = -2 + Math.sin(k + Math.PI) * 0.7; }
+          partner.group.position.set(pp.x, pp.y + (rp.st === 'swim' && !reduce ? Math.sin(t * 2.5) * 0.04 : 0), pp.z); partner.group.rotation.y = pp.f; partner.group.rotation.x = rp.st === 'lie' ? -Math.PI / 2 : 0;
+        } else if (!reduce) { partner.group.visible = true; const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
+      }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
       focus.lerp(new THREE.Vector3(pos.x * 0.6, 0.6, pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
       renderer.render(scene, camera); raf = requestAnimationFrame(tick);
@@ -339,6 +375,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       {touch && <button type="button" onClick={() => { release(); setShowStick(v => !v); }}>{showStick ? '🙈 Ocultar controle' : '🕹️ Mostrar controle'}</button>}
     </div>
     <div className="c3d-actions">
+      {showPartner && <span className="c3d-near" aria-live="polite">{partnerWhere ? (partnerWhere === scene3d || (partnerWhere === 'mansao_dentro' && scene3d === 'mansao_dentro') ? `💞 ${partnerName ?? 'Seu par'} está aqui com você, ao vivo` : `📍 ${partnerName ?? 'Seu par'} está em ${SCENES_3D[partnerWhere].label}`) : `💤 ${partnerName ?? 'Seu par'} não está no 3D agora`}</span>}
       {swimming && <span className="c3d-near">🏊 Nadando — ande até a borda para sair</span>}
       {near?.action === 'look' && !sitting && !swimming && <span className="c3d-near">{near.label}</span>}
       {(sitting || (near && near.action !== 'look')) && <button type="button" onClick={() => { interactReq.current = true; }}>

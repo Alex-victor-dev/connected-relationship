@@ -49,3 +49,19 @@ describe('pulo e móveis no Cantinho 3D', () => {
     expect(nearbyFurniture({ x: 0, z: 2 })).toBeNull();
   });
 });
+
+import { followStep, liveVisible, type LivePose } from '@/lib/room3d';
+describe('parceiro ao vivo no 3D', () => {
+  const pose = (o: Partial<LivePose>): LivePose => ({ scene: 'quarto', x: 1, z: 0, y: 0, f: 0, s: 0, st: 'stand', at: 1000, ...o });
+  it('anda suavemente até a posição recebida, sem teleporte', () => {
+    const n = followStep({ x: 0, z: 0, y: 0, f: 0 }, pose({}), 1 / 60);
+    expect(n.x).toBeGreaterThan(0); expect(n.x).toBeLessThan(1);
+  });
+  it('salto grande (troca de porta) teleporta direto', () => { expect(followStep({ x: 0, z: 0, y: 0, f: 0 }, pose({ x: 5 }), 1 / 60).x).toBe(5); });
+  it('gira pelo caminho mais curto', () => { expect(followStep({ x: 1, z: 0, y: 0, f: 3 }, pose({ f: -3 }), 1 / 60).f).toBeGreaterThan(3); });
+  it('só aparece no mesmo cômodo e enquanto o sinal está fresco', () => {
+    expect(liveVisible(pose({}), 'quarto', 2000)).toBe(true);
+    expect(liveVisible(pose({}), 'varanda', 2000)).toBe(false);
+    expect(liveVisible(pose({}), 'quarto', 8000)).toBe(false);
+  });
+});

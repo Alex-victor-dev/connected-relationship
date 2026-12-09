@@ -141,6 +141,13 @@
       "when": 1796433152809,
       "tag": "0019_couple_decor_layout",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796781804833,
+      "tag": "0020_room3d_live_channel",
+      "breakpoints": true
     }
   ]
 }

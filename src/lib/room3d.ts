@@ -226,3 +226,15 @@ export function scenesFor(owned: string[]): Scene3D[] {
 export function zoneAt(scene: Scene3D, p: P2): Zone3D | null {
   return SCENES_3D[scene].zones.find(z => p.x >= z.minX && p.x <= z.maxX && p.z >= z.minZ && p.z <= z.maxZ) ?? null;
 }
+
+// ---- Live sync (Bloco 05): poses travel over a private broadcast channel, never the database ----
+export type LivePose = { scene: Scene3D; x: number; z: number; y: number; f: number; s: number; st: 'stand' | 'sit' | 'lie' | 'swim'; at: number };
+export const LIVE_SEND_MS = 100, LIVE_STALE_MS = 6000, LIVE_SNAP = 3;
+/** Smoothly follows the latest remote pose; teleports only after a big jump (door, respawn). */
+export function followStep(cur: P2 & { y: number; f: number }, target: LivePose, dt: number) {
+  if (Math.hypot(target.x - cur.x, target.z - cur.z) > LIVE_SNAP) return { x: target.x, z: target.z, y: target.y, f: target.f };
+  const k = Math.min(1, dt * 10); let d = target.f - cur.f; d = Math.atan2(Math.sin(d), Math.cos(d));
+  return { x: cur.x + (target.x - cur.x) * k, z: cur.z + (target.z - cur.z) * k, y: cur.y + (target.y - cur.y) * k, f: cur.f + d * k };
+}
+/** Whether a pose should still be shown: fresh and from the same area. */
+export const liveVisible = (p: LivePose | null, scene: Scene3D, now: number) => !!p && p.scene === scene && now - p.at < LIVE_STALE_MS;
