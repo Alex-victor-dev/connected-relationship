@@ -43,4 +43,6 @@ export type FurnitureInstance = {
   label?: string;
   /** Kept in the couple's inventory: not drawn, no collisions or interactions. */
   stored?: boolean;
+  /** Set on the home-room entry when the piece now lives in another room. */
+  movedTo?: Scene3D;
 };

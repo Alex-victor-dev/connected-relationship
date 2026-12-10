@@ -8,6 +8,7 @@ import { furnitureTransform } from '@/lib/furniture/transform';
 import { rawLayoutFor } from '@/lib/furniture/layout';
 import { canAffordUpgrade, nextUpgrade, resaleRefund } from '@/lib/furniture/economy';
 import { editPlacement, furnitureInUse, type PlacementError } from '@/lib/furniture/editor';
+import { arrivals, homeOf, transferSaves } from '@/lib/furniture/transfer';
 import { layoutPositions, layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
@@ -79,6 +80,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
   const storeSelected = useRef<() => void>(() => {});
   const placeStored = useRef<(id: string) => void>(() => {});
+  const transferSelected = useRef<(to: Scene3D) => void>(() => {});
   const [storedList, setStoredList] = useState<{ id: string; label: string }[]>([]);
   const [storeNote, setStoreNote] = useState<string | null>(null);
   const clearSelection = useRef<() => void>(() => {});
@@ -157,7 +159,9 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     applyFinish.current = choices => surfaces.apply(choices);
     surfaces.apply(finishes.current[scene3d] ?? {});
     const draftKey = meId && rel ? localLayoutKey(meId, rel, scene3d) : null;
-    const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : [], Object.fromEntries(JSON.parse(levelsKey) as [string, number][]));
+    const ownedList = ownedKey ? ownedKey.split(',') : []; const levelMap = Object.fromEntries(JSON.parse(levelsKey) as [string, number][]);
+    const homeLayout = (k: Scene3D) => rawLayoutFor(k, ownedList, levelMap);
+    const initial = [...homeLayout(scene3d), ...arrivals(scene3d, sharedRef.current, homeLayout, SCENES_3D[scene3d].spawn)];
     const cloud = sharedRef.current[scene3d];
     let version = cloud?.version ?? 0;
     let stored = cloud ? mergePositions(initial, cloud.positions) : draftKey ? confirmed.current.get(draftKey) : undefined;
@@ -169,7 +173,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     if (draftKey) confirmed.current.set(draftKey, baseline);
     const previous = draftKey ? drafts.current.get(draftKey) : undefined;
     let raw = mergePositions(initial, previous ?? baseline);
-    const listStored = (list: FurnitureInstance[]) => setStoredList(list.filter(i => i.stored).map(i => { const d = FURNITURE[i.defKey]; return { id: i.id, label: d ? `${d.emoji} ${d.label}` : i.defKey }; }));
+    const listStored = (list: FurnitureInstance[]) => setStoredList(list.filter(i => i.stored && !i.movedTo).map(i => { const d = FURNITURE[i.defKey]; return { id: i.id, label: d ? `${d.emoji} ${d.label}` : i.defKey }; }));
     listStored(raw); setStoreNote(null);
     setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
     let world = sceneWorld(scene3d, [], raw);
@@ -278,6 +282,23 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       if (raw.some(i => i.parentId === id && !i.stored)) { setPlacementError('support'); setStoreNote('Tire primeiro o que está apoiado neste móvel.'); return; }
       if (furnitureInUse(world.instances.find(i => i.id === id)!, people())) { showError('occupied'); return; }
       clearSelection.current(); commit(raw.map(i => i.id === id ? { ...i, stored: true } : i));
+    };
+    transferSelected.current = to => {
+      cancelDrag(); if (!selectedId || modeRef.current !== 'decorate') return;
+      const id = selectedId; const home = homeOf(id); const save = saveSharedRef.current;
+      if (!home || !save) { setStoreNote('Para levar a outro cômodo, entre com a conta do casal.'); return; }
+      if (layoutChanged(raw, baseline)) { setStoreNote('Salve ou cancele a arrumação antes de levar para outro cômodo.'); return; }
+      if (raw.some(i => i.parentId === id && !i.stored)) { setPlacementError('support'); setStoreNote('Tire primeiro o que está apoiado neste móvel.'); return; }
+      const inst = world.instances.find(i => i.id === id)!;
+      if (furnitureInUse(inst, people())) { showError('occupied'); return; }
+      const pos = (k: Scene3D) => k === scene3d ? layoutPositions(raw) : sharedRef.current[k]?.positions ?? layoutPositions(homeLayout(k));
+      const saves = transferSaves(inst, home, to, pos(home), pos(to), SCENES_3D[to].spawn);
+      setStoreNote('Levando…');
+      void (async () => {
+        try { for (const sv of saves) await save(sv.scene, sv.positions, sharedRef.current[sv.scene]?.version ?? (sv.scene === scene3d ? version : 0)); }
+        catch (e) { setStoreNote(e instanceof Error && e.message === 'stale' ? 'Seu par mudou a arrumação agora há pouco. Tente de novo.' : 'Não foi possível levar agora. Tente de novo.'); sharedChangedRef.current(); return; }
+        clearSelection.current(); setStoreNote(`Levado para ${SCENES_3D[to].label}. Está no inventário de lá.`); notifyLayout.current(); sharedChangedRef.current();
+      })();
     };
     placeStored.current = id => { cancelDrag(); commit(raw.map(i => i.id === id ? { ...i, stored: false } : i)); };
     rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate', true); };
@@ -430,7 +451,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
-      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; undoRef.current = () => {}; redoRef.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; undoRef.current = () => {}; redoRef.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; transferSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
   }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey, sharedVersion]);
@@ -486,6 +507,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
               <Button type="button" size="sm" variant="ghost" disabled={upgradeStatus.busy} onClick={() => run(() => onAnswerSale?.(sale.id, false), 'Venda recusada.')}>Recusar</Button></>}
           </div>; })()}
         {storeNote && <span className="block text-sm text-destructive" role="alert">{storeNote}</span>}
+        {selected && allowed.length > 1 && <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="furniture-transfer"><span className="text-xs text-muted-foreground">Levar para:</span>{allowed.filter(k => k !== scene3d).map(k => <Button key={k} type="button" size="sm" variant="outline" onClick={() => transferSelected.current(k)}>{SCENES_3D[k].label}</Button>)}</div>}
         <div className="mt-2 rounded-md border p-2" data-testid="inventory-drawer"><p className="text-sm font-medium">Inventário {storedList.length > 0 && `(${storedList.length})`}</p>
           {storedList.length === 0 ? <p className="text-xs text-muted-foreground">Toque num móvel e use o botão de guardar.</p> :
           <div className="mt-1 flex gap-2 overflow-x-auto pb-1">{storedList.map(i => <Button key={i.id} type="button" size="sm" variant="secondary" className="shrink-0" onClick={() => placeStored.current(i.id)}>{i.label} · Colocar</Button>)}</div>}

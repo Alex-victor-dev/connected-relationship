@@ -34,4 +34,5 @@
 - [x] Decoração 3D · Inventário: guardar e recolocar móveis no modo Decorar (salvo para o casal).
 - [x] Decoração 3D · Prévia 3D giratória dos enfeites na Lojinha do casal.
 - [x] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade.
+- [x] Decoração 3D · Levar móveis e enfeites para outro cômodo (chegam no inventário de lá).
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
