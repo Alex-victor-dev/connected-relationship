@@ -28,8 +28,8 @@
 - Room poses (lying, kissing, spooning) derive from saved positions and existing `touch` events (`spoon` body) in `src/lib/room.ts`; spooning ends when either partner moves, so no extra table is needed.
 - Cantinho areas (quarto, varanda) are a pure `area` field on each spot in `src/lib/room.ts`; adding a room means new spots plus widening the spot CHECK constraints, so positions/invites keep one table.
 - Couple coins come only from `claim_couple_mission` (server re-checks real activity, once per mission per week) and are spent only via `propose_couple_purchase` + partner-only `answer_couple_purchase`; members can only SELECT the tables, so nobody can mint coins or buy alone. Locked areas are enforced by a trigger on `couple_room_state`.
-- Kiss/hug/cuddle gestures (`GESTURES` in `src/lib/room.ts`) temporarily bring both avatars to the receiver's spot in the UI only; saved positions never change.
-- Furniture poses (hammock, sofa, watering, open fridge) derive from saved spots in `couple-room.tsx`; movie night is a `touch` event with body `movie[:title]` read by `movieSession` in `src/lib/room.ts`, with a shared countdown and no streaming control, since Netflix offers no sync API.
+- Gestures (`GESTURES`, room.ts) move avatars in the UI only; saved positions never change.
+- Furniture poses derive from saved spots in `couple-room.tsx`; movie night is a `touch` event `movie[:title]` read by `movieSession` (no streaming sync API).
 - Decoration placement lives in `couple_decor_layout` (one row per couple and owned decor, both members move it) with shop x/y as fallback; the pet's wandering moods are client-only and never saved.
 - The 3D Cantinho uses plain Three.js (no react-three-fiber) lazy-loaded behind `<ClientOnly>` in `src/components/cantinho-3d.tsx`, with pure helpers in `src/lib/room3d.ts`; the classic 2D room stays the default and the 3D view never writes positions, so it can be dropped without data loss.
 - 3D areas are declared in `SCENES_3D` (`src/lib/room3d.ts`: solids, zones, spawn) and gated by `scenesFor` using `LOCKED_AREAS`; the component builds only the active area, so collisions and visuals stay in one place per area.
