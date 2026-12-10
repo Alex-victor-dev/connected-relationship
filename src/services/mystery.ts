@@ -25,7 +25,7 @@ export const mysterySuggestionsQuery = (id: string) => ({
     return data ?? [];
   },
 });
-const MSG: Record<string, string> = { limit_reached: 'Você já chegou à quantidade pedida.', incomplete: 'Faltam sugestões para enviar.', no_partner: 'Conecte seu par primeiro.', not_allowed: 'Essa ação não está disponível agora.', invalid_boxes: 'Cada sugestão precisa estar em uma caixa.' };
+const MSG: Record<string, string> = { limit_reached: 'Você já chegou à quantidade pedida.', incomplete: 'Faltam sugestões para enviar.', no_partner: 'Conecte seu par primeiro.', not_allowed: 'Essa ação não está disponível agora.', invalid_boxes: 'Cada sugestão precisa estar em uma caixa.', duplicate_suggestion: 'Essa sugestão já foi adicionada.', game_active: 'Já existe uma brincadeira em andamento. Termine ou cancele antes.' };
 function friendly(e: { message: string }) { const k = Object.keys(MSG).find(x => e.message.includes(x)); return new Error(k ? MSG[k] : 'Algo deu errado. Tente de novo.'); }
 export async function createMysteryGame(rel: string, question: string, emoji: string, target: number) {
   const { data, error } = await supabase.rpc('create_mystery_game', { _rel: rel, _question: question, _emoji: emoji, _target: target });

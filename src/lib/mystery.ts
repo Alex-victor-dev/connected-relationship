@@ -17,7 +17,9 @@ export const MYSTERY_STATUS: Record<string, string> = {
 export function clampTarget(n: number) { return Math.min(MYSTERY_MAX, Math.max(MYSTERY_MIN, Math.round(n) || MYSTERY_MIN)); }
 /** Suggestions can be sent only when exactly the requested amount was added. */
 export function canSubmitSuggestions(count: number, target: number) { return count === target; }
-export function canAddSuggestion(count: number, target: number, name: string) { return count < target && name.trim().length > 0 && name.trim().length <= 80; }
+export const sameSuggestion = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** A suggestion is valid while under the target, 1-80 chars and not repeated (case/space-insensitive). */
+export function canAddSuggestion(count: number, target: number, name: string, existing: readonly string[] = []) { return count < target && name.trim().length > 0 && name.trim().length <= 80 && !existing.some(e => sameSuggestion(e, name)); }
 /** Shuffles box positions; with 2+ boxes the result always differs from the input. */
 export function shuffleBoxes<T>(order: readonly T[], rand: () => number = Math.random): T[] {
   const out = [...order];

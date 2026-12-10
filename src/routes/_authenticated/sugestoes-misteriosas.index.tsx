@@ -21,6 +21,8 @@ function MysteryHome() {
   const [target, setTarget] = useState(6); const [busy, setBusy] = useState(false);
   if (!rel || data.members.length < 2) return <Empty title="Conectem-se primeiro" description="Os Presentes Misteriosos ficam disponíveis quando vocês dois estão no mesmo relacionamento."><Button asChild><Link to="/meu-relacionamento">Meu relacionamento</Link></Button></Empty>;
   if (games.isPending) return <Loading />;
+  const active = (games.data ?? []).find(g => MYSTERY_ACTIVE.includes(g.status));
+  const answer = !!active && active.partner_id === uid && active.status === 'awaiting_suggestions';
   const preset = MYSTERY_QUESTIONS[pick];
   const question = preset ? preset.text : custom.trim();
   async function create() {
@@ -35,7 +37,12 @@ function MysteryHome() {
       <h1 className="text-2xl font-semibold">Presentes Misteriosos 🎁</h1>
       <p className="text-sm text-muted-foreground">Escolha uma pergunta, seu amor manda as sugestões, você embrulha tudo em caixas e ele escolhe uma sem saber o que tem dentro.</p>
     </section>
-    <section className="analytics-section space-y-4">
+    {active && <section className="analytics-section mystery-hero space-y-3" data-testid="mystery-active">
+      <h2 className="text-lg font-semibold">{answer ? `🎁 Seu amor te fez uma pergunta: "${active.question}"` : `${active.emoji} ${active.question}`}</h2>
+      <p className="form-note">{answer ? `Mande ${active.target} sugestões, uma de cada vez.` : `${MYSTERY_STATUS[active.status]}. Para começar outra, termine ou cancele esta.`}</p>
+      <Button asChild><Link to="/sugestoes-misteriosas/$id" params={{ id: active.id }}>{answer ? 'Preencher sugestões agora' : 'Abrir brincadeira'}<ArrowRight /></Link></Button>
+    </section>}
+    {!active && <section className="analytics-section space-y-4">
       <h2 className="font-semibold">1. Qual é a pergunta?</h2>
       <div className="mystery-questions">
         {MYSTERY_QUESTIONS.map((q, i) => <button key={q.text} type="button" aria-pressed={pick === i} className="mystery-question" onClick={() => setPick(i)}><span aria-hidden>{q.emoji}</span>{q.text}</button>)}
@@ -49,7 +56,7 @@ function MysteryHome() {
       </div>
       <p className="form-note">"{question || '...'}" Escolha {clampTarget(target)} opções que você gostaria.</p>
       <Button disabled={busy || question.length < 3} onClick={() => void create()}><Sparkles />Enviar para meu amor</Button>
-    </section>
+    </section>}
     {[['Em andamento', (games.data ?? []).filter(g => MYSTERY_ACTIVE.includes(g.status))], ['Anteriores', (games.data ?? []).filter(g => !MYSTERY_ACTIVE.includes(g.status))]].map(([title, list]) => {
       const rows = list as NonNullable<typeof games.data>;
       return rows.length > 0 && <section key={title as string} className="analytics-section"><div className="section-top"><h2>{title as string}</h2><span className="form-note">{rows.length}</span></div>

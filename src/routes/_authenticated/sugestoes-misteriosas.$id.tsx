@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { pageHead } from '@/lib/meta';
 import { MysteryPick } from '@/components/mystery-pick';
 import { GiftWorkshop } from '@/components/gift-workshop';
-import { MYSTERY_STATUS, canAddSuggestion, canSubmitSuggestions } from '@/lib/mystery';
+import { MYSTERY_STATUS, canAddSuggestion, canSubmitSuggestions, sameSuggestion } from '@/lib/mystery';
 import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, chooseMysteryBox, mysteryBoxesQuery, mysteryResult, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
 export const Route = createFileRoute('/_authenticated/sugestoes-misteriosas/$id')({ head: () => pageHead('Presente Misterioso', 'Sugestões e caixas-surpresa do casal.'), component: MysteryGame });
 function MysteryGame() {
@@ -30,7 +30,8 @@ function MysteryGame() {
   const writing = partner && g.status === 'awaiting_suggestions';
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['mystery-suggestions', id] }), qc.invalidateQueries({ queryKey: ['mystery-game', id] }), qc.invalidateQueries({ queryKey: ['mystery-games'] })]);
   async function run(fn: () => Promise<void>) { setBusy(true); try { await fn(); await refresh(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } }
-  const add = () => canAddSuggestion(items.length, g.target, name) && run(async () => { await addSuggestion(id, uid, name); setName(''); });
+  const names = items.map(s => s.name); const dup = !!name.trim() && names.some(n => sameSuggestion(n, name));
+  const add = () => canAddSuggestion(items.length, g.target, name, names) && run(async () => { await addSuggestion(id, uid, name); setName(''); });
   const pct = Math.round((items.length / g.target) * 100);
   return <div className="space-y-6">
     <Link to="/sugestoes-misteriosas" className="form-note inline-flex items-center gap-1"><ArrowLeft size={14} />Presentes Misteriosos</Link>
@@ -42,8 +43,9 @@ function MysteryGame() {
     {writing && <section className="analytics-section space-y-4">
       <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void add(); }}>
         <Input aria-label="Nova sugestão" autoFocus maxLength={80} placeholder="Ex.: Pizza" value={name} disabled={items.length >= g.target} onChange={e => setName(e.target.value)} />
-        <Button type="submit" disabled={busy || !canAddSuggestion(items.length, g.target, name)}><Plus />Adicionar</Button>
+        <Button type="submit" disabled={busy || !canAddSuggestion(items.length, g.target, name, names)}><Plus />Adicionar</Button>
       </form>
+      {dup && <p className="form-note text-destructive">Essa sugestão já foi adicionada.</p>}
       <div><div className="mystery-progress" role="progressbar" aria-valuenow={items.length} aria-valuemin={0} aria-valuemax={g.target}><span style={{ width: `${pct}%` }} /></div>
         <p className="form-note mt-1" data-testid="mystery-count">{items.length} de {g.target} sugestões adicionadas.</p></div>
       <ul className="space-y-2">{items.map((s, i) => <li key={s.id} className="mystery-item">

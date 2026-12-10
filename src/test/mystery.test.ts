@@ -29,3 +29,9 @@ describe('Oficina de Presentes', () => {
     expect(canSendBoxes(['a', 'a'], new Set(['a']), 2)).toBe(false);
   });
 });
+import { canAddSuggestion as canAdd2 } from '@/lib/mystery';
+import { it as it2, expect as expect2 } from 'vitest';
+it2('não aceita a mesma sugestão duas vezes, ignorando maiúsculas e espaços', () => {
+  expect2(canAdd2(1, 4, '  pizza ', ['Pizza'])).toBe(false);
+  expect2(canAdd2(1, 4, 'Sushi', ['Pizza'])).toBe(true);
+});
