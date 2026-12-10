@@ -15,3 +15,17 @@ describe('Cantinho das Sugestões', () => {
     expect(clampTarget(50)).toBe(20);
   });
 });
+import { canSendBoxes, shuffleBoxes } from '@/lib/mystery';
+describe('Oficina de Presentes', () => {
+  it('embaralhar sempre muda a ordem e mantém as mesmas caixas', () => {
+    const order = ['a', 'b', 'c', 'd'];
+    let seed = 0; const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let k = 0; k < 20; k++) { const s = shuffleBoxes(order, rand); expect(s).not.toEqual(order); expect([...s].sort()).toEqual(order); }
+    expect(shuffleBoxes(['a', 'b'], () => 0.99)).toEqual(['b', 'a']);
+  });
+  it('só envia quando cada sugestão está numa caixa fechada', () => {
+    expect(canSendBoxes(['a', 'b'], new Set(['a']), 2)).toBe(false);
+    expect(canSendBoxes(['a', 'b'], new Set(['a', 'b']), 2)).toBe(true);
+    expect(canSendBoxes(['a', 'a'], new Set(['a']), 2)).toBe(false);
+  });
+});

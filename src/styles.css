@@ -425,3 +425,22 @@
 .mystery-chip { padding: .3rem .8rem; border-radius: 99px; background: var(--muted); font-size: .85rem; }
 @keyframes mystery-pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mystery-item { animation: none; } }
+.workshop-stage { position: relative; transition: height .3s; }
+.gift-box { position: absolute; top: 0; left: 0; width: calc(100% / 3); height: 9rem; padding: .5rem; transition: transform .35s cubic-bezier(.5,1.6,.4,1); --gift: var(--primary); }
+.gift-rose { --gift: oklch(.7 .17 10); } .gift-violet { --gift: oklch(.62 .2 295); } .gift-sky { --gift: oklch(.7 .13 230); }
+.gift-amber { --gift: oklch(.8 .15 75); } .gift-emerald { --gift: oklch(.7 .15 160); } .gift-fuchsia { --gift: oklch(.68 .23 330); }
+.gift-body { position: absolute; left: 18%; right: 18%; bottom: 12%; height: 45%; border-radius: .5rem; background: linear-gradient(90deg, transparent 44%, color-mix(in oklab, white 70%, transparent) 44% 56%, transparent 56%), linear-gradient(160deg, color-mix(in oklab, var(--gift) 85%, white), var(--gift)); box-shadow: 0 10px 18px -8px color-mix(in oklab, var(--gift) 70%, black); }
+.gift-lid { position: absolute; left: 14%; right: 14%; bottom: 55%; height: 13%; border-radius: .4rem; background: color-mix(in oklab, var(--gift) 80%, black 10%); transform-origin: left bottom; transform: rotate(-35deg) translate(-6%, -60%); transition: transform .35s .25s cubic-bezier(.5,1.6,.4,1); }
+.gift-bow { position: absolute; left: 50%; bottom: 62%; font-size: 1.6rem; transform: translateX(-50%) scale(0); transition: transform .3s .55s cubic-bezier(.5,1.8,.4,1); }
+.gift-note { position: absolute; left: 50%; top: 4%; max-width: 90%; transform: translateX(-50%); padding: .15rem .5rem; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .35s ease-in, opacity .3s .1s; }
+.gift-num { position: absolute; right: 14%; bottom: 4%; font-size: .7rem; font-weight: 700; color: var(--muted-foreground); }
+.gift-peek { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: .7rem; color: var(--muted-foreground); white-space: nowrap; max-width: 95%; overflow: hidden; text-overflow: ellipsis; }
+.gift-box.is-packed .gift-note { transform: translate(-50%, 4.5rem) scale(.4); opacity: 0; }
+.gift-box.is-packed .gift-lid { transform: none; }
+.gift-box.is-packed .gift-bow { transform: translateX(-50%) scale(1); }
+.gift-box.is-packed:not(.is-shuffling) .gift-body { animation: gift-ready .5s .8s; }
+.gift-box.is-shuffling { z-index: 1; }
+.gift-box.is-shuffling .gift-body, .gift-box.is-shuffling .gift-lid { animation: gift-wobble .38s infinite; }
+@keyframes gift-ready { 50% { transform: scale(1.08); filter: brightness(1.2); } }
+@keyframes gift-wobble { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) { .gift-box, .gift-lid, .gift-bow, .gift-note { transition: none; } .gift-box .gift-body, .gift-box .gift-lid { animation: none !important; } }

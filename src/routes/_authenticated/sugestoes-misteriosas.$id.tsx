@@ -8,8 +8,9 @@ import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pageHead } from '@/lib/meta';
+import { GiftWorkshop } from '@/components/gift-workshop';
 import { MYSTERY_STATUS, canAddSuggestion, canSubmitSuggestions } from '@/lib/mystery';
-import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, mysteryGameQuery, mysterySuggestionsQuery } from '@/services/mystery';
+import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, mysteryBoxesQuery, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
 export const Route = createFileRoute('/_authenticated/sugestoes-misteriosas/$id')({ head: () => pageHead('Presente Misterioso', 'Sugestões e caixas-surpresa do casal.'), component: MysteryGame });
 function MysteryGame() {
   const { id } = Route.useParams();
@@ -19,6 +20,7 @@ function MysteryGame() {
   const g = game.data;
   const partner = g?.partner_id === uid;
   const list = useQuery({ ...mysterySuggestionsQuery(id), enabled: !!g && (partner || g.status !== 'awaiting_suggestions') });
+  const boxes = useQuery({ ...mysteryBoxesQuery(id), enabled: !!g && !partner && !['awaiting_suggestions', 'preparing'].includes(g.status) });
   const [name, setName] = useState(''); const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   if (game.isPending) return <Loading />;
@@ -58,8 +60,13 @@ function MysteryGame() {
     {!partner && g.status === 'awaiting_suggestions' && <section className="analytics-section"><p className="text-sm">⏳ Esperando seu amor mandar as sugestões. Você vai receber um aviso.</p></section>}
     {g.status === 'preparing' && <section className="analytics-section space-y-2">
       {partner ? <p className="text-sm">🎁 Sugestões enviadas! Seu amor está preparando os presentes.</p>
-        : <><p className="text-sm">🎉 Chegaram {items.length} sugestões! A Oficina de Presentes abre no próximo passo.</p>
-          <ul className="flex flex-wrap gap-2">{items.map(s => <li key={s.id} className="mystery-chip">{s.name}</li>)}</ul></>}
+        : <><p className="text-sm">🎉 Chegaram {items.length} sugestões! Embrulhe cada uma numa caixa.</p>
+          {items.length === g.target && <GiftWorkshop items={items} busy={busy} onSend={order => void run(() => sendMysteryBoxes(id, order))} />}</>}
+    </section>}
+    {g.status === 'awaiting_choice' && <section className="analytics-section space-y-2">
+      {partner ? <p className="text-sm">🎁 Seus presentes estão prontos! A escolha da caixa abre no próximo passo.</p>
+        : <><p className="text-sm">💌 Presentes enviados! Agora é com seu amor escolher uma caixa.</p>
+          <ul className="space-y-1">{(boxes.data ?? []).map(b => <li key={b.box} className="form-note">Caixa {b.box}: {items.find(s => s.id === b.suggestion_id)?.name}</li>)}</ul></>}
     </section>}
     {!['done', 'cancelled'].includes(g.status) && <Button variant="ghost" disabled={busy} onClick={() => void run(() => mysteryAction(id, 'cancel'))}>Cancelar brincadeira</Button>}
   </div>;

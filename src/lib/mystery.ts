@@ -18,3 +18,15 @@ export function clampTarget(n: number) { return Math.min(MYSTERY_MAX, Math.max(M
 /** Suggestions can be sent only when exactly the requested amount was added. */
 export function canSubmitSuggestions(count: number, target: number) { return count === target; }
 export function canAddSuggestion(count: number, target: number, name: string) { return count < target && name.trim().length > 0 && name.trim().length <= 80; }
+/** Shuffles box positions; with 2+ boxes the result always differs from the input. */
+export function shuffleBoxes<T>(order: readonly T[], rand: () => number = Math.random): T[] {
+  const out = [...order];
+  if (out.length < 2) return out;
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const a = out[i] as T; out[i] = out[j] as T; out[j] = a; }
+  if (out.every((x, i) => x === order[i])) out.push(out.shift() as T);
+  return out;
+}
+/** Every suggestion must sit in exactly one closed box before sending. */
+export function canSendBoxes(order: readonly string[], packed: ReadonlySet<string>, target: number) {
+  return order.length === target && new Set(order).size === target && order.every(id => packed.has(id));
+}

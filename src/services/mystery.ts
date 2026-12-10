@@ -25,7 +25,7 @@ export const mysterySuggestionsQuery = (id: string) => ({
     return data ?? [];
   },
 });
-const MSG: Record<string, string> = { limit_reached: 'Você já chegou à quantidade pedida.', incomplete: 'Faltam sugestões para enviar.', no_partner: 'Conecte seu par primeiro.', not_allowed: 'Essa ação não está disponível agora.' };
+const MSG: Record<string, string> = { limit_reached: 'Você já chegou à quantidade pedida.', incomplete: 'Faltam sugestões para enviar.', no_partner: 'Conecte seu par primeiro.', not_allowed: 'Essa ação não está disponível agora.', invalid_boxes: 'Cada sugestão precisa estar em uma caixa.' };
 function friendly(e: { message: string }) { const k = Object.keys(MSG).find(x => e.message.includes(x)); return new Error(k ? MSG[k] : 'Algo deu errado. Tente de novo.'); }
 export async function createMysteryGame(rel: string, question: string, emoji: string, target: number) {
   const { data, error } = await supabase.rpc('create_mystery_game', { _rel: rel, _question: question, _emoji: emoji, _target: target });
@@ -46,5 +46,17 @@ export async function editSuggestion(id: string, name: string) {
 }
 export async function deleteSuggestion(id: string) {
   const { error } = await supabase.from('mystery_suggestions').delete().eq('id', id);
+  if (error) throw friendly(error);
+}
+export const mysteryBoxesQuery = (id: string) => ({
+  queryKey: ['mystery-boxes', id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from('mystery_boxes').select('box,suggestion_id').eq('game_id', id).order('box');
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+export async function sendMysteryBoxes(id: string, order: string[]) {
+  const { error } = await supabase.rpc('send_mystery_boxes', { _id: id, _order: order });
   if (error) throw friendly(error);
 }

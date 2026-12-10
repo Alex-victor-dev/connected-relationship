@@ -801,6 +801,40 @@ export type Database = {
           },
         ]
       }
+      mystery_boxes: {
+        Row: {
+          box: number
+          game_id: string
+          suggestion_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          box: number
+          game_id: string
+          suggestion_id: string
+        }
+        Update: {
+          box?: number
+          game_id?: string
+          suggestion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_boxes_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_boxes_suggestion_id_fkey"
+            columns: ["suggestion_id"]
+            isOneToOne: true
+            referencedRelation: "mystery_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mystery_games: {
         Row: {
           created_at: string
@@ -1684,6 +1718,10 @@ export type Database = {
         Returns: number
       }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
+      send_mystery_boxes: {
+        Args: { _id: string; _order: string[] }
+        Returns: undefined
+      }
       shares_relationship: {
         Args: { _a: string; _b: string }
         Returns: boolean

@@ -38,7 +38,7 @@
 - [x] Decoração 3D · Enfeites se apoiam sozinhos em mesas e móveis com tampo, ou voltam ao chão (apoio salvo).
 - [x] Decoração 3D · Múltiplas unidades na Lojinha, cores dos móveis e paredes/portas no Construir.
 - [x] Presentes Misteriosos · Passo 1: criar pergunta e cadastrar sugestões.
-- [ ] Presentes Misteriosos · Passo 2: Oficina de Presentes e embaralhamento.
+- [x] Presentes Misteriosos · Passo 2: Oficina de Presentes e embaralhamento.
 - [ ] Presentes Misteriosos · Passo 3: escolha misteriosa da caixa.
 - [ ] Presentes Misteriosos · Passo 4: resultado secreto e histórico.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
