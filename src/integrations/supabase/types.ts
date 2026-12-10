@@ -531,6 +531,42 @@ export type Database = {
           },
         ]
       }
+      couple_room_layout_3d: {
+        Row: {
+          positions: NonNullable<Json>
+          relationship_id: string
+          scene: string
+          updated_at: string
+          updated_by: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          positions?: NonNullable<Json>
+          relationship_id: string
+          scene: string
+          updated_at?: string
+          updated_by: string
+          version?: number
+        }
+        Update: {
+          positions?: NonNullable<Json>
+          relationship_id?: string
+          scene?: string
+          updated_at?: string
+          updated_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_room_layout_3d_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_state: {
         Row: {
           owner_id: string
@@ -1487,6 +1523,15 @@ export type Database = {
       respond_room_invite: {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
+      }
+      save_couple_layout_3d: {
+        Args: {
+          _expected: number
+          _positions: Json
+          _rel: string
+          _scene: string
+        }
+        Returns: number
       }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
       shares_relationship: {

@@ -8,7 +8,7 @@ const savedLayout = z.object({ version: z.literal(1), positions: z.array(positio
 const positions = (raw: readonly FurnitureInstance[]) => raw.map(({ id, x, z, rotation }) => ({ id, x, z, rotation }));
 
 /** Only placement offsets are local data; ownership, parentage and upgrades always come from the real inventory. */
-export function mergePositions(initial: readonly FurnitureInstance[], saved: readonly FurnitureInstance[]): FurnitureInstance[] {
+export function mergePositions(initial: readonly FurnitureInstance[], saved: readonly Pick<FurnitureInstance, 'id' | 'x' | 'z' | 'rotation'>[]): FurnitureInstance[] {
   return initial.map(i => {
     const p = saved.find(s => s.id === i.id);
     return p ? { ...i, x: p.x, z: p.z, rotation: p.rotation } : i;

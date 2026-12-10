@@ -56,7 +56,7 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
@@ -82,6 +82,10 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   };
   // Live sync: one private channel per couple; poses are broadcast only, never stored.
   const remote = useRef<LivePose | null>(null);
+  const notifyLayout = useRef<() => void>(() => {});
+  const sharedChangedRef = useRef<() => void>(() => {}); sharedChangedRef.current = onSharedChanged ?? (() => {});
+  const sharedRef = useRef(shared); sharedRef.current = shared;
+  const saveSharedRef = useRef(onSaveShared); saveSharedRef.current = onSaveShared;
   const sendRef = useRef<(p: LivePose) => void>(() => {});
   const [partnerWhere, setPartnerWhere] = useState<Scene3D | null>(null);
   useEffect(() => {
@@ -91,11 +95,13 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       const p = payload as LivePose & { id?: string }; if (p.id === meId) return;
       remote.current = { ...p, at: Date.now() };
       setPartnerWhere(w => w === p.scene ? w : p.scene);
-    }).on('broadcast', { event: 'bye' }, () => { remote.current = null; setPartnerWhere(null); }).subscribe();
+    })
+    .on('broadcast', { event: 'layout' }, () => { sharedChangedRef.current(); }).on('broadcast', { event: 'bye' }, () => { remote.current = null; setPartnerWhere(null); }).subscribe();
     let ready = true;
+    notifyLayout.current = () => { if (ready) void ch.send({ type: 'broadcast', event: 'layout', payload: {} }); };
     sendRef.current = p => { if (ready) void ch.send({ type: 'broadcast', event: 'pose', payload: { ...p, id: meId } }); };
     const stale = setInterval(() => { if (remote.current && Date.now() - remote.current.at > LIVE_STALE_MS) { remote.current = null; setPartnerWhere(null); } }, 2000);
-    return () => { ready = false; clearInterval(stale); void ch.send({ type: 'broadcast', event: 'bye', payload: {} }); sendRef.current = () => {}; void supabase.removeChannel(ch); };
+    return () => { ready = false; clearInterval(stale); void ch.send({ type: 'broadcast', event: 'bye', payload: {} }); sendRef.current = () => {}; notifyLayout.current = () => {}; void supabase.removeChannel(ch); };
   }, [rel, meId, showPartner]);
   const allowed = scenesFor(owned);
   const ownedKey = [...owned].sort().join(',');
@@ -103,6 +109,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
   const [upgradeStatus, setUpgradeStatus] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const frameRef = useRef(framePhoto); frameRef.current = framePhoto; const hasFrame = !!framePhoto;
   const [scene3d, setScene3d] = useState<Scene3D>('quarto');
+  const sharedVersion = shared[scene3d]?.version ?? 0;
   const ownedRef = useRef(owned); ownedRef.current = owned;
   const goTo = useCallback((k: Scene3D) => { if (scenesFor(ownedRef.current).includes(k)) { cancelLayout.current(); setScene3d(k); } }, []);
   const stick = useRef({ x: 0, z: 0 });
@@ -142,7 +149,9 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     surfaces.apply(finishes.current[scene3d] ?? {});
     const draftKey = meId && rel ? localLayoutKey(meId, rel, scene3d) : null;
     const initial = rawLayoutFor(scene3d, ownedKey ? ownedKey.split(',') : [], Object.fromEntries(JSON.parse(levelsKey) as [string, number][]));
-    let stored = draftKey ? confirmed.current.get(draftKey) : undefined;
+    const cloud = sharedRef.current[scene3d];
+    let version = cloud?.version ?? 0;
+    let stored = cloud ? mergePositions(initial, cloud.positions) : draftKey ? confirmed.current.get(draftKey) : undefined;
     if (!stored) {
       try { stored = draftKey ? readLocalLayout(window.localStorage, draftKey, initial) : initial; }
       catch { stored = initial; }
@@ -211,11 +220,17 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
     saveLayout.current = () => {
       cancelDrag();
       if (!draftKey) { setSaveStatus('Não foi possível identificar sua conta.'); return; }
-      let saved = false;
-      try { saved = writeLocalLayout(window.localStorage, draftKey, raw); } catch { /* Storage can be blocked by the device. */ }
-      if (!saved) { setSaveStatus('Não foi possível salvar neste aparelho. Tente novamente.'); return; }
-      baseline = [...raw]; confirmed.current.set(draftKey, baseline); setDirty(false);
-      clearSelection.current(); setSaveStatus('Arrumação salva neste aparelho.');
+      const snapshot = [...raw], save = saveSharedRef.current;
+      const done = (msg: string) => {
+        try { writeLocalLayout(window.localStorage, draftKey, snapshot); } catch { /* Storage can be blocked by the device. */ }
+        baseline = snapshot; confirmed.current.set(draftKey, baseline); setDirty(layoutChanged(raw, baseline));
+        clearSelection.current(); setSaveStatus(msg);
+      };
+      if (!save) { done('Arrumação salva neste aparelho.'); return; }
+      setSaveStatus('Salvando…');
+      save(scene3d, snapshot.map(({ id, x, z, rotation }) => ({ id, x, z, rotation })), version)
+        .then(v => { version = v; done('Arrumação salva para vocês dois.'); notifyLayout.current(); })
+        .catch((e: Error) => { if (e.message === 'stale') { sharedChangedRef.current(); setSaveStatus('Seu par mudou a arrumação agora há pouco. Carregamos a versão dele; salve de novo para manter a sua.'); } else setSaveStatus(e.message); });
     };
     const rayAt = (e: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
@@ -390,7 +405,7 @@ export default function Cantinho3D({ myLook, partnerLook, showPartner, owned, on
       selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
-  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey]);
+  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey, sharedVersion]);
 
   // Virtual joystick (own pointer, so it never fights the camera gestures).
   const base = useRef<HTMLDivElement>(null);

@@ -30,5 +30,6 @@
 - [x] Decoração 3D · Pré-requisito aprovado dos aprimoramentos: colisões, interações, animações, apoios e edição usam a escala do nível (49 testes; cena real e cama King girada de teste verificadas em celular/computador); sem compras ou gasto de moedas.
 - [x] Decoração 3D · Passo 4.1: aprimorar Sofá, Cama e TV com moedas do casal (servidor confere preço e saldo).
 - [x] Decoração 3D · Passo 4.2: vender enfeites com 50% e aprovação da parceira.
-- [ ] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade e economia, persistência compartilhada e tempo real.
+- [x] Decoração 3D · Passo 5.1–5.2: arrumação salva na nuvem por cômodo, com aviso ao vivo para o par e proteção contra salvamentos simultâneos.
+- [ ] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade e economia.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
