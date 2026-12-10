@@ -65,7 +65,7 @@ export function editPlacement(raw: readonly FurnitureInstance[], id: string, cha
     if (parent && !contains(footprint(parent), b)) return { error: 'support' };
   }
   const movingSolids = solidsFor(resolved.filter(i => family.has(i.id)), FURNITURE);
-  const otherSolids = solidsFor(resolved.filter(i => !family.has(i.id) && i.id !== updated.parentId), FURNITURE);
+  const otherSolids = solidsFor(resolved.filter(i => !family.has(i.id) && !i.stored && i.id !== updated.parentId), FURNITURE);
   if (movingSolids.some(s => [...otherSolids, ...shell.solids, ...shell.zones.filter(z => z.action === 'door_in' || z.action === 'door_out').map(z => ({ ...z, h: 3 }))].some(o => overlap(s, o)))) return { error: 'collision' };
   if (movingSolids.some(s => people.some(p => p.scene === inst.scene && p.y < s.h && overlap(s, { minX: p.x - 0.25, maxX: p.x + 0.25, minZ: p.z - 0.25, maxZ: p.z + 0.25 })))) return { error: 'occupied' };
   return { placements, error: null };

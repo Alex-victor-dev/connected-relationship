@@ -1,1 +1,2 @@
 - Room transfers: only the home-room entry's `movedTo` (transfer.ts) says where a piece lives; it arrives stored, keeping one source of truth.
+- Construir pieces are stored `build:<scene>:<def>:<n>` instances in rawLayoutFor; placing them reuses Decorar, so walls need no new table.

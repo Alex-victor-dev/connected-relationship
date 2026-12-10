@@ -34,6 +34,8 @@ const MODELS: Record<string, (ctx: Ctx) => void> = {
   floor_lamp: ctx => { ctx.kit.box(ctx.c('pole', 0x5b4636), 0.08, 1.9, 0.08, 0, 0.95, 0, ctx.g); shade(ctx, 0.35, 0.4, 2.05, ctx.c('shade', 0xfff0d0)); },
   ceiling_lamp: ctx => { shade(ctx, 0.5, 0.35, 2.9, ctx.c('shade', 0xfff0d0)); },
   table_lamp: ctx => { ctx.kit.box(ctx.c('stand', 0x8a6244), 0.5, 0.5, 0.5, 0, 0.25, 0, ctx.g); ctx.kit.box(0xc9a27a, 0.05, 0.3, 0.05, 0, 0.65, 0, ctx.g); shade(ctx, 0.2, 0.25, 0.88, ctx.c('shade', 0xffe7b8)); },
+  wall_panel: ({ kit, g, c }) => { kit.box(c('wall', 0xf1e4d3), 2, 2.4, 0.16, 0, 1.2, 0, g); kit.box(c('trim', 0xc9b29a), 2.02, 0.12, 0.18, 0, 0.06, 0, g); },
+  door_arch: ({ kit, g, c }) => { [-0.775, 0.775].forEach(x => kit.box(c('wall', 0xf1e4d3), 0.45, 2.4, 0.16, x, 1.2, 0, g)); kit.box(c('wall', 0xf1e4d3), 1.1, 0.35, 0.16, 0, 2.225, 0, g); [-0.55, 0.55].forEach(x => kit.box(c('trim', 0x8a6244), 0.06, 2.05, 0.2, x, 1.025, 0, g)); },
   potted_plant: ({ kit, g, c }) => { kit.box(c('pot', 0xb5653a), 0.5, 0.5, 0.5, 0, 0.25, 0, g); kit.sphere(c('leaves', 0x4f9a5a), 0.55, 0, 0.95, 0, g); },
   rug_round: ({ kit, g, c }) => { const m = kit.cyl(c('rug', 0xe9a48a), 1.7, 1.7, 0.04, 0, 0.02, 0, g, 40); m.castShadow = false; },
   rug_rect: ({ kit, g, c }) => { const m = kit.box(c('rug', 0xe9d7b8), 3.6, 0.03, 2.4, 0, 0.02, 0, g); m.castShadow = false; },

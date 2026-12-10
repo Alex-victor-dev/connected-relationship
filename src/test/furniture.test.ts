@@ -95,3 +95,11 @@ describe('múltiplas unidades', () => {
     expect(ids).toEqual([`purchase:${item}:1`, `purchase:${item}:2`]);
   });
 });
+
+describe('peças de construção', () => {
+  it('cada cômodo começa com 4 paredes e 2 portas guardadas', () => {
+    const build = layoutFor('varanda').filter(i => i.id.startsWith('build:varanda:'));
+    expect(build.filter(i => i.defKey === 'wall_panel' && i.stored)).toHaveLength(4);
+    expect(build.filter(i => i.defKey === 'door_arch' && i.stored)).toHaveLength(2);
+  });
+});

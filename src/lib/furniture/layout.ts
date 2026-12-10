@@ -38,6 +38,9 @@ const make = (id: string, scene: Scene3D, s: Seed, source: FurnitureInstance['so
 /** Raw placements: parent offsets stay local and are the only editable representation. */
 export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = [], levels: Readonly<Record<string, number>> = {}): FurnitureInstance[] {
   const list = DEFAULT_LAYOUT[scene].map(s => { const id = builtinId(scene, s); return make(id, scene, s, { kind: 'builtin' }, null, levels[id] ?? 1); });
+  // Construir: every room ships with spare walls and doorways kept in the inventory until placed.
+  for (const [defKey, n] of [['wall_panel', 4], ['door_arch', 2]] as const)
+    for (let u = 1; u <= n; u++) list.push({ ...make(`build:${scene}:${defKey}:${u}`, scene, seed(defKey, 0, 0), { kind: 'builtin' }), stored: true });
   const units: Record<string, number> = {};
   for (const item of owned) {
     const start = DECOR_START[item]; if (!start || start.scene !== scene || !SHOP_TO_FURNITURE[item]) continue;

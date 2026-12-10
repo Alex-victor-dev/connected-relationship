@@ -526,6 +526,11 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}
     </div>
+    <div hidden={mode !== 'build'} className="mb-2 flex flex-wrap items-center gap-2" data-testid="build-pieces"><span className="text-xs text-muted-foreground">Estrutura:</span>
+      {(['wall_panel', 'door_arch'] as const).map(k => { const left = storedList.filter(i => i.id.includes(`:${k}:`)); const def = FURNITURE[k]!;
+        return <Button key={k} type="button" size="sm" variant="outline" disabled={!left[0]} onClick={() => { const id = left[0]?.id; if (!id) return; changeMode('decorate'); placeStored.current(id); }}>{def.emoji} {def.label} ({left.length})</Button>; })}
+      <span className="w-full text-xs text-muted-foreground">Ao colocar, você vai para Decorar para arrastar e girar a peça. Toque em Salvar para valer.</span>
+    </div>
     <div hidden={mode !== 'build'}><SurfacePicker choices={{ ...DEFAULT_FINISHES, ...finishes.current[scene3d] }} onChange={changeFinish} /></div>
     <div className="relative">
     <div className="c3d-areas" role="tablist" aria-label="Cômodos do Cantinho 3D">
