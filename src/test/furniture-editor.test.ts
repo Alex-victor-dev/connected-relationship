@@ -45,9 +45,6 @@ describe('edição de móveis 3D', () => {
     expect(get(reloaded, 'purchase:decor_flowers:1')).toMatchObject({ x: 0.2, z: -0.55, parentId: 'builtin:quarto:desk' });
     expect(get(sceneWorld('quarto', [], reloaded).instances, 'purchase:decor_flowers:1')).toMatchObject({ x: 1.45, z: 0.8, y: 0.82 });
   });
-  it('vaso não sai da superfície de apoio', () => {
-    expect(editPlacement(rawLayoutFor('quarto', ['decor_flowers']), 'purchase:decor_flowers:1', { x: 0, z: 0 }).error).toBe('support');
-  });
   it('quadros ficam na parede e não giram para dentro dela', () => {
     const raw = rawLayoutFor('quarto', ['decor_frame']);
     const result = editPlacement(raw, 'purchase:decor_frame:1', { x: 1.5, z: 0 });
@@ -67,5 +64,22 @@ describe('rotação livre', () => {
     expect(a.placements.find(i => i.id === id)!.rotation).toBeCloseTo(start + Math.PI / 12);
     const b = editPlacement(a.placements, id, 'rotate', [], -Math.PI / 12);
     if (!b.error) expect(b.placements.find(i => i.id === id)!.rotation).toBeCloseTo(start);
+  });
+});
+
+describe('apoio automático de enfeites', () => {
+  it('vaso desce da mesa para o chão, volta para a mesa e o apoio é salvo', async () => {
+    const { mergePositions, layoutPositions } = await import('@/lib/furniture/local-layout');
+    const raw = rawLayoutFor('quarto', ['decor_flowers']);
+    const floor = editPlacement(raw, 'purchase:decor_flowers:1', { x: 0, z: 0.5 });
+    if (floor.error) throw new Error(floor.error);
+    expect(get(floor.placements, 'purchase:decor_flowers:1').parentId).toBeNull();
+    expect(get(floor.placements, 'purchase:decor_flowers:1')).toMatchObject({ x: 0, z: 0.5 });
+    const back = editPlacement(floor.placements, 'purchase:decor_flowers:1', { x: 3.2, z: 2 });
+    if (back.error) throw new Error(back.error);
+    expect(get(back.placements, 'purchase:decor_flowers:1').parentId).toBe('builtin:quarto:desk');
+    const reloaded = mergePositions(raw, layoutPositions(floor.placements));
+    expect(get(reloaded, 'purchase:decor_flowers:1').parentId).toBeNull();
+    expect(get(mergePositions(raw, [{ id: 'purchase:decor_flowers:1', x: 0, z: 0, rotation: 0 }]), 'purchase:decor_flowers:1').parentId).toBe('builtin:quarto:desk');
   });
 });

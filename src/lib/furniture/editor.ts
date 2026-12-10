@@ -10,6 +10,9 @@ export type EditResult = { placements: FurnitureInstance[]; error: null } | { er
 const overlap = (a: Box2, b: Box2) => a.minX < b.maxX - 0.001 && a.maxX > b.minX + 0.001 && a.minZ < b.maxZ - 0.001 && a.maxZ > b.minZ + 0.001;
 const contains = (outer: Box2, inner: Box2) => inner.minX >= outer.minX - 0.001 && inner.maxX <= outer.maxX + 0.001 && inner.minZ >= outer.minZ - 0.001 && inner.maxZ <= outer.maxZ + 0.001;
 
+const norm = (r: number) => ((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+const supportTop = (c: FurnitureInstance) => { const d = FURNITURE[c.defKey]; return d ? furnitureTransform(c, d).height(d.supportHeight ?? 0) : 0; };
+
 export function footprint(inst: FurnitureInstance): Box2 {
   const def = FURNITURE[inst.defKey];
   if (!def) return { minX: inst.x, maxX: inst.x, minZ: inst.z, maxZ: inst.z };
@@ -36,13 +39,19 @@ export function editPlacement(raw: readonly FurnitureInstance[], id: string, cha
   const current = resolveStack(raw, FURNITURE);
   if (current.some(i => family.has(i.id) && furnitureInUse(i, people))) return { error: 'occupied' };
   let updated: FurnitureInstance;
-  if (change === 'rotate') updated = { ...inst, rotation: ((inst.rotation + turn) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) };
+  if (change === 'rotate') updated = { ...inst, rotation: norm(inst.rotation + turn) };
   else {
     if (![change.x, change.z].every(Number.isFinite)) return { error: 'outside' };
-    const parent = current.find(i => i.id === inst.parentId);
-    const parentDef = parent && FURNITURE[parent.defKey];
-    const local = parent && parentDef ? furnitureTransform(parent, parentDef).local(change) : change;
-    updated = { ...inst, x: Math.round(local.x * 1000) / 1000,
+    const self = current.find(i => i.id === id) ?? inst;
+    // Small stackable pieces land on the highest support surface under the pointer, or drop to the floor.
+    const host = def.stackable && def.layer !== 'wall' ? current
+      .filter(c => !family.has(c.id) && !c.stored && c.scene === inst.scene && FURNITURE[c.defKey]?.supportHeight !== undefined)
+      .filter(c => { const b = footprint(c); return change.x >= b.minX && change.x <= b.maxX && change.z >= b.minZ && change.z <= b.maxZ; })
+      .sort((a, b) => supportTop(b) - supportTop(a))[0] : current.find(i => i.id === inst.parentId);
+    const hostDef = host && FURNITURE[host.defKey];
+    const local = host && hostDef ? furnitureTransform(host, hostDef).local(change) : change;
+        const rotation = host?.id === inst.parentId ? inst.rotation : norm(self.rotation - (host?.rotation ?? 0));
+    updated = { ...inst, parentId: host ? host.id : null, rotation, x: Math.round(local.x * 1000) / 1000,
       z: def.layer === 'wall' ? inst.z : Math.round(local.z * 1000) / 1000 };
   }
   const placements = raw.map(i => i.id === id ? updated : i);
@@ -56,7 +65,7 @@ export function editPlacement(raw: readonly FurnitureInstance[], id: string, cha
     if (parent && !contains(footprint(parent), b)) return { error: 'support' };
   }
   const movingSolids = solidsFor(resolved.filter(i => family.has(i.id)), FURNITURE);
-  const otherSolids = solidsFor(resolved.filter(i => !family.has(i.id) && i.id !== inst.parentId), FURNITURE);
+  const otherSolids = solidsFor(resolved.filter(i => !family.has(i.id) && i.id !== updated.parentId), FURNITURE);
   if (movingSolids.some(s => [...otherSolids, ...shell.solids, ...shell.zones.filter(z => z.action === 'door_in' || z.action === 'door_out').map(z => ({ ...z, h: 3 }))].some(o => overlap(s, o)))) return { error: 'collision' };
   if (movingSolids.some(s => people.some(p => p.scene === inst.scene && p.y < s.h && overlap(s, { minX: p.x - 0.25, maxX: p.x + 0.25, minZ: p.z - 0.25, maxZ: p.z + 0.25 })))) return { error: 'occupied' };
   return { placements, error: null };

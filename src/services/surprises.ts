@@ -190,7 +190,7 @@ export async function saveDecorPosition(rel: string, item: string, x: number, y:
   if (error) throw new Error(error.message);
 }
 
-export type SharedLayout3D = { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean; movedTo?: import('@/lib/room3d').Scene3D }[]; version: number; updated_by: string };
+export type SharedLayout3D = { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean; on?: string; movedTo?: import('@/lib/room3d').Scene3D }[]; version: number; updated_by: string };
 export const layout3dQuery = (rel: string) => ({
   queryKey: ['couple-layout-3d', rel],
   queryFn: async (): Promise<Record<string, SharedLayout3D>> => {
