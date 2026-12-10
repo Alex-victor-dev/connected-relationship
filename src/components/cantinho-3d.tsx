@@ -56,7 +56,7 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { sharedFinishes?: Record<string, Partial<SurfaceChoices>>; onSaveFinishes?: (scene: string, choices: Partial<SurfaceChoices>) => Promise<void>; shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
@@ -64,6 +64,8 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
   const finishes = useRef<Partial<Record<Scene3D, Partial<SurfaceChoices>>>>({});
   const [finishRevision, setFinishRevision] = useState(0);
+  const finishesKey = JSON.stringify(sharedFinishes);
+  useEffect(() => { for (const [k, v] of Object.entries(sharedFinishes)) finishes.current[k as Scene3D] = v; applyFinish.current(finishes.current[scene3d] ?? {}); setFinishRevision(r => r + 1); }, [finishesKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const applyFinish = useRef<(choices: Partial<SurfaceChoices>) => void>(() => {});
   const drafts = useRef(new Map<string, FurnitureInstance[]>());
   const confirmed = useRef(new Map<string, FurnitureInstance[]>());
@@ -445,6 +447,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
   const changeFinish = (surface: Surface, finish: Finish) => {
     const choices = { ...finishes.current[scene3d], [surface]: finish };
     finishes.current[scene3d] = choices; applyFinish.current(choices); setFinishRevision(revision => revision + 1);
+    void onSaveFinishes?.(scene3d, choices).then(() => notifyLayout.current()).catch(() => onFail());
   };
   const locked = (Object.keys(SCENES_3D) as Scene3D[]).filter(k => k !== 'mansao_dentro' && !allowed.includes(k));
   return <div className="cantinho-3d-wrap">

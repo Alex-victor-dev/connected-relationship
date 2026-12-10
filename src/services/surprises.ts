@@ -1,3 +1,4 @@
+import type { SurfaceChoices } from '@/lib/furniture/surfaces';
 import { supabase } from '@/integrations/supabase/client';
 import type { ExchangeState } from '@/lib/robots';
 export const BUCKET = 'surprise-photos';
@@ -198,6 +199,18 @@ export const layout3dQuery = (rel: string) => ({
     return Object.fromEntries((data ?? []).map(r => [r.scene, { positions: (Array.isArray(r.positions) ? r.positions : []) as SharedLayout3D['positions'], version: r.version, updated_by: r.updated_by }]));
   },
 });
+export const finishesQuery = (rel: string) => ({
+  queryKey: ['couple-finishes', rel],
+  queryFn: async (): Promise<Record<string, Partial<SurfaceChoices>>> => {
+    const { data, error } = await supabase.from('couple_room_finishes').select('scene, finishes').eq('relationship_id', rel);
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map(r => [r.scene, r.finishes as Partial<SurfaceChoices>]));
+  },
+});
+export async function saveFinishes(rel: string, scene: string, finishes: Partial<SurfaceChoices>, me: string) {
+  const { error } = await supabase.from('couple_room_finishes').upsert({ relationship_id: rel, scene, finishes, updated_by: me, updated_at: new Date().toISOString() });
+  if (error) throw new Error('Não foi possível salvar o acabamento agora.');
+}
 export async function saveLayout3D(rel: string, scene: string, positions: SharedLayout3D['positions'], expected: number) {
   const { data, error } = await supabase.rpc('save_couple_layout_3d', { _rel: rel, _scene: scene, _positions: positions, _expected: expected });
   if (error) throw new Error(error.message.includes('stale_layout') ? 'stale' : 'Não foi possível salvar a arrumação agora.');

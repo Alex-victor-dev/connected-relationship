@@ -531,6 +531,39 @@ export type Database = {
           },
         ]
       }
+      couple_room_finishes: {
+        Row: {
+          finishes: NonNullable<Json>
+          relationship_id: string
+          scene: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          finishes?: NonNullable<Json>
+          relationship_id: string
+          scene: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          finishes?: NonNullable<Json>
+          relationship_id?: string
+          scene?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_room_finishes_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_room_layout_3d: {
         Row: {
           positions: NonNullable<Json>

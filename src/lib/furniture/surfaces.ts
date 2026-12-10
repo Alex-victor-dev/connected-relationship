@@ -1,4 +1,4 @@
-/** Session-only surface finishes; independent from ownership, room bounds and physics. */
+/** Couple-shared surface finishes (couple_room_finishes); independent from ownership, room bounds and physics. */
 export type Surface = 'floor' | 'wall';
 export type FinishColor = 'pearl' | 'sage' | 'rose' | 'stone';
 export type FinishPattern = 'planks' | 'tiles' | 'plain' | 'panels' | 'brick';
