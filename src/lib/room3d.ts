@@ -154,7 +154,8 @@ export type SceneDef = { key: Scene3D; label: string; area: RoomArea; obstacles:
 /** Shell (structure) + furniture instances of one area → solids and zones. Moving an instance moves its physics with it. */
 export function sceneWorld(k: Scene3D, owned: readonly string[] = [], raw?: readonly FurnitureInstance[]): { instances: FurnitureInstance[]; obstacles: Solid[]; zones: Zone3D[] } {
   const shell = SHELLS[k], instances = raw ? resolveStack(raw, FURNITURE) : layoutFor(k, owned);
-  return { instances, obstacles: [...shell.solids, ...solidsFor(instances, FURNITURE)], zones: [...zonesFor(instances, FURNITURE), ...shell.zones] };
+  const placed = instances.filter(i => !i.stored);
+  return { instances, obstacles: [...shell.solids, ...solidsFor(placed, FURNITURE)], zones: [...zonesFor(placed, FURNITURE), ...shell.zones] };
 }
 
 /** Built-in layout of each area (no purchases), kept for callers that need a static view. */

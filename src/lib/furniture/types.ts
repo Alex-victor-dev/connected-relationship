@@ -41,4 +41,6 @@ export type FurnitureInstance = {
   rotation: number; level: number; variant: string; parentId: string | null;
   source: { kind: 'builtin' } | { kind: 'purchase'; itemKey: string; unit: number };
   label?: string;
+  /** Kept in the couple's inventory: not drawn, no collisions or interactions. */
+  stored?: boolean;
 };

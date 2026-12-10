@@ -7,8 +7,8 @@ import { FURNITURE } from '@/lib/furniture/catalog';
 import { furnitureTransform } from '@/lib/furniture/transform';
 import { rawLayoutFor } from '@/lib/furniture/layout';
 import { canAffordUpgrade, nextUpgrade, resaleRefund } from '@/lib/furniture/economy';
-import { editPlacement, type PlacementError } from '@/lib/furniture/editor';
-import { layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
+import { editPlacement, furnitureInUse, type PlacementError } from '@/lib/furniture/editor';
+import { layoutPositions, layoutChanged, localLayoutKey, mergePositions, readLocalLayout, writeLocalLayout } from '@/lib/furniture/local-layout';
 import type { FurnitureInstance } from '@/lib/furniture/types';
 import { makeKit } from '@/components/cantinho3d/kit';
 import { buildShell } from '@/components/cantinho3d/shell-models';
@@ -17,7 +17,7 @@ import { DEFAULT_FINISHES, type Finish, type Surface, type SurfaceChoices } from
 import { SurfacePicker } from '@/components/cantinho3d/surface-picker';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
-import { Gamepad2, Hammer, Paintbrush, RotateCw, Save, X } from 'lucide-react';
+import { Archive, Gamepad2, Hammer, Paintbrush, RotateCw, Save, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -56,7 +56,7 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
@@ -72,6 +72,10 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
   const saveLayout = useRef<() => void>(() => {});
   const cancelLayout = useRef<() => void>(() => {});
   const rotateSelected = useRef<() => void>(() => {});
+  const storeSelected = useRef<() => void>(() => {});
+  const placeStored = useRef<(id: string) => void>(() => {});
+  const [storedList, setStoredList] = useState<{ id: string; label: string }[]>([]);
+  const [storeNote, setStoreNote] = useState<string | null>(null);
   const clearSelection = useRef<() => void>(() => {});
   const stopMovement = useRef<() => void>(() => {});
   const changeMode = (next: 'play' | 'decorate' | 'build') => {
@@ -160,10 +164,12 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
     if (draftKey) confirmed.current.set(draftKey, baseline);
     const previous = draftKey ? drafts.current.get(draftKey) : undefined;
     let raw = mergePositions(initial, previous ?? baseline);
+    const listStored = (list: FurnitureInstance[]) => setStoredList(list.filter(i => i.stored).map(i => { const d = FURNITURE[i.defKey]; return { id: i.id, label: d ? `${d.emoji} ${d.label}` : i.defKey }; }));
+    listStored(raw); setStoreNote(null);
     setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
     let world = sceneWorld(scene3d, [], raw);
     const furniture = new Map<string, THREE.Group>();
-    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); furniture.set(inst.id, g); scene.add(g); } }
+    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); g.visible = !inst.stored; furniture.set(inst.id, g); scene.add(g); } }
     const selection = new THREE.BoxHelper(new THREE.Object3D());
     const selectionColor = getComputedStyle(el).getPropertyValue('--c3d-selection').trim();
     const invalidColor = getComputedStyle(el).getPropertyValue('--destructive').trim();
@@ -205,10 +211,10 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
     let selectedId: string | null = null;
     let drag: { pointer: number; id: string; before: FurnitureInstance[]; plane: THREE.Plane; offset: P2; invalid: boolean } | null = null;
     const updateWorld = (placements: FurnitureInstance[]) => {
-      raw = placements; if (draftKey) drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
+      raw = placements; listStored(raw); setStoreNote(null); if (draftKey) drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
       setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
       obs = world.obstacles; zones = world.zones;
-      for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; const def = FURNITURE[i.defKey]; if (def) g.scale.setScalar(furnitureTransform(i, def).scale); } }
+      for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; g.visible = !i.stored; const def = FURNITURE[i.defKey]; if (def) g.scale.setScalar(furnitureTransform(i, def).scale); } }
       path = []; marker.visible = false; lastNear = null; setNear(null);
       scene.updateMatrixWorld(true);
       const g = selectedId ? furniture.get(selectedId) : undefined; if (g) selection.setFromObject(g);
@@ -228,7 +234,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       };
       if (!save) { done('Arrumação salva neste aparelho.'); return; }
       setSaveStatus('Salvando…');
-      save(scene3d, snapshot.map(({ id, x, z, rotation }) => ({ id, x, z, rotation })), version)
+      save(scene3d, layoutPositions(snapshot), version)
         .then(v => { version = v; done('Arrumação salva para vocês dois.'); notifyLayout.current(); })
         .catch((e: Error) => { if (e.message === 'stale') { sharedChangedRef.current(); setSaveStatus('Seu par mudou a arrumação agora há pouco. Carregamos a versão dele; salve de novo para manter a sua.'); } else setSaveStatus(e.message); });
     };
@@ -238,7 +244,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
     };
     const pick = (e: PointerEvent) => {
       rayAt(e); scene.updateMatrixWorld(true);
-      let object: THREE.Object3D | null = ray.intersectObjects([...furniture.values()], true)[0]?.object ?? null;
+      let object: THREE.Object3D | null = ray.intersectObjects([...furniture.values()].filter(g => g.visible), true)[0]?.object ?? null;
       while (object && typeof object.userData['instanceId'] !== 'string') object = object.parent;
       const id: unknown = object?.userData['instanceId'];
       return typeof id === 'string' ? world.instances.find(i => i.id === id) : undefined;
@@ -253,6 +259,14 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       if (result.error) return false;
       updateWorld(result.placements); return true;
     };
+    storeSelected.current = () => {
+      cancelDrag(); if (!selectedId || modeRef.current !== 'decorate') return;
+      const id = selectedId;
+      if (raw.some(i => i.parentId === id && !i.stored)) { setPlacementError('support'); setStoreNote('Tire primeiro o que está apoiado neste móvel.'); return; }
+      if (furnitureInUse(world.instances.find(i => i.id === id)!, people())) { showError('occupied'); return; }
+      clearSelection.current(); updateWorld(raw.map(i => i.id === id ? { ...i, stored: true } : i));
+    };
+    placeStored.current = id => { cancelDrag(); updateWorld(raw.map(i => i.id === id ? { ...i, stored: false } : i)); };
     rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate'); };
     const down = (e: PointerEvent) => {
       renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
@@ -402,7 +416,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
-      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
   }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey, sharedVersion]);
@@ -431,7 +445,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
         <Button type="button" variant="ghost" disabled={!dirty} onClick={() => cancelLayout.current()}><X /> Cancelar</Button>
       </>}
       {mode === 'decorate' && <div className="min-h-20 w-full min-w-0">
-        <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
+        <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="outline" size="icon" aria-label="Guardar no inventário" title="Guardar no inventário" onClick={() => storeSelected.current()}><Archive /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
         {selected && (() => { const def = FURNITURE[selected.defKey]; if (!def || def.levels.length < 2) return null; const { current, next } = nextUpgrade(def, selected.level);
           return <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm" data-testid="furniture-upgrade">
             <span className="min-w-0 truncate">Nível {current.level} · {current.label}{next ? ` → ${next.label}` : ' (máximo)'}</span>
@@ -453,6 +467,11 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
               <Button type="button" size="sm" disabled={upgradeStatus.busy} onClick={() => run(() => onAnswerSale?.(sale.id, true), 'Venda aprovada. Moedas devolvidas!')}>Aprovar venda</Button>
               <Button type="button" size="sm" variant="ghost" disabled={upgradeStatus.busy} onClick={() => run(() => onAnswerSale?.(sale.id, false), 'Venda recusada.')}>Recusar</Button></>}
           </div>; })()}
+        {storeNote && <span className="block text-sm text-destructive" role="alert">{storeNote}</span>}
+        <div className="mt-2 rounded-md border p-2" data-testid="inventory-drawer"><p className="text-sm font-medium">Inventário {storedList.length > 0 && `(${storedList.length})`}</p>
+          {storedList.length === 0 ? <p className="text-xs text-muted-foreground">Toque num móvel e use o botão de guardar.</p> :
+          <div className="mt-1 flex gap-2 overflow-x-auto pb-1">{storedList.map(i => <Button key={i.id} type="button" size="sm" variant="secondary" className="shrink-0" onClick={() => placeStored.current(i.id)}>{i.label} · Colocar</Button>)}</div>}
+        </div>
         {placementError && <span className="block text-sm text-destructive" role="alert">{({ occupied: 'Móvel em uso ou espaço ocupado por alguém.', outside: 'O móvel precisa ficar dentro do cômodo.', collision: 'Este espaço está ocupado.', support: 'Mantenha o objeto sobre a superfície de apoio.', wall: 'O quadro precisa continuar alinhado à parede.' })[placementError]}</span>}
         {saveStatus && <span className="block text-sm text-muted-foreground" role="status">{saveStatus}</span>}
       </div>}

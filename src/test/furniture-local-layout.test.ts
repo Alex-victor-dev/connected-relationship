@@ -57,3 +57,13 @@ describe('arrumação local confirmada', () => {
     expect(writeLocalLayout({ getItem: () => null, setItem: () => { throw new Error('blocked'); } }, 'layout', initial)).toBe(false);
   });
 });
+describe('inventário', () => {
+  it('móvel guardado sai das colisões e volta ao ser colocado', () => {
+    const raw = rawLayoutFor('quarto', [], {});
+    const bed = raw.find(i => i.defKey === 'bed')!;
+    const all = sceneWorld('quarto', [], raw).obstacles.length;
+    const stored = sceneWorld('quarto', [], raw.map(i => i.id === bed.id ? { ...i, stored: true } : i));
+    expect(stored.obstacles.length).toBeLessThan(all);
+    expect(stored.zones.length).toBeLessThan(sceneWorld('quarto', [], raw).zones.length);
+  });
+});
