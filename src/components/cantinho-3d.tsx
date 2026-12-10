@@ -74,7 +74,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const saveLayout = useRef<() => void>(() => {});
   const cancelLayout = useRef<() => void>(() => {});
-  const rotateSelected = useRef<() => void>(() => {});
+  const rotateSelected = useRef<(turn?: number) => void>(() => {});
   const snapRef = useRef(true); const [snap, setSnap] = useState(true);
   const undoRef = useRef<() => void>(() => {}); const redoRef = useRef<() => void>(() => {});
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
@@ -270,9 +270,9 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     undoRef.current = () => { cancelDrag(); const prev = past.pop(); if (!prev) return; future.push(raw); clearSelection.current(); updateWorld(prev); syncHistory(); };
     redoRef.current = () => { cancelDrag(); const next = future.pop(); if (!next) return; past.push(raw); clearSelection.current(); updateWorld(next); syncHistory(); };
     syncHistory();
-    const edit = (id: string, change: P2 | 'rotate', record = false) => {
+    const edit = (id: string, change: P2 | 'rotate', record = false, turn?: number) => {
       const before = raw;
-      const result = editPlacement(raw, id, change, people()); showError(result.error);
+      const result = editPlacement(raw, id, change, people(), turn); showError(result.error);
       if (result.error) return false;
       updateWorld(result.placements); if (record) remember(before); return true;
     };
@@ -301,7 +301,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       })();
     };
     placeStored.current = id => { cancelDrag(); commit(raw.map(i => i.id === id ? { ...i, stored: false } : i)); };
-    rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate', true); };
+    rotateSelected.current = turn => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate', true, turn); };
     const down = (e: PointerEvent) => {
       renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
       if (pointers.size === 2) { cancelDrag(); showError(null); const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
@@ -484,7 +484,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
         <Button type="button" variant={snap ? 'secondary' : 'outline'} size="icon" aria-label="Alinhar à grade" title="Alinhar à grade" aria-pressed={snap} onClick={() => { snapRef.current = !snap; setSnap(!snap); }}><Grid3x3 /></Button>
       </>}
       {mode === 'decorate' && <div className="min-h-20 w-full min-w-0">
-        <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="outline" size="icon" aria-label="Guardar no inventário" title="Guardar no inventário" onClick={() => storeSelected.current()}><Archive /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
+        <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="sm" className="shrink-0 px-2" aria-label="Girar móvel 15 graus para a esquerda" title="Girar -15°" onClick={() => rotateSelected.current(-Math.PI / 12)}>−15°</Button><Button type="button" variant="outline" size="sm" className="shrink-0 px-2" aria-label="Girar móvel 15 graus para a direita" title="Girar +15°" onClick={() => rotateSelected.current(Math.PI / 12)}>+15°</Button><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="outline" size="icon" aria-label="Guardar no inventário" title="Guardar no inventário" onClick={() => storeSelected.current()}><Archive /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
         {selected && (() => { const def = FURNITURE[selected.defKey]; if (!def || def.levels.length < 2) return null; const { current, next } = nextUpgrade(def, selected.level);
           return <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm" data-testid="furniture-upgrade">
             <span className="min-w-0 truncate">Nível {current.level} · {current.label}{next ? ` → ${next.label}` : ' (máximo)'}</span>

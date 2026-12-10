@@ -56,3 +56,16 @@ describe('edição de móveis 3D', () => {
     expect(editPlacement(raw, 'purchase:decor_frame:1', 'rotate').error).toBe('wall');
   });
 });
+describe('rotação livre', () => {
+  it('gira 15° nos dois sentidos e volta ao ângulo original', async () => {
+    const { rawLayoutFor } = await import('@/lib/furniture/layout');
+    const raw = rawLayoutFor('quarto', new Set());
+    const id = raw.find(i => i.defKey === 'bed')?.id ?? raw[0].id;
+    const start = raw.find(i => i.id === id)!.rotation;
+    const a = editPlacement(raw, id, 'rotate', [], Math.PI / 12);
+    if (a.error) return;
+    expect(a.placements.find(i => i.id === id)!.rotation).toBeCloseTo(start + Math.PI / 12);
+    const b = editPlacement(a.placements, id, 'rotate', [], -Math.PI / 12);
+    if (!b.error) expect(b.placements.find(i => i.id === id)!.rotation).toBeCloseTo(start);
+  });
+});

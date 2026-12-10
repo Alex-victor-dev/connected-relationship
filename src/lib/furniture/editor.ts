@@ -27,7 +27,7 @@ export function furnitureInUse(inst: FurnitureInstance, people: readonly LivePos
 }
 
 /** Edit only raw placements; resolve for validation, never feed resolved coordinates back into storage. */
-export function editPlacement(raw: readonly FurnitureInstance[], id: string, change: P2 | 'rotate', people: readonly LivePose[] = []): EditResult {
+export function editPlacement(raw: readonly FurnitureInstance[], id: string, change: P2 | 'rotate', people: readonly LivePose[] = [], turn = QUARTER_TURN): EditResult {
   const inst = raw.find(i => i.id === id), def = inst && FURNITURE[inst.defKey];
   if (!inst || !def) return { error: 'outside' };
   if (change === 'rotate' && def.layer === 'wall') return { error: 'wall' };
@@ -36,7 +36,7 @@ export function editPlacement(raw: readonly FurnitureInstance[], id: string, cha
   const current = resolveStack(raw, FURNITURE);
   if (current.some(i => family.has(i.id) && furnitureInUse(i, people))) return { error: 'occupied' };
   let updated: FurnitureInstance;
-  if (change === 'rotate') updated = { ...inst, rotation: (inst.rotation + QUARTER_TURN) % (Math.PI * 2) };
+  if (change === 'rotate') updated = { ...inst, rotation: ((inst.rotation + turn) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) };
   else {
     if (![change.x, change.z].every(Number.isFinite)) return { error: 'outside' };
     const parent = current.find(i => i.id === inst.parentId);
