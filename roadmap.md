@@ -32,5 +32,5 @@
 - [x] Decoração 3D · Passo 4.2: vender enfeites com 50% e aprovação da parceira.
 - [x] Decoração 3D · Passo 5.1–5.2: arrumação salva na nuvem por cômodo, com aviso ao vivo para o par e proteção contra salvamentos simultâneos.
 - [x] Decoração 3D · Inventário: guardar e recolocar móveis no modo Decorar (salvo para o casal).
-- [ ] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade.
+- [x] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.

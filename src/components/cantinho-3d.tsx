@@ -17,7 +17,7 @@ import { DEFAULT_FINISHES, type Finish, type Surface, type SurfaceChoices } from
 import { SurfacePicker } from '@/components/cantinho3d/surface-picker';
 import { buildFurniture, setLamp } from '@/components/cantinho3d/furniture-models';
 import { Button } from '@/components/ui/button';
-import { Archive, Gamepad2, Hammer, Paintbrush, RotateCw, Save, X } from 'lucide-react';
+import { Archive, Gamepad2, Hammer, Paintbrush, Grid3x3, Redo2, RotateCw, Save, Undo2, X } from 'lucide-react';
 
 type Avatar = { group: THREE.Group; armL: THREE.Object3D; armR: THREE.Object3D; legL: THREE.Object3D; legR: THREE.Object3D };
 
@@ -72,6 +72,9 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
   const saveLayout = useRef<() => void>(() => {});
   const cancelLayout = useRef<() => void>(() => {});
   const rotateSelected = useRef<() => void>(() => {});
+  const snapRef = useRef(true); const [snap, setSnap] = useState(true);
+  const undoRef = useRef<() => void>(() => {}); const redoRef = useRef<() => void>(() => {});
+  const [history, setHistory] = useState({ undo: 0, redo: 0 });
   const storeSelected = useRef<() => void>(() => {});
   const placeStored = useRef<(id: string) => void>(() => {});
   const [storedList, setStoredList] = useState<{ id: string; label: string }[]>([]);
@@ -254,20 +257,28 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       return [{ scene: scene3d, x: me.group.position.x, z: me.group.position.z, y: seated ? seatY : y, f: facing, s: 0, st: lying ? 'lie' : seated ? 'sit' : swim ? 'swim' : 'stand', at: Date.now() },
         ...(rp && liveVisible(rp, scene3d, Date.now()) ? [rp] : [])];
     };
-    const edit = (id: string, change: P2 | 'rotate') => {
+    const past: FurnitureInstance[][] = [], future: FurnitureInstance[][] = [];
+    const syncHistory = () => setHistory({ undo: past.length, redo: future.length });
+    const remember = (before: FurnitureInstance[]) => { past.push(before); if (past.length > 50) past.shift(); future.length = 0; syncHistory(); };
+    const commit = (next: FurnitureInstance[]) => { remember(raw); updateWorld(next); };
+    undoRef.current = () => { cancelDrag(); const prev = past.pop(); if (!prev) return; future.push(raw); clearSelection.current(); updateWorld(prev); syncHistory(); };
+    redoRef.current = () => { cancelDrag(); const next = future.pop(); if (!next) return; past.push(raw); clearSelection.current(); updateWorld(next); syncHistory(); };
+    syncHistory();
+    const edit = (id: string, change: P2 | 'rotate', record = false) => {
+      const before = raw;
       const result = editPlacement(raw, id, change, people()); showError(result.error);
       if (result.error) return false;
-      updateWorld(result.placements); return true;
+      updateWorld(result.placements); if (record) remember(before); return true;
     };
     storeSelected.current = () => {
       cancelDrag(); if (!selectedId || modeRef.current !== 'decorate') return;
       const id = selectedId;
       if (raw.some(i => i.parentId === id && !i.stored)) { setPlacementError('support'); setStoreNote('Tire primeiro o que está apoiado neste móvel.'); return; }
       if (furnitureInUse(world.instances.find(i => i.id === id)!, people())) { showError('occupied'); return; }
-      clearSelection.current(); updateWorld(raw.map(i => i.id === id ? { ...i, stored: true } : i));
+      clearSelection.current(); commit(raw.map(i => i.id === id ? { ...i, stored: true } : i));
     };
-    placeStored.current = id => { cancelDrag(); updateWorld(raw.map(i => i.id === id ? { ...i, stored: false } : i)); };
-    rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate'); };
+    placeStored.current = id => { cancelDrag(); commit(raw.map(i => i.id === id ? { ...i, stored: false } : i)); };
+    rotateSelected.current = () => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate', true); };
     const down = (e: PointerEvent) => {
       renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
       if (pointers.size === 2) { cancelDrag(); showError(null); const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
@@ -283,7 +294,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       const pt = pointers.get(e.pointerId); if (!pt) return;
       if (pointers.size === 1 && drag?.pointer === e.pointerId) {
         if (Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) {
-          rayAt(e); if (ray.ray.intersectPlane(drag.plane, hit)) drag.invalid = !edit(drag.id, { x: hit.x + drag.offset.x, z: hit.z + drag.offset.z });
+          rayAt(e); if (ray.ray.intersectPlane(drag.plane, hit)) { const g = (v: number) => snapRef.current ? Math.round(v / 0.25) * 0.25 : v; drag.invalid = !edit(drag.id, { x: g(hit.x + drag.offset.x), z: g(hit.z + drag.offset.z) }); }
         }
       } else if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
       pt.x = e.clientX; pt.y = e.clientY;
@@ -293,6 +304,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
       if (drag?.pointer === e.pointerId) {
         if (e.type === 'pointercancel' || drag.invalid || editPlacement(raw, drag.id, { x: world.instances.find(i => i.id === drag?.id)?.x ?? 0, z: world.instances.find(i => i.id === drag?.id)?.z ?? 0 }, people()).error) cancelDrag();
+        else if (raw !== drag.before) remember(drag.before);
         drag = null; return;
       }
       if (modeRef.current !== 'play') return;
@@ -416,7 +428,7 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       kit.dispose();
       scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       const cached = new Set<THREE.Material>(cache.values()); scene.traverse(o => { if (o instanceof THREE.Mesh && !cached.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); }); cache.forEach(m => m.dispose()); marker.material.dispose(); renderer.dispose(); cv.remove();
-      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
+      selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; undoRef.current = () => {}; redoRef.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
   }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey, sharedVersion]);
@@ -443,6 +455,9 @@ export default function Cantinho3D({ shared = {}, onSaveShared, onSharedChanged,
       {mode === 'decorate' && <>
         <Button type="button" variant="outline" disabled={!dirty} onClick={() => saveLayout.current()}><Save /> Salvar</Button>
         <Button type="button" variant="ghost" disabled={!dirty} onClick={() => cancelLayout.current()}><X /> Cancelar</Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Desfazer" title="Desfazer" disabled={!history.undo} onClick={() => undoRef.current()}><Undo2 /></Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Refazer" title="Refazer" disabled={!history.redo} onClick={() => redoRef.current()}><Redo2 /></Button>
+        <Button type="button" variant={snap ? 'secondary' : 'outline'} size="icon" aria-label="Alinhar à grade" title="Alinhar à grade" aria-pressed={snap} onClick={() => { snapRef.current = !snap; setSnap(!snap); }}><Grid3x3 /></Button>
       </>}
       {mode === 'decorate' && <div className="min-h-20 w-full min-w-0">
         <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="outline" size="icon" aria-label="Guardar no inventário" title="Guardar no inventário" onClick={() => storeSelected.current()}><Archive /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
