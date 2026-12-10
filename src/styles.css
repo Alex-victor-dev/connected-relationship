@@ -444,3 +444,20 @@
 @keyframes gift-ready { 50% { transform: scale(1.08); filter: brightness(1.2); } }
 @keyframes gift-wobble { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
 @media (prefers-reduced-motion: reduce) { .gift-box, .gift-lid, .gift-bow, .gift-note { transition: none; } .gift-box .gift-body, .gift-box .gift-lid { animation: none !important; } }
+.pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+@media (min-width: 640px) { .pick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pick-box { position: relative; height: 8.5rem; --gift: var(--primary); animation: pick-float 2.4s ease-in-out infinite; transition: transform .2s, opacity .3s, filter .3s; }
+.pick-box .gift-lid { transform: none; } .pick-box .gift-bow { transform: translateX(-50%) scale(1); }
+.pick-box .gift-body { box-shadow: 0 12px 20px -8px color-mix(in oklab, var(--gift) 70%, black), inset 0 6px 10px color-mix(in oklab, white 35%, transparent); }
+.pick-box.is-selected { transform: scale(1.1); filter: drop-shadow(0 0 12px var(--gift)); }
+.pick-box.is-locked { opacity: .35; filter: grayscale(.7); animation: none; }
+.pick-box.is-opened { animation: none; }
+.pick-box.is-opened .gift-lid { transform: translate(30%, -160%) rotate(28deg); opacity: 0; transition: transform .6s cubic-bezier(.3,1.6,.5,1), opacity .6s .3s; }
+.pick-box.is-opened .gift-bow { transform: translate(-50%, -3rem) scale(0); transition: transform .5s; }
+.pick-glow { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); font-size: 2.6rem; color: var(--primary); text-shadow: 0 0 18px var(--primary); animation: pick-glow 1.6s ease-in-out infinite; }
+.pick-q { position: absolute; left: 50%; bottom: 38%; transform: translateX(-50%); font-weight: 800; color: white; font-size: 1.1rem; }
+.pick-heart { position: absolute; left: 50%; top: 45%; font-size: .9rem; color: var(--primary); opacity: 0; animation: pick-burst 1.1s var(--d) ease-out forwards; }
+@keyframes pick-float { 50% { translate: 0 -5px; } }
+@keyframes pick-glow { 50% { scale: 1.15; filter: brightness(1.3); } }
+@keyframes pick-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-4.5rem) scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .pick-box, .pick-glow, .pick-heart { animation: none !important; } .pick-heart { display: none; } }

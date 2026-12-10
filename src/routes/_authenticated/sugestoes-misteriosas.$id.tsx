@@ -8,9 +8,10 @@ import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pageHead } from '@/lib/meta';
+import { MysteryPick } from '@/components/mystery-pick';
 import { GiftWorkshop } from '@/components/gift-workshop';
 import { MYSTERY_STATUS, canAddSuggestion, canSubmitSuggestions } from '@/lib/mystery';
-import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, mysteryBoxesQuery, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
+import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, chooseMysteryBox, mysteryBoxesQuery, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
 export const Route = createFileRoute('/_authenticated/sugestoes-misteriosas/$id')({ head: () => pageHead('Presente Misterioso', 'Sugestões e caixas-surpresa do casal.'), component: MysteryGame });
 function MysteryGame() {
   const { id } = Route.useParams();
@@ -64,10 +65,14 @@ function MysteryGame() {
           {items.length === g.target && <GiftWorkshop items={items} busy={busy} onSend={order => void run(() => sendMysteryBoxes(id, order))} />}</>}
     </section>}
     {g.status === 'awaiting_choice' && <section className="analytics-section space-y-2">
-      {partner ? <p className="text-sm">🎁 Seus presentes estão prontos! A escolha da caixa abre no próximo passo.</p>
+      {partner ? <MysteryPick count={g.target} chosen={g.chosen_box} busy={busy} onChoose={b => void run(() => chooseMysteryBox(id, b))} />
         : <><p className="text-sm">💌 Presentes enviados! Agora é com seu amor escolher uma caixa.</p>
           <ul className="space-y-1">{(boxes.data ?? []).map(b => <li key={b.box} className="form-note">Caixa {b.box}: {items.find(s => s.id === b.suggestion_id)?.name}</li>)}</ul></>}
     </section>}
+    {g.status === 'chosen' && (partner ? <MysteryPick count={g.target} chosen={g.chosen_box} busy onChoose={() => undefined} />
+      : <section className="analytics-section space-y-1"><p className="text-sm">💘 Seu amor escolheu a caixa número {g.chosen_box}.</p>
+        <p className="text-lg font-semibold">Resultado secreto: {items.find(s => s.id === boxes.data?.find(b => b.box === g.chosen_box)?.suggestion_id)?.name ?? '...'}</p>
+        <p className="form-note">Só você sabe. Guarde o segredo até a surpresa acontecer!</p></section>)}
     {!['done', 'cancelled'].includes(g.status) && <Button variant="ghost" disabled={busy} onClick={() => void run(() => mysteryAction(id, 'cancel'))}>Cancelar brincadeira</Button>}
   </div>;
 }

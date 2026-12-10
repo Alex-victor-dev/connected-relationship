@@ -60,3 +60,7 @@ export async function sendMysteryBoxes(id: string, order: string[]) {
   const { error } = await supabase.rpc('send_mystery_boxes', { _id: id, _order: order });
   if (error) throw friendly(error);
 }
+export async function chooseMysteryBox(id: string, box: number) {
+  const { error } = await supabase.rpc('choose_mystery_box', { _id: id, _box: box });
+  if (error) throw friendly(error);
+}

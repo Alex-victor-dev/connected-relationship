@@ -837,6 +837,7 @@ export type Database = {
       }
       mystery_games: {
         Row: {
+          chosen_box: number | null
           created_at: string
           emoji: string
           id: string
@@ -850,6 +851,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          chosen_box?: number | null
           created_at?: string
           emoji?: string
           id?: string
@@ -862,6 +864,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          chosen_box?: number | null
           created_at?: string
           emoji?: string
           id?: string
@@ -1641,6 +1644,10 @@ export type Database = {
       }
       can_view_surprise_photo: { Args: { _name: string }; Returns: boolean }
       cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
+      choose_mystery_box: {
+        Args: { _box: number; _id: string }
+        Returns: undefined
+      }
       claim_couple_mission: {
         Args: { _key: string; _rel: string }
         Returns: number
