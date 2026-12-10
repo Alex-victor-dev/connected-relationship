@@ -59,8 +59,8 @@ describe('edição de móveis 3D', () => {
 describe('rotação livre', () => {
   it('gira 15° nos dois sentidos e volta ao ângulo original', async () => {
     const { rawLayoutFor } = await import('@/lib/furniture/layout');
-    const raw = rawLayoutFor('quarto', new Set());
-    const id = raw.find(i => i.defKey === 'bed')?.id ?? raw[0].id;
+    const raw = rawLayoutFor('quarto', []);
+    const id = raw.find(i => i.defKey === 'bed')?.id ?? raw[0]!.id;
     const start = raw.find(i => i.id === id)!.rotation;
     const a = editPlacement(raw, id, 'rotate', [], Math.PI / 12);
     if (a.error) return;
