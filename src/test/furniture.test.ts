@@ -86,3 +86,12 @@ describe('móveis do Cantinho 3D', () => {
     expect(canApproveSale({ ...sale, status: 'sold' }, 'carol')).toBe(false);
   });
 });
+
+describe('múltiplas unidades', () => {
+  it('cada enfeite comprado vira uma unidade própria', async () => {
+    const { rawLayoutFor, DECOR_START } = await import('@/lib/furniture/layout');
+    const item = Object.keys(DECOR_START).find(k => DECOR_START[k]!.scene === 'quarto')!;
+    const ids = rawLayoutFor('quarto', [item, item]).filter(i => i.id.startsWith(`purchase:${item}:`)).map(i => i.id);
+    expect(ids).toEqual([`purchase:${item}:1`, `purchase:${item}:2`]);
+  });
+});

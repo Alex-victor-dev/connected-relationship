@@ -62,14 +62,17 @@ export function CoupleEconomy({ rel, uid, partnerName, balance, claims, purchase
         <h2>Lojinha do casal</h2>
         <p className="form-note">Um pede, o outro confirma. As moedinhas só saem quando os dois concordam.</p>
         {SHOP.map(item => {
-          const state = purchases.find(p => p.item_key === item.key && (p.status === 'owned' || p.status === 'proposed'))?.status;
+          const mine = purchases.filter(p => p.item_key === item.key && (p.status === 'owned' || p.status === 'proposed'));
+          const count = mine.filter(p => p.status === 'owned').length;
+          const multi = item.kind === 'decor';
+          const state = multi ? (mine.some(p => p.status === 'proposed') ? 'proposed' : undefined) : mine[0]?.status;
           const blocked = item.kind === 'pet' && hasPet && !state;
-          return <div key={item.key} className={`economy-item ${state === 'owned' ? 'done' : ''}`}>
+          return <div key={item.key} className={`economy-item ${state === 'owned' || count ? 'done' : ''}`}>
             <span className="emoji" aria-hidden="true">{item.emoji}</span>
-            <div className="min-w-0"><p><strong>{item.title}</strong> · 🪙 {item.cost}</p><small>{blocked ? 'Vocês já escolheram um pet.' : item.description}</small></div>
+            <div className="min-w-0"><p><strong>{item.title}</strong> · 🪙 {item.cost}{multi && count ? ` · ${count} ${count === 1 ? 'unidade' : 'unidades'}` : ''}</p><small>{blocked ? 'Vocês já escolheram um pet.' : item.description}</small></div>
             {SHOP_TO_FURNITURE[item.key] && <Button size="icon" variant="ghost" className="shrink-0" aria-label={`Ver ${item.title} em 3D`} onClick={() => setPreview(item.key)}><Box /></Button>}
             <Button size="sm" variant={state ? 'outline' : 'default'} disabled={!!state || blocked || balance < item.cost || busy !== null} onClick={() => void run(item.key, () => proposePurchase(rel, item.key), `Pedido enviado — ${partnerName} precisa confirmar.`)}>
-              {busy === item.key ? <LoaderCircle className="animate-spin" /> : null}{state === 'owned' ? 'É de vocês ✓' : state === 'proposed' ? 'Aguardando' : 'Pedir'}
+              {busy === item.key ? <LoaderCircle className="animate-spin" /> : null}{state === 'owned' ? 'É de vocês ✓' : state === 'proposed' ? 'Aguardando' : multi && count ? 'Pedir mais' : 'Pedir'}
             </Button>
           </div>;
         })}

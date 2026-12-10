@@ -38,10 +38,13 @@ const make = (id: string, scene: Scene3D, s: Seed, source: FurnitureInstance['so
 /** Raw placements: parent offsets stay local and are the only editable representation. */
 export function rawLayoutFor(scene: Scene3D, owned: readonly string[] = [], levels: Readonly<Record<string, number>> = {}): FurnitureInstance[] {
   const list = DEFAULT_LAYOUT[scene].map(s => { const id = builtinId(scene, s); return make(id, scene, s, { kind: 'builtin' }, null, levels[id] ?? 1); });
+  const units: Record<string, number> = {};
   for (const item of owned) {
     const start = DECOR_START[item]; if (!start || start.scene !== scene || !SHOP_TO_FURNITURE[item]) continue;
-    const parentId = start.parent ? `builtin:${scene}:${start.parent}` : null;
-    list.push(make(`purchase:${item}:1`, scene, start, { kind: 'purchase', itemKey: item, unit: 1 }, parentId && list.some(i => i.id === parentId) ? parentId : null));
+    const unit = units[item] = (units[item] ?? 0) + 1;
+    const parentId = unit === 1 && start.parent ? `builtin:${scene}:${start.parent}` : null;
+    const seat = unit === 1 ? start : { ...start, x: start.x + 0.5 * (unit - 1), y: 0 };
+    list.push(make(`purchase:${item}:${unit}`, scene, seat, { kind: 'purchase', itemKey: item, unit }, parentId && list.some(i => i.id === parentId) ? parentId : null));
   }
   return list;
 }

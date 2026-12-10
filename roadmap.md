@@ -36,5 +36,5 @@
 - [x] Decoração 3D · Demais requisitos das entregas 2–5: grade, rotação livre, desfazer/refazer, transferência de cômodos, empilhamento completo, inventário por unidade.
 - [x] Decoração 3D · Levar móveis e enfeites para outro cômodo (chegam no inventário de lá).
 - [x] Decoração 3D · Enfeites se apoiam sozinhos em mesas e móveis com tampo, ou voltam ao chão (apoio salvo).
-- [ ] Decoração 3D · Múltiplas unidades na Lojinha, cores dos móveis e paredes/portas no Construir.
+- [x] Decoração 3D · Múltiplas unidades na Lojinha, cores dos móveis e paredes/portas no Construir.
 - [ ] Cantinho V2 · Blocos 06–16: carinhos, piscina, inventário, decoração, lanchonete e passeios.
