@@ -1,0 +1,1 @@
+- Room transfers: only the home-room entry's `movedTo` (transfer.ts) says where a piece lives; it arrives stored, keeping one source of truth.

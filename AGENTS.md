@@ -38,6 +38,5 @@
 - 3D modes use refs and raw parent-local placements; `sceneWorld` derives meshes/physics without rebuilding. Confirmed offsets save only via `save_couple_layout_3d` (version check rejects stale saves), cached on-device; partners refetch on a `layout` broadcast.
 
 - Level scale drives models, physics and anchors.
-- Room transfers: only the home-room entry's `movedTo` says where a piece lives (`src/lib/furniture/transfer.ts`); it arrives stored, so one source of truth.
 - Furniture levels live in append-only `couple_furniture_upgrades`, written only by `upgrade_couple_furniture` and subtracted in `couple_balance`, so coins cannot be double-spent; catalog prices must match its SQL.
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
