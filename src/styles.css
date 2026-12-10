@@ -461,3 +461,4 @@
 @keyframes pick-glow { 50% { scale: 1.15; filter: brightness(1.3); } }
 @keyframes pick-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-4.5rem) scale(1.4); } }
 @media (prefers-reduced-motion: reduce) { .pick-box, .pick-glow, .pick-heart { animation: none !important; } .pick-heart { display: none; } }
+.mystery-reveal { text-align: center; animation: mystery-pop .5s ease; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%); }

@@ -64,3 +64,7 @@ export async function chooseMysteryBox(id: string, box: number) {
   const { error } = await supabase.rpc('choose_mystery_box', { _id: id, _box: box });
   if (error) throw friendly(error);
 }
+export async function mysteryResult(id: string, op: 'reveal' | 'done') {
+  const { error } = await supabase.rpc('mystery_result_action', { _id: id, _op: op });
+  if (error) throw friendly(error);
+}

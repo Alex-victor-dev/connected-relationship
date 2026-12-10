@@ -11,7 +11,7 @@ import { pageHead } from '@/lib/meta';
 import { MysteryPick } from '@/components/mystery-pick';
 import { GiftWorkshop } from '@/components/gift-workshop';
 import { MYSTERY_STATUS, canAddSuggestion, canSubmitSuggestions } from '@/lib/mystery';
-import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, chooseMysteryBox, mysteryBoxesQuery, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
+import { addSuggestion, deleteSuggestion, editSuggestion, mysteryAction, chooseMysteryBox, mysteryBoxesQuery, mysteryResult, mysteryGameQuery, mysterySuggestionsQuery, sendMysteryBoxes } from '@/services/mystery';
 export const Route = createFileRoute('/_authenticated/sugestoes-misteriosas/$id')({ head: () => pageHead('Presente Misterioso', 'Sugestões e caixas-surpresa do casal.'), component: MysteryGame });
 function MysteryGame() {
   const { id } = Route.useParams();
@@ -69,10 +69,19 @@ function MysteryGame() {
         : <><p className="text-sm">💌 Presentes enviados! Agora é com seu amor escolher uma caixa.</p>
           <ul className="space-y-1">{(boxes.data ?? []).map(b => <li key={b.box} className="form-note">Caixa {b.box}: {items.find(s => s.id === b.suggestion_id)?.name}</li>)}</ul></>}
     </section>}
-    {g.status === 'chosen' && (partner ? <MysteryPick count={g.target} chosen={g.chosen_box} busy onChoose={() => undefined} />
-      : <section className="analytics-section space-y-1"><p className="text-sm">💘 Seu amor escolheu a caixa número {g.chosen_box}.</p>
+    {['chosen', 'done'].includes(g.status) && (partner
+      ? (g.revealed_name
+        ? <section className="analytics-section mystery-reveal"><p className="form-note">Sua caixa {g.chosen_box} tinha…</p><p className="text-2xl font-semibold">🎉 {g.revealed_name}</p></section>
+        : <MysteryPick count={g.target} chosen={g.chosen_box} busy onChoose={() => undefined} />)
+      : <section className="analytics-section space-y-3"><p className="text-sm">💘 Seu amor escolheu a caixa número {g.chosen_box}.</p>
         <p className="text-lg font-semibold">Resultado secreto: {items.find(s => s.id === boxes.data?.find(b => b.box === g.chosen_box)?.suggestion_id)?.name ?? '...'}</p>
-        <p className="form-note">Só você sabe. Guarde o segredo até a surpresa acontecer!</p></section>)}
+        <p className="form-note">{g.revealed_name ? 'Você já revelou a surpresa para seu amor.' : 'Só você sabe. Guarde o segredo até a surpresa acontecer, ou revele pelo app.'}</p>
+        <div className="flex flex-wrap gap-2">
+          {!g.revealed_name && <Button variant="outline" disabled={busy} onClick={() => void run(() => mysteryResult(id, 'reveal'))}>🎉 Revelar surpresa</Button>}
+          {g.status === 'chosen' && <Button disabled={busy} onClick={() => void run(() => mysteryResult(id, 'done'))}>❤️ Marcar como realizada</Button>}
+        </div></section>)}
+    {g.status === 'done' && <p className="form-note">✅ Surpresa realizada. Que memória boa!</p>}
+    {g.status === 'cancelled' && <p className="form-note">Esta brincadeira foi cancelada.</p>}
     {!['done', 'cancelled'].includes(g.status) && <Button variant="ghost" disabled={busy} onClick={() => void run(() => mysteryAction(id, 'cancel'))}>Cancelar brincadeira</Button>}
   </div>;
 }

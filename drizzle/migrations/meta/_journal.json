@@ -204,6 +204,13 @@
       "when": 1796933073182,
       "tag": "0028_mystery_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796933167817,
+      "tag": "0029_mystery_reveal",
+      "breakpoints": true
     }
   ]
 }

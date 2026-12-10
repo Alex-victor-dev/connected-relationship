@@ -30,3 +30,4 @@ export function shuffleBoxes<T>(order: readonly T[], rand: () => number = Math.r
 export function canSendBoxes(order: readonly string[], packed: ReadonlySet<string>, target: number) {
   return order.length === target && new Set(order).size === target && order.every(id => packed.has(id));
 }
+export const MYSTERY_ACTIVE = ['awaiting_suggestions', 'preparing', 'awaiting_choice', 'chosen'];

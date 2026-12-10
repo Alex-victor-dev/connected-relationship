@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pageHead } from '@/lib/meta';
 import { formatDate } from '@/lib/scores';
-import { MYSTERY_COUNTS, MYSTERY_MAX, MYSTERY_MIN, MYSTERY_QUESTIONS, MYSTERY_STATUS, clampTarget } from '@/lib/mystery';
+import { MYSTERY_ACTIVE, MYSTERY_COUNTS, MYSTERY_MAX, MYSTERY_MIN, MYSTERY_QUESTIONS, MYSTERY_STATUS, clampTarget } from '@/lib/mystery';
 import { createMysteryGame, mysteryGamesQuery } from '@/services/mystery';
 export const Route = createFileRoute('/_authenticated/sugestoes-misteriosas/')({ head: () => pageHead('Presentes Misteriosos', 'Transforme decisões do casal em caixas-surpresa.'), component: MysteryHome });
 function MysteryHome() {
@@ -50,8 +50,11 @@ function MysteryHome() {
       <p className="form-note">"{question || '...'}" Escolha {clampTarget(target)} opções que você gostaria.</p>
       <Button disabled={busy || question.length < 3} onClick={() => void create()}><Sparkles />Enviar para meu amor</Button>
     </section>
-    {!!games.data?.length && <section className="analytics-section"><div className="section-top"><h2>Brincadeiras</h2></div>
-      {games.data.map(g => <Link key={g.id} to="/sugestoes-misteriosas/$id" params={{ id: g.id }} className="analytics-row"><Gift size={18} className="positive" /><div><strong>{g.emoji} {g.question}</strong><small>{MYSTERY_STATUS[g.status]} · {g.organizer_id === uid ? 'você organiza' : 'seu amor organiza'} · {formatDate(g.created_at)}</small></div><ArrowRight size={16} /></Link>)}
-    </section>}
+    {[['Em andamento', (games.data ?? []).filter(g => MYSTERY_ACTIVE.includes(g.status))], ['Anteriores', (games.data ?? []).filter(g => !MYSTERY_ACTIVE.includes(g.status))]].map(([title, list]) => {
+      const rows = list as NonNullable<typeof games.data>;
+      return rows.length > 0 && <section key={title as string} className="analytics-section"><div className="section-top"><h2>{title as string}</h2><span className="form-note">{rows.length}</span></div>
+        {rows.map(g => <Link key={g.id} to="/sugestoes-misteriosas/$id" params={{ id: g.id }} className="analytics-row"><Gift size={18} className="positive" /><div><strong>{g.emoji} {g.question}</strong><small>{MYSTERY_STATUS[g.status]} · {g.organizer_id === uid ? 'você organiza' : 'seu amor organiza'} · {formatDate(g.created_at)}</small></div><ArrowRight size={16} /></Link>)}
+      </section>;
+    })}
   </div>;
 }

@@ -845,6 +845,7 @@ export type Database = {
           partner_id: string
           question: string
           relationship_id: string
+          revealed_name: string | null
           status: string
           target: number
           updated_at: string
@@ -859,6 +860,7 @@ export type Database = {
           partner_id: string
           question: string
           relationship_id: string
+          revealed_name?: string | null
           status?: string
           target: number
           updated_at?: string
@@ -872,6 +874,7 @@ export type Database = {
           partner_id?: string
           question?: string
           relationship_id?: string
+          revealed_name?: string | null
           status?: string
           target?: number
           updated_at?: string
@@ -1688,6 +1691,10 @@ export type Database = {
       mystery_can_read: { Args: { _game: string }; Returns: boolean }
       mystery_can_write: { Args: { _game: string }; Returns: boolean }
       mystery_game_action: {
+        Args: { _id: string; _op: string }
+        Returns: undefined
+      }
+      mystery_result_action: {
         Args: { _id: string; _op: string }
         Returns: undefined
       }
