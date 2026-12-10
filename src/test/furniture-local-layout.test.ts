@@ -67,3 +67,13 @@ describe('inventário', () => {
     expect(stored.zones.length).toBeLessThan(sceneWorld('quarto', [], raw).zones.length);
   });
 });
+
+describe('cor dos móveis', () => {
+  it('a cor escolhida é salva e volta ao recarregar', async () => {
+    const { rawLayoutFor } = await import('@/lib/furniture/layout');
+    const { layoutPositions, mergePositions } = await import('@/lib/furniture/local-layout');
+    const raw = rawLayoutFor('quarto', []); const first = raw[0]!;
+    const saved = layoutPositions(raw.map(i => i.id === first.id ? { ...i, variant: 'dark' } : i));
+    expect(mergePositions(raw, saved).find(i => i.id === first.id)!.variant).toBe('dark');
+  });
+});

@@ -61,7 +61,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
-  const [selected, setSelected] = useState<{ id: string; label: string; defKey: string; level: number } | null>(null);
+  const [selected, setSelected] = useState<{ id: string; label: string; defKey: string; level: number; variant: string } | null>(null);
   const [placementError, setPlacementError] = useState<PlacementError | null>(null);
   const finishes = useRef<Partial<Record<Scene3D, Partial<SurfaceChoices>>>>({});
   const [finishRevision, setFinishRevision] = useState(0);
@@ -79,6 +79,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
   const undoRef = useRef<() => void>(() => {}); const redoRef = useRef<() => void>(() => {});
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
   const storeSelected = useRef<() => void>(() => {});
+  const recolorSelected = useRef<(variant: string) => void>(() => {});
   const placeStored = useRef<(id: string) => void>(() => {});
   const transferSelected = useRef<(to: Scene3D) => void>(() => {});
   const [storedList, setStoredList] = useState<{ id: string; label: string }[]>([]);
@@ -178,7 +179,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
     let world = sceneWorld(scene3d, [], raw);
     const furniture = new Map<string, THREE.Group>();
-    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); g.visible = !inst.stored; furniture.set(inst.id, g); scene.add(g); } }
+    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); g.visible = !inst.stored; g.userData['variant'] = inst.variant; furniture.set(inst.id, g); scene.add(g); } }
     const selection = new THREE.BoxHelper(new THREE.Object3D());
     const selectionColor = getComputedStyle(el).getPropertyValue('--c3d-selection').trim();
     const invalidColor = getComputedStyle(el).getPropertyValue('--destructive').trim();
@@ -223,6 +224,8 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       raw = placements; listStored(raw); setStoreNote(null); if (draftKey) drafts.current.set(draftKey, raw); world = sceneWorld(scene3d, [], raw);
       setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
       obs = world.obstacles; zones = world.zones;
+      for (const i of world.instances) { const old = furniture.get(i.id), d = FURNITURE[i.defKey];
+        if (old && d && (old.userData['variant'] ?? 'original') !== i.variant) { scene.remove(old); const n = buildFurniture(i, d, kit, frameRef.current); n.userData['variant'] = i.variant; furniture.set(i.id, n); scene.add(n); } }
       for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; g.visible = !i.stored; const def = FURNITURE[i.defKey]; if (def) g.scale.setScalar(furnitureTransform(i, def).scale); } }
       path = []; marker.visible = false; lastNear = null; setNear(null);
       scene.updateMatrixWorld(true);
@@ -276,6 +279,10 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       if (result.error) return false;
       updateWorld(result.placements); if (record) remember(before); return true;
     };
+    recolorSelected.current = variant => {
+      cancelDrag(); if (!selectedId || modeRef.current !== 'decorate') return;
+      const id = selectedId; commit(raw.map(i => i.id === id ? { ...i, variant } : i)); setSelected(cur => cur && cur.id === id ? { ...cur, variant } : cur);
+    };
     storeSelected.current = () => {
       cancelDrag(); if (!selectedId || modeRef.current !== 'decorate') return;
       const id = selectedId;
@@ -309,7 +316,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       const inst = pick(e), def = inst && FURNITURE[inst.defKey];
       if (!inst || !def) { clearSelection.current(); return; }
       selectedId = inst.id; const g = furniture.get(inst.id); if (g) selection.setFromObject(g);
-      selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}`, defKey: inst.defKey, level: inst.level }); setUpgradeStatus({ busy: false, message: null }); showError(null);
+      selection.visible = true; setSelected({ id: inst.id, label: `${def.emoji} ${def.label}`, defKey: inst.defKey, level: inst.level, variant: inst.variant }); setUpgradeStatus({ busy: false, message: null }); showError(null);
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -inst.y);
       if (ray.ray.intersectPlane(plane, hit)) drag = { pointer: e.pointerId, id: inst.id, before: raw, plane, offset: { x: inst.x - hit.x, z: inst.z - hit.z }, invalid: false };
     };
@@ -485,6 +492,9 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       </>}
       {mode === 'decorate' && <div className="min-h-20 w-full min-w-0">
         <div className="flex h-10 min-w-0 items-center gap-2" role="status">{selected && <><span className="min-w-0 flex-1 truncate text-sm text-primary">{selected.label}</span><Button type="button" variant="outline" size="sm" className="shrink-0 px-2" aria-label="Girar móvel 15 graus para a esquerda" title="Girar -15°" onClick={() => rotateSelected.current(-Math.PI / 12)}>−15°</Button><Button type="button" variant="outline" size="sm" className="shrink-0 px-2" aria-label="Girar móvel 15 graus para a direita" title="Girar +15°" onClick={() => rotateSelected.current(Math.PI / 12)}>+15°</Button><Button type="button" variant="outline" size="icon" aria-label="Girar móvel 90 graus" title="Girar móvel 90°" onClick={() => rotateSelected.current()}><RotateCw /></Button><Button type="button" variant="outline" size="icon" aria-label="Guardar no inventário" title="Guardar no inventário" onClick={() => storeSelected.current()}><Archive /></Button><Button type="button" variant="ghost" size="icon" aria-label="Desmarcar móvel" title="Desmarcar móvel" onClick={() => clearSelection.current()}><X /></Button></>}</div>
+        {selected && (FURNITURE[selected.defKey]?.variants.length ?? 0) > 1 && <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="furniture-colors"><span className="text-xs text-muted-foreground">Cor:</span>
+          {FURNITURE[selected.defKey]!.variants.map(v => <Button key={v.key} type="button" size="sm" variant={selected.variant === v.key ? 'secondary' : 'outline'} aria-pressed={selected.variant === v.key} onClick={() => recolorSelected.current(v.key)}>{v.label}</Button>)}
+        </div>}
         {selected && (() => { const def = FURNITURE[selected.defKey]; if (!def || def.levels.length < 2) return null; const { current, next } = nextUpgrade(def, selected.level);
           return <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm" data-testid="furniture-upgrade">
             <span className="min-w-0 truncate">Nível {current.level} · {current.label}{next ? ` → ${next.label}` : ' (máximo)'}</span>

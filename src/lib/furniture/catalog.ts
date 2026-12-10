@@ -5,7 +5,15 @@ import type { FurnitureDef, FurnitureLevel, FurnitureVariant, LocalCollider } fr
 const box = (minX: number, maxX: number, minZ: number, maxZ: number): Box2 => ({ minX, maxX, minZ, maxZ });
 const col = (minX: number, maxX: number, minZ: number, maxZ: number, h: number, elastic?: boolean): LocalCollider => ({ minX, maxX, minZ, maxZ, h, ...(elastic ? { elastic } : {}) });
 const one = (label = 'Básico'): FurnitureLevel[] => [{ level: 1, label, comfort: 1 }];
-const plain = (colors: Record<string, number>): FurnitureVariant[] => [{ key: 'original', label: 'Original', colors }];
+/** Mixes every channel toward white (amount > 0) or black (amount < 0). */
+export const shade = (hex: number, amount: number) => {
+  const t = amount > 0 ? 255 : 0, a = Math.abs(amount);
+  return [16, 8, 0].reduce((out, sh) => { const c = (hex >> sh) & 255; return out | (Math.round(c + (t - c) * a) << sh); }, 0);
+};
+const tint = (colors: Record<string, number>, amount: number) => Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, shade(v, amount)]));
+const plain = (colors: Record<string, number>): FurnitureVariant[] => [
+  { key: 'original', label: 'Original', colors }, { key: 'light', label: 'Claro', colors: tint(colors, 0.35) }, { key: 'dark', label: 'Escuro', colors: tint(colors, -0.35) },
+];
 const solid = { elasticity: 0, rigid: true, walkable: false, jumpable: false };
 const builtin = { cost: 0, resellable: false };
 const decor = (shopKey: string, cost: number) => ({ shopKey, cost, resellable: true });
