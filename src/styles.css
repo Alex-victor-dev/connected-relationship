@@ -410,3 +410,18 @@
 .c3d-pattern-tiles { background-image: linear-gradient(var(--finish-seam) 1px, transparent 1px), linear-gradient(90deg, var(--finish-seam) 1px, transparent 1px); background-size: 24px 24px; }
 .c3d-pattern-panels { background-image: repeating-linear-gradient(90deg, transparent 0 30px, var(--finish-seam) 30px 32px); }
 .c3d-pattern-brick { background-image: linear-gradient(var(--finish-seam) 1px, transparent 1px), linear-gradient(90deg, var(--finish-seam) 1px, transparent 1px); background-size: 32px 16px; }
+
+/* Presentes Misteriosos */
+.mystery-hero { background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 14%, transparent), transparent); }
+.mystery-questions { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.mystery-question { display: flex; align-items: center; gap: .6rem; text-align: left; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--card); transition: transform .15s, border-color .15s; }
+.mystery-question span { font-size: 1.4rem; }
+.mystery-question:active { transform: scale(.97); }
+.mystery-question[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 30%, transparent); }
+.mystery-progress { height: .6rem; border-radius: 99px; background: var(--muted); overflow: hidden; }
+.mystery-progress span { display: block; height: 100%; background: var(--primary); transition: width .3s ease; }
+.mystery-item { display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem; border-radius: .9rem; background: var(--card); border: 1px solid var(--border); animation: mystery-pop .25s ease; }
+.mystery-num { flex-shrink: 0; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font-size: .8rem; font-weight: 600; }
+.mystery-chip { padding: .3rem .8rem; border-radius: 99px; background: var(--muted); font-size: .85rem; }
+@keyframes mystery-pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mystery-item { animation: none; } }

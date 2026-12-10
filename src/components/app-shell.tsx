@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, ClipboardList, MessageCircle, Lightbulb, ListChecks, History, HeartHandshake, Settings, LogOut, Bell, Menu, X, ChevronRight, ShieldCheck, Gift, Sofa } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, MessageCircle, Lightbulb, ListChecks, History, HeartHandshake, Settings, LogOut, Bell, Menu, X, ChevronRight, ShieldCheck, Gift, Sofa, PackageOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { relationshipQuery } from '@/services/relationship';
 import { RelationshipContext } from '@/components/relationship-context';
@@ -11,7 +11,7 @@ import { formatDate } from '@/lib/scores';
 const navigation = [
  {to:'/dashboard',name:'Dashboard',icon:LayoutDashboard}, {to:'/avaliacoes',name:'Avaliações',icon:ClipboardList},
  {to:'/reclamacoes',name:'Reclamações',icon:MessageCircle}, {to:'/sugestoes',name:'Sugestões e melhorias',icon:Lightbulb},
- {to:'/plano',name:'Plano de ação',icon:ListChecks}, {to:'/historico',name:'Histórico',icon:History}, {to:'/surpresas',name:'Troca a Dois',icon:Gift}, {to:'/cantinho',name:'Nosso Cantinho',icon:Sofa},
+ {to:'/plano',name:'Plano de ação',icon:ListChecks}, {to:'/historico',name:'Histórico',icon:History}, {to:'/surpresas',name:'Troca a Dois',icon:Gift}, {to:'/cantinho',name:'Nosso Cantinho',icon:Sofa}, {to:'/sugestoes-misteriosas',name:'Presentes Misteriosos',icon:PackageOpen},
  {to:'/meu-relacionamento',name:'Meu relacionamento',icon:HeartHandshake}, {to:'/configuracoes',name:'Configurações',icon:Settings},
 ];
 export function AppShell(){

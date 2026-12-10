@@ -801,6 +801,108 @@ export type Database = {
           },
         ]
       }
+      mystery_games: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          organizer_id: string
+          partner_id: string
+          question: string
+          relationship_id: string
+          status: string
+          target: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          organizer_id: string
+          partner_id: string
+          question: string
+          relationship_id: string
+          status?: string
+          target: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          organizer_id?: string
+          partner_id?: string
+          question?: string
+          relationship_id?: string
+          status?: string
+          target?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_games_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_games_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_games_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mystery_suggestions: {
+        Row: {
+          author_id: string
+          created_at: string
+          game_id: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          created_at?: string
+          game_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          game_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_suggestions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_suggestions_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1511,6 +1613,15 @@ export type Database = {
       }
       couple_balance: { Args: { _rel: string }; Returns: number }
       create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
+      create_mystery_game: {
+        Args: {
+          _emoji: string
+          _question: string
+          _rel: string
+          _target: number
+        }
+        Returns: string
+      }
       create_relationship: { Args: { _name: string }; Returns: string }
       current_relationship_id: {
         Args: Record<PropertyKey, never>
@@ -1533,6 +1644,12 @@ export type Database = {
       is_approved: { Args: { _uid: string }; Returns: boolean }
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
       is_surprise_member: { Args: { _id: string }; Returns: boolean }
+      mystery_can_read: { Args: { _game: string }; Returns: boolean }
+      mystery_can_write: { Args: { _game: string }; Returns: boolean }
+      mystery_game_action: {
+        Args: { _id: string; _op: string }
+        Returns: undefined
+      }
       notify_members: {
         Args: {
           _except: string

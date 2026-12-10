@@ -25,6 +25,8 @@ import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
 import { Route as AuthenticatedSugestoesRouteImport } from './routes/_authenticated/sugestoes'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
+import { Route as AuthenticatedSugestoesMisteriosasIndexRouteImport } from './routes/_authenticated/sugestoes-misteriosas.index'
+import { Route as AuthenticatedSugestoesMisteriosasIdRouteImport } from './routes/_authenticated/sugestoes-misteriosas.$id'
 import { Route as AuthenticatedSurpresasIndexRouteImport } from './routes/_authenticated/surpresas.index'
 import { Route as AuthenticatedSurpresasIdRouteImport } from './routes/_authenticated/surpresas.$id'
 
@@ -110,6 +112,18 @@ const ConviteTokenRoute = ConviteTokenRouteImport.update({
   path: '/convite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedSugestoesMisteriosasIndexRoute =
+  AuthenticatedSugestoesMisteriosasIndexRouteImport.update({
+    id: '/sugestoes-misteriosas/',
+    path: '/sugestoes-misteriosas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSugestoesMisteriosasIdRoute =
+  AuthenticatedSugestoesMisteriosasIdRouteImport.update({
+    id: '/sugestoes-misteriosas/$id',
+    path: '/sugestoes-misteriosas/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSurpresasIndexRoute =
   AuthenticatedSurpresasIndexRouteImport.update({
     id: '/surpresas/',
@@ -139,7 +153,9 @@ export interface FileRoutesByFullPath {
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/sugestoes-misteriosas/': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRoutesByTo {
@@ -158,7 +174,9 @@ export interface FileRoutesByTo {
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/sugestoes-misteriosas': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/surpresas': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRoutesById {
@@ -179,7 +197,9 @@ export interface FileRoutesById {
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/_authenticated/sugestoes': typeof AuthenticatedSugestoesRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/_authenticated/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/_authenticated/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/_authenticated/sugestoes-misteriosas/': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/_authenticated/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
 export interface FileRouteTypes {
@@ -200,7 +220,9 @@ export interface FileRouteTypes {
     | '/reclamacoes'
     | '/sugestoes'
     | '/convite/$token'
+    | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
+    | '/sugestoes-misteriosas/'
     | '/surpresas/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -219,7 +241,9 @@ export interface FileRouteTypes {
     | '/reclamacoes'
     | '/sugestoes'
     | '/convite/$token'
+    | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
+    | '/sugestoes-misteriosas'
     | '/surpresas'
   id:
     | '__root__'
@@ -239,7 +263,9 @@ export interface FileRouteTypes {
     | '/_authenticated/reclamacoes'
     | '/_authenticated/sugestoes'
     | '/convite/$token'
+    | '/_authenticated/sugestoes-misteriosas/$id'
     | '/_authenticated/surpresas/$id'
+    | '/_authenticated/sugestoes-misteriosas/'
     | '/_authenticated/surpresas/'
   fileRoutesById: FileRoutesById
 }
@@ -366,6 +392,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/sugestoes-misteriosas/': {
+      id: '/_authenticated/sugestoes-misteriosas/'
+      path: '/sugestoes-misteriosas'
+      fullPath: '/sugestoes-misteriosas/'
+      preLoaderRoute: typeof AuthenticatedSugestoesMisteriosasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sugestoes-misteriosas/$id': {
+      id: '/_authenticated/sugestoes-misteriosas/$id'
+      path: '/sugestoes-misteriosas/$id'
+      fullPath: '/sugestoes-misteriosas/$id'
+      preLoaderRoute: typeof AuthenticatedSugestoesMisteriosasIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/surpresas/': {
       id: '/_authenticated/surpresas/'
       path: '/surpresas'
@@ -394,7 +434,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
   AuthenticatedSugestoesRoute: typeof AuthenticatedSugestoesRoute
+  AuthenticatedSugestoesMisteriosasIdRoute: typeof AuthenticatedSugestoesMisteriosasIdRoute
   AuthenticatedSurpresasIdRoute: typeof AuthenticatedSurpresasIdRoute
+  AuthenticatedSugestoesMisteriosasIndexRoute: typeof AuthenticatedSugestoesMisteriosasIndexRoute
   AuthenticatedSurpresasIndexRoute: typeof AuthenticatedSurpresasIndexRoute
 }
 
@@ -409,7 +451,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
   AuthenticatedSugestoesRoute: AuthenticatedSugestoesRoute,
+  AuthenticatedSugestoesMisteriosasIdRoute:
+    AuthenticatedSugestoesMisteriosasIdRoute,
   AuthenticatedSurpresasIdRoute: AuthenticatedSurpresasIdRoute,
+  AuthenticatedSugestoesMisteriosasIndexRoute:
+    AuthenticatedSugestoesMisteriosasIndexRoute,
   AuthenticatedSurpresasIndexRoute: AuthenticatedSurpresasIndexRoute,
 }
 

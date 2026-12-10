@@ -40,3 +40,4 @@
 - Level scale drives models, physics and anchors.
 - Furniture levels live in append-only `couple_furniture_upgrades`, written only by `upgrade_couple_furniture` and subtracted in `couple_balance`, so coins cannot be double-spent; catalog prices must match its SQL.
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
+- Presentes Misteriosos: one mechanic for every theme (`mystery_games`/`mystery_suggestions`); state changes only via `create_mystery_game`/`mystery_game_action`, and the organizer reads suggestions only after submit, so box contents stay secret.
