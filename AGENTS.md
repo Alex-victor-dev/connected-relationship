@@ -41,3 +41,4 @@
 - Furniture levels live in append-only `couple_furniture_upgrades`, written only by `upgrade_couple_furniture` and subtracted in `couple_balance`, so coins cannot be double-spent; catalog prices must match its SQL.
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
+- Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.

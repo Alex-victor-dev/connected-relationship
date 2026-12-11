@@ -10,7 +10,7 @@ Pontos de atenção:
 - Fazer tudo de uma vez custaria caro; dividido em passos pequenos.
 
 ## Passos (um por vez)
-1. **Landing visual** (~4–6 créditos): cabeçalho com menu e Entrar/Começar agora, hero com os textos do documento, identificação emocional, seções Cantinho / Comunicação e evolução / Surpresas, Como funciona, Planos (só vitrine, botão leva ao cadastro), Privacidade, FAQ com respostas reais, chamada final. Mobile-first, animações leves, sem carregar o 3D. Usuário logado continua indo para o app.
+1. [x] **Landing visual** (~4–6 créditos): cabeçalho com menu e Entrar/Começar agora, hero com os textos do documento, identificação emocional, seções Cantinho / Comunicação e evolução / Surpresas, Como funciona, Planos (só vitrine, botão leva ao cadastro), Privacidade, FAQ com respostas reais, chamada final. Mobile-first, animações leves, sem carregar o 3D. Usuário logado continua indo para o app.
 2. **Imagens de demonstração** (~2–3): capturas das telas com dados fictícios para hero e seções.
 3. **SEO** (~1–2): título, descrição, Open Graph, sitemap.
 4. **Pagamentos** (~6–10): provedor escolhido, planos configuráveis, assinatura liberada só após confirmação, valendo para os dois.
