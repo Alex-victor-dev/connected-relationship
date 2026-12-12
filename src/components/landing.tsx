@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { Heart, Menu, X, Home, Sparkles, Gift, MessageCircleHeart, ShieldCheck, Check, ChevronDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-const NAV = [['experiencia','Conheça o aplicativo'],['funcionalidades','Funcionalidades'],['como-funciona','Como funciona'],['planos','Planos'],['faq','Perguntas frequentes']] as const;
+const NAV = [['experiencia','Conheça o aplicativo'],['funcionalidades','Funcionalidades'],['como-funciona','Como funciona'],['vip','Grátis e VIP'],['planos','Planos'],['faq','Perguntas frequentes']] as const;
 
 const PAINS = ['A rotina acabou diminuindo os momentos românticos?','Vocês têm dificuldade para escolher o que fazer juntos?','Nem sempre conseguem expressar o que estão sentindo?','Querem surpreender um ao outro, mas faltam ideias?','Gostariam de criar novas experiências como casal?'];
 
@@ -28,8 +28,20 @@ const PLANS = [
   { name:'Anual', price:'R$ 249,90', period:'por ano', best:true, notes:['Equivalente a R$ 20,83 por mês','Economia aproximada de 31%','Mesmos benefícios dos demais planos'] },
 ];
 
+const COMPARE: [string, string, string][] = [
+  ['Conta para os dois e vínculo do casal','✓','✓'],
+  ['Avaliações, Visão do casal e evolução','✓','✓'],
+  ['Bilhetes, missões e Lojinha com moedas','✓','✓'],
+  ['Cantinho do Casal','Prévia','Completo, com todas as áreas'],
+  ['Presentes Misteriosos','Limitado por mês','Ilimitado'],
+  ['Selo Casal VIP e Coleções exclusivas','—','✓'],
+];
+
+const COLLECTIONS = [['🥉','Bronze','Nobreza'],['🥈','Prata','Lunar'],['🥇','Ouro','Realeza'],['💎','Diamante','Cristal'],['👑','Imperial','Império'],['🌌','Celestial','Cosmos']] as const;
+
 const FAQ = [
-  ['Uma assinatura atende aos dois parceiros?','Sim. Uma assinatura dá acesso aos dois. Cada um tem sua própria conta, e as avaliações individuais continuam privadas.'],
+  ['O aplicativo é gratuito?','Sim. Vocês podem criar a conta, convidar seu amor e usar a versão gratuita por tempo indeterminado, sem cartão de crédito. O VIP é opcional.'],
+  ['Uma assinatura VIP atende aos dois parceiros?','Sim. Uma assinatura dá acesso aos dois. Cada um tem sua própria conta, e as avaliações individuais continuam privadas.'],
   ['Como convidar meu parceiro?','Depois de criar sua conta, você gera um convite e envia o link para seu amor. Quando ele aceita, o vínculo do casal é criado.'],
   ['Preciso instalar algum aplicativo?','Não. Funciona direto no navegador do celular ou do computador.'],
   ['Como funciona o pagamento?','A contratação online está sendo preparada. Nenhuma assinatura é cobrada ou liberada sem confirmação de pagamento.'],
@@ -50,7 +62,7 @@ export function Landing() {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
     els.forEach(e => io.observe(e)); return () => io.disconnect();
   }, []);
-  const start = <Link to="/auth" className="lp-btn lp-btn-primary">Começar nossa história</Link>;
+  const start = <Link to="/auth" className="lp-btn lp-btn-primary">Começar gratuitamente</Link>;
   return <div className="lp">
     <header className="lp-header">
       <a href="#topo" className="lp-logo"><Heart className="size-5" fill="currentColor"/> Nosso Relacionamento</a>
@@ -59,7 +71,7 @@ export function Landing() {
         <Link to="/auth" className="lp-btn lp-btn-ghost">Entrar</Link>
       </nav>
       <div className="lp-header-cta">
-        <Link to="/auth" className="lp-btn lp-btn-primary lp-btn-sm">Começar agora</Link>
+        <Link to="/auth" className="lp-btn lp-btn-primary lp-btn-sm">Começar grátis</Link>
         <button className="lp-menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
       </div>
     </header>
@@ -67,10 +79,10 @@ export function Landing() {
     <main id="topo">
       <section className="lp-hero" id="experiencia">
         <div className="lp-hero-text lp-reveal">
-          <span className="lp-chip"><Sparkles className="size-4"/> Uma assinatura. Dois acessos. Infinitas possibilidades.</span>
-          <h1>O amor de vocês merece mais que a rotina.</h1>
-          <p>Descubram um universo exclusivo para casais, onde conexão, diversão, carinho e evolução caminham juntos.</p>
-          <div className="lp-actions">{start}<a href="#funcionalidades" className="lp-btn lp-btn-ghost">Conhecer a experiência</a></div>
+          <span className="lp-chip"><Sparkles className="size-4"/> Grátis para começar. Feito para dois.</span>
+          <h1>Uma história de amor. Infinitas conquistas.</h1>
+          <p>O universo digital para casais que querem amar, se divertir e evoluir juntos. Construam seu cantinho, surpreendam-se e cresçam lado a lado.</p>
+          <div className="lp-actions">{start}<a href="#funcionalidades" className="lp-btn lp-btn-ghost">Explorar nosso universo</a></div>
         </div>
         <div className="lp-mock lp-reveal" aria-hidden="true">
           <div className="lp-mock-room"><span className="lp-mock-sofa"/><span className="lp-mock-av a"/><span className="lp-mock-av b"/><span className="lp-mock-heart">❤</span><span className="lp-mock-label">Cantinho do Casal</span></div>
@@ -91,12 +103,23 @@ export function Landing() {
 
       <section className="lp-section lp-reveal" id="como-funciona">
         <h2>Como funciona</h2>
-        <ol className="lp-steps">{['Escolha seu plano.','Crie sua conta.','Convide seu amor.','Comecem a viver novas experiências juntos.'].map((s, i) => <li key={s}><b>{i + 1}</b>{s}</li>)}</ol>
-        <p className="lp-center">Somente uma assinatura é necessária para os dois parceiros.</p>
+        <ol className="lp-steps">{['Crie sua conta grátis.','Convide seu amor.','Comecem a viver novas experiências juntos.','Quando quiserem mais, virem Casal VIP.'].map((s, i) => <li key={s}><b>{i + 1}</b>{s}</li>)}</ol>
+        <p className="lp-center">Sem cartão para começar. Se assinarem o VIP, uma assinatura vale para os dois.</p>
+      </section>
+
+      <section className="lp-section lp-reveal" id="vip">
+        <h2>Grátis para sempre. VIP quando quiserem mais.</h2>
+        <div className="lp-compare" role="table" aria-label="Comparativo Grátis e VIP">
+          <div className="lp-compare-row head" role="row"><span role="columnheader">Recurso</span><span role="columnheader">Grátis</span><span role="columnheader">Casal VIP 👑</span></div>
+          {COMPARE.map(([f, a, b]) => <div key={f} className="lp-compare-row" role="row"><span role="cell">{f}</span><span role="cell">{a}</span><span role="cell"><b>{b}</b></span></div>)}
+        </div>
+        <h3 className="lp-center lp-collections-title">Cada mês, uma nova evolução. Cada coleção, uma nova identidade.</h3>
+        <div className="lp-collections">{COLLECTIONS.map(([e, tier, name], i) => <div key={tier} className="lp-collection"><span aria-hidden="true">{e}</span><b>VIP {tier}</b><small>Coleção {name} · {i + 1} {i ? 'meses' : 'mês'} de VIP</small></div>)}</div>
+        <p className="lp-center lp-small">As Coleções VIP estão chegando em breve. Quanto mais tempo como Casal VIP, mais coleções vocês desbloqueiam.</p>
       </section>
 
       <section className="lp-section lp-reveal" id="planos">
-        <h2>Invistam na história de vocês.</h2>
+        <h2>Planos do Casal VIP</h2>
         <div className="lp-plans">{PLANS.map(p => <article key={p.name} className={p.best ? 'lp-plan best' : 'lp-plan'}>
           {p.best && <span className="lp-badge">Melhor custo-benefício</span>}
           <h3>{p.name}</h3><p className="lp-price">{p.price} <small>{p.period}</small></p>
