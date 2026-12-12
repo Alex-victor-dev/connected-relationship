@@ -100,16 +100,22 @@ function Cantinho() {
 
   return <div className="space-y-6">
     <section className="analytics-section">
-      <div className="section-top">
+      {!mode3d && <div className="section-top">
         <div><p className="eyebrow">NOSSO CANTINHO</p><h1>O quartinho de vocês</h1><p>Escolha um móvel para contar ao seu par o que está fazendo. Os avatares e as posições ficam salvos neste espaço privado.</p></div>
-      </div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      </div>}
+      {!mode3d && <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button type="button" variant={mode3d ? 'outline' : 'default'} size="sm" onClick={() => { if (mode3d) setMode3d(false); else if (supportsWebGL()) setMode3d(true); else toast.error('Seu navegador não suporta 3D. O modo clássico continua disponível.'); }}>
           {mode3d ? '↩ Voltar ao modo clássico' : '🎮 Experimentar Cantinho 3D'}
         </Button>
         {mode3d && <span className="text-xs text-muted-foreground">Toque no chão para andar · arraste para girar · pinça para zoom · no PC, WASD e Shift. Suas posições e compras continuam no modo clássico.</span>}
-      </div>
-      {mode3d && <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D sharedFinishes={finishes3d.data ?? {}} onSaveFinishes={async (scene, choices) => { await saveFinishes(rel ?? '', scene, choices, uid ?? ''); }} shared={layout3d.data ?? {}} onSaveShared={async (scene, positions, expected) => { const v = await saveLayout3D(rel ?? '', scene, positions, expected); await qc.invalidateQueries({ queryKey: ['couple-layout-3d', rel] }); return v; }} onSharedChanged={() => { void qc.invalidateQueries({ queryKey: ['couple-layout-3d', rel] }); void qc.invalidateQueries({ queryKey: ['couple-finishes', rel] }); }} framePhoto={frame.data ?? null} vip={isVip(data.relationship)} myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} levels={economy.data?.levels ?? {}} balance={economy.data?.balance ?? 0} onUpgrade={async (id, level) => { await upgradeFurniture(rel ?? '', id, level); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} resales={economy.data?.resales ?? []} paidCosts={Object.fromEntries(purchases.filter(p => p.status === 'owned').map(p => [p.item_key, p.cost]))} onSell={async item => { await proposeResale(rel ?? '', item); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} onAnswerSale={async (id, ok) => { await answerResale(id, ok); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} /></Suspense></ClientOnly>}
+      </div>}
+      {mode3d && <div data-testid="cantinho-immersive" className="fixed inset-0 z-50 overflow-y-auto bg-background">
+        <div className="pointer-events-none sticky top-0 z-10 flex items-center justify-between gap-2 p-2">
+          <span className="pointer-events-auto rounded-full bg-background/85 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur">🏡 Nosso Cantinho</span>
+          <Button type="button" size="sm" variant="secondary" className="pointer-events-auto rounded-full shadow-sm" onClick={() => setMode3d(false)}>✕ Sair do jogo</Button>
+        </div>
+        <ClientOnly fallback={<Loading />}><Suspense fallback={<Loading />}><Cantinho3D sharedFinishes={finishes3d.data ?? {}} onSaveFinishes={async (scene, choices) => { await saveFinishes(rel ?? '', scene, choices, uid ?? ''); }} shared={layout3d.data ?? {}} onSaveShared={async (scene, positions, expected) => { const v = await saveLayout3D(rel ?? '', scene, positions, expected); await qc.invalidateQueries({ queryKey: ['couple-layout-3d', rel] }); return v; }} onSharedChanged={() => { void qc.invalidateQueries({ queryKey: ['couple-layout-3d', rel] }); void qc.invalidateQueries({ queryKey: ['couple-finishes', rel] }); }} framePhoto={frame.data ?? null} vip={isVip(data.relationship)} myLook={look3d.me} partnerLook={look3d.partner} showPartner={!!partnerMember} owned={purchases.filter(p => p.status === 'owned').map(p => p.item_key)} onFail={fail3d} rel={rel} meId={uid} partnerName={partnerName} levels={economy.data?.levels ?? {}} balance={economy.data?.balance ?? 0} onUpgrade={async (id, level) => { await upgradeFurniture(rel ?? '', id, level); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} resales={economy.data?.resales ?? []} paidCosts={Object.fromEntries(purchases.filter(p => p.status === 'owned').map(p => [p.item_key, p.cost]))} onSell={async item => { await proposeResale(rel ?? '', item); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} onAnswerSale={async (id, ok) => { await answerResale(id, ok); await qc.invalidateQueries({ queryKey: ['couple-economy', rel] }); }} /></Suspense></ClientOnly>
+      </div>}
       {!mode3d && <CoupleRoom
         uid={uid}
         myLook={resolveLook(mine)}
