@@ -90,7 +90,7 @@ export function VipCenter() {
     <section className="vip-section" aria-labelledby="vip-universe-heading">
       <div className="section-top"><div><h2 id="vip-universe-heading">O universo de vocês</h2><p>As experiências já estão no app. A diferenciação entre grátis e VIP será ativada em uma próxima etapa.</p></div></div>
       <div className="grid gap-5 sm:grid-cols-3">
-        <div className="space-y-3"><Sofa className="text-primary" /><h3>Nosso Cantinho</h3><p className="form-note">Decoração, móveis e um espaço para compartilhar.</p><Button asChild variant="link" className="px-0"><Link to="/cantinho">Visitar Cantinho<ArrowRight size={14} /></Link></Button></div>
+        <div className="space-y-3"><Sofa className="text-primary" /><h3>Nosso Cantinho</h3><p className="form-note">Decoração, móveis e um espaço para compartilhar. No VIP, a foto do Quadro do casal fica nítida, iluminada e com moldura dourada no 3D.</p><Button asChild variant="link" className="px-0"><Link to="/cantinho">Visitar Cantinho<ArrowRight size={14} /></Link></Button></div>
         <div className="space-y-3"><Gift className="warning-text" /><h3>Presentes Misteriosos</h3><p className="form-note">Perguntas, caixas secretas e surpresas para o seu amor.</p><Button asChild variant="link" className="px-0"><Link to="/sugestoes-misteriosas">Abrir brincadeiras<ArrowRight size={14} /></Link></Button></div>
         <div className="space-y-3"><ShieldCheck className="text-primary" /><h3>Um espaço privado</h3><p className="form-note">A história e os registros de vocês continuam privados. O plano não muda essa proteção.</p></div>
       </div>

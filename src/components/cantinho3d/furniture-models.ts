@@ -3,7 +3,7 @@ import type { FurnitureDef, FurnitureInstance } from '@/lib/furniture/types';
 import { furnitureTransform } from '@/lib/furniture/transform';
 import type { Kit } from './kit';
 
-type Ctx = { kit: Kit; g: THREE.Group; c: (k: string, fallback: number) => number; framePhoto: string | null };
+type Ctx = { kit: Kit; g: THREE.Group; c: (k: string, fallback: number) => number; framePhoto: string | null; vipFrame: boolean };
 /** Glowing lamp shade with its own material so it can be switched on and off. */
 function shade(ctx: Ctx, r: number, h: number, y: number, color: number) {
   const m = ctx.kit.own(new THREE.MeshStandardMaterial({ color, emissive: 0xffb057, emissiveIntensity: 0.6, side: THREE.DoubleSide }));
@@ -63,10 +63,14 @@ const MODELS: Record<string, (ctx: Ctx) => void> = {
   umbrella: ({ kit, g, c }) => { kit.box(c('pole', 0xdddddd), 0.06, 2.2, 0.06, 0, 1.1, 0, g).castShadow = false; kit.cone(c('top', 0xf28c5a), 1.1, 0.4, 0, 2.3, 0, g); },
   pool_bar: ({ kit, g, c }) => { kit.box(c('wood', 0x8a6244), 0.8, 1.1, 2.6, 0, 0.55, 0, g); kit.box(c('top', 0xf2ead8), 0.9, 0.06, 2.7, 0, 1.12, 0, g); kit.box(0xff8fb0, 0.1, 0.2, 0.1, -0.2, 1.25, -0.5, g); kit.box(0xffd36b, 0.1, 0.2, 0.1, -0.2, 1.25, 0.4, g); },
   flowers: ({ kit, g, c }) => { kit.cyl(c('vase', 0x8fc9e8), 0.09, 0.07, 0.22, 0, 0.11, 0, g, 12); [[0, 0.32, 0], [0.08, 0.28, 0.05], [-0.07, 0.3, -0.04]].forEach(([x, y, z], i) => kit.sphere(i ? 0xffd36b : c('bloom', 0xff7aa8), 0.07, x ?? 0, y ?? 0, z ?? 0, g)); },
-  frame: ({ kit, g, c, framePhoto }) => {
-    kit.box(c('frame', 0x8a6244), 1.0, 0.8, 0.05, 0, 0, 0, g);
+  frame: ({ kit, g, c, framePhoto, vipFrame }) => {
+    kit.box(vipFrame ? 0xd4a537 : c('frame', 0x8a6244), 1.0, 0.8, 0.05, 0, 0, 0, g);
     const canvas = kit.own(new THREE.MeshStandardMaterial({ color: framePhoto ? 0xffffff : c('canvas', 0xf3d6c8), roughness: 0.6 }));
-    if (framePhoto) { const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous'); loader.load(framePhoto, t => { t.colorSpace = THREE.SRGBColorSpace; canvas.map = kit.own(t); canvas.needsUpdate = true; }); }
+    if (framePhoto) { const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous'); loader.load(framePhoto, t => {
+      t.colorSpace = THREE.SRGBColorSpace; canvas.map = kit.own(t);
+      // VIP: crisp at the isometric angle (renderer clamps anisotropy) and self-lit so wall shade never dims the photo.
+      if (vipFrame) { t.anisotropy = 16; canvas.emissive.set(0xffffff); canvas.emissiveMap = t; canvas.emissiveIntensity = 0.85; canvas.roughness = 1; }
+      canvas.needsUpdate = true; }); }
     const pic = new THREE.Mesh(kit.geo('framePic', () => new THREE.PlaneGeometry(0.86, 0.66)), canvas); pic.position.z = 0.03; g.add(pic);
   },
   guitar: ({ kit, g, c }) => {
@@ -89,10 +93,10 @@ const MODELS: Record<string, (ctx: Ctx) => void> = {
 };
 
 /** One 3D object for an instance, placed by its transform; lights included. Unknown models fall back to a labelled crate. */
-export function buildFurniture(inst: FurnitureInstance, def: FurnitureDef, kit: Kit, framePhoto: string | null): THREE.Group {
+export function buildFurniture(inst: FurnitureInstance, def: FurnitureDef, kit: Kit, framePhoto: string | null, vipFrame = false): THREE.Group {
   const g = new THREE.Group(); g.name = `furniture:${inst.id}`; g.userData = { instanceId: inst.id, defKey: def.key };
   const colors = def.variants.find(v => v.key === inst.variant)?.colors ?? def.variants[0]?.colors ?? {};
-  const ctx: Ctx = { kit, g, c: (k, fb) => colors[k] ?? fb, framePhoto };
+  const ctx: Ctx = { kit, g, c: (k, fb) => colors[k] ?? fb, framePhoto, vipFrame };
   (MODELS[def.model] ?? (({ kit: k, g: gg }) => { k.box(0xc9b28f, def.size.w, def.size.h, def.size.d, 0, def.size.h / 2, 0, gg); }))(ctx);
   if (def.light) { const l = new THREE.PointLight(def.light.color, def.light.intensity, 6); l.position.y = def.light.y; l.name = 'lampLight'; g.add(l); }
   const { scale } = furnitureTransform(inst, def);

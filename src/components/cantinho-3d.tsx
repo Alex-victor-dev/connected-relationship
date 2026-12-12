@@ -57,7 +57,7 @@ function buildAvatar(cache: Map<number, THREE.MeshStandardMaterial>, look: Avata
   return { group: g, armL, armR, legL, legR };
 }
 
-export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { sharedFinishes?: Record<string, Partial<SurfaceChoices>>; onSaveFinishes?: (scene: string, choices: Partial<SurfaceChoices>) => Promise<void>; shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null }) {
+export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared = {}, onSaveShared, onSharedChanged, myLook, partnerLook, showPartner, owned, onFail, rel, meId, partnerName, framePhoto = null, vip = false, levels = {}, balance = 0, onUpgrade, resales = [], paidCosts = {}, onSell, onAnswerSale }: { sharedFinishes?: Record<string, Partial<SurfaceChoices>>; onSaveFinishes?: (scene: string, choices: Partial<SurfaceChoices>) => Promise<void>; shared?: Record<string, { positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[]; version: number }>; onSaveShared?: (scene: Scene3D, positions: { id: string; x: number; z: number; rotation: number; stored?: boolean }[], expected: number) => Promise<number>; onSharedChanged?: () => void; paidCosts?: Record<string, number>; resales?: { id: string; item_key: string; refund: number; proposed_by: string }[]; onSell?: (item: string) => Promise<void>; onAnswerSale?: (id: string, accept: boolean) => Promise<void>; levels?: Record<string, number>; balance?: number; onUpgrade?: (instanceId: string, level: number) => Promise<void>; myLook: AvatarLook; partnerLook: AvatarLook; showPartner: boolean; owned: string[]; onFail: () => void; rel?: string; meId?: string; partnerName?: string; framePhoto?: string | null; vip?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'play' | 'decorate' | 'build'>('play');
   const modeRef = useRef<'play' | 'decorate' | 'build'>('play');
@@ -179,7 +179,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
     let world = sceneWorld(scene3d, [], raw);
     const furniture = new Map<string, THREE.Group>();
-    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current); g.visible = !inst.stored; g.userData['variant'] = inst.variant; furniture.set(inst.id, g); scene.add(g); } }
+    for (const inst of world.instances) { const def = FURNITURE[inst.defKey]; if (def) { const g = buildFurniture(inst, def, kit, frameRef.current, vip); g.visible = !inst.stored; g.userData['variant'] = inst.variant; furniture.set(inst.id, g); scene.add(g); } }
     const selection = new THREE.BoxHelper(new THREE.Object3D());
     const selectionColor = getComputedStyle(el).getPropertyValue('--c3d-selection').trim();
     const invalidColor = getComputedStyle(el).getPropertyValue('--destructive').trim();
@@ -225,7 +225,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       setDirty(layoutChanged(raw, baseline)); setSaveStatus(null);
       obs = world.obstacles; zones = world.zones;
       for (const i of world.instances) { const old = furniture.get(i.id), d = FURNITURE[i.defKey];
-        if (old && d && (old.userData['variant'] ?? 'original') !== i.variant) { scene.remove(old); const n = buildFurniture(i, d, kit, frameRef.current); n.userData['variant'] = i.variant; furniture.set(i.id, n); scene.add(n); } }
+        if (old && d && (old.userData['variant'] ?? 'original') !== i.variant) { scene.remove(old); const n = buildFurniture(i, d, kit, frameRef.current, vip); n.userData['variant'] = i.variant; furniture.set(i.id, n); scene.add(n); } }
       for (const i of world.instances) { const g = furniture.get(i.id); if (g) { g.position.set(i.x, i.y, i.z); g.rotation.y = i.rotation; g.visible = !i.stored; const def = FURNITURE[i.defKey]; if (def) g.scale.setScalar(furnitureTransform(i, def).scale); } }
       path = []; marker.visible = false; lastNear = null; setNear(null);
       scene.updateMatrixWorld(true);
@@ -461,7 +461,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       selection.geometry.dispose(); selection.material.dispose(); clearSelection.current = () => {}; stopMovement.current = () => {}; rotateSelected.current = () => {}; undoRef.current = () => {}; redoRef.current = () => {}; storeSelected.current = () => {}; placeStored.current = () => {}; transferSelected.current = () => {}; saveLayout.current = () => {}; cancelLayout.current = () => {};
       delete el.dataset['sceneReady']; if (import.meta.env.DEV) Reflect.deleteProperty(window, '__cantinhoEditor');
     };
-  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, rel, meId, levelsKey, sharedVersion]);
+  }, [myLook, partnerLook, showPartner, onFail, scene3d, goTo, ownedKey, hasFrame, vip, rel, meId, levelsKey, sharedVersion]);
 
   // Virtual joystick (own pointer, so it never fights the camera gestures).
   const base = useRef<HTMLDivElement>(null);
