@@ -1866,6 +1866,7 @@ export type Database = {
       is_approved: { Args: { _uid: string }; Returns: boolean }
       is_couple_vip: { Args: { _rel: string }; Returns: boolean }
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
+      is_pix_available: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_surprise_member: { Args: { _id: string }; Returns: boolean }
       mystery_can_read: { Args: { _game: string }; Returns: boolean }
       mystery_can_write: { Args: { _game: string }; Returns: boolean }

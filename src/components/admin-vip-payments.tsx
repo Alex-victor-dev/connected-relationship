@@ -4,7 +4,7 @@ import { Check, FileText, RefreshCw, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Field, Modal } from '@/components/common';
-import { adminVipOrdersQuery, receiptUrl, vipCatalogQuery, type VipPlan } from '@/services/vip-payments';
+import { adminVipOrdersQuery, adminVipSettingsQuery, receiptUrl, vipCatalogQuery, type VipPlan } from '@/services/vip-payments';
 import { supabase } from '@/integrations/supabase/client';
 import { reais } from '@/lib/vip-payments';
 function PlanSettings({ plan }: { plan: VipPlan }) {
@@ -14,7 +14,7 @@ function PlanSettings({ plan }: { plan: VipPlan }) {
   </form>;
 }
 export function AdminVipPayments() {
-  const qc = useQueryClient(); const catalog = useQuery(vipCatalogQuery); const orders = useQuery(adminVipOrdersQuery);
+  const qc = useQueryClient(); const catalog = useQuery(vipCatalogQuery); const settings = useQuery(adminVipSettingsQuery); const orders = useQuery(adminVipOrdersQuery);
   const [key, setKey] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [selected, setSelected] = useState<string | null>(null); const [note, setNote] = useState('');
   async function review(id: string, approve: boolean) { setBusy(true); try { const result = await supabase.rpc('review_vip_payment', { _id: id, _approve: approve, _note: note.trim() }); if (result.error) throw result.error; await Promise.all([qc.invalidateQueries({ queryKey: ['admin-vip-orders'] }), qc.invalidateQueries({ queryKey: ['relationship'] }), qc.invalidateQueries({ queryKey: ['vip-orders'] })]); setSelected(null); toast.success(approve ? 'Pagamento confirmado. VIP ativado para os dois.' : 'Pedido não confirmado.'); } catch { toast.error('Não foi possível revisar este pagamento.'); } finally { setBusy(false); } }
   return <section className="space-y-5 border-t border-border pt-6" aria-labelledby="admin-payments-title">
@@ -30,7 +30,8 @@ export function AdminVipPayments() {
       <Field label="Observação (obrigatória para recusar)"><textarea maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></Field>
       <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => { if (selected) void review(selected, true); }}><Check size={16} />Confirmar recebimento e ativar VIP</Button><Button disabled={busy || !note.trim()} variant="outline" onClick={() => { if (selected) void review(selected, false); }}><X size={16} />Não confirmar</Button></div>
     </Modal>
-    {catalog.data && <div className="space-y-4"><h3>Recebimento e planos</h3><form className="space-y-3" onSubmit={async e => { e.preventDefault(); setBusy(true); try { const r = await supabase.from('vip_payment_settings').update({ pix_key: (key ?? catalog.data.pixKey).trim() }).eq('id', true); if (r.error) throw r.error; await qc.invalidateQueries({ queryKey: ['vip-catalog'] }); toast.success('Chave Pix atualizada.'); } catch { toast.error('Não foi possível salvar a chave.'); } finally { setBusy(false); } }}><Field label="Chave Pix para recebimento"><input value={key ?? catalog.data.pixKey} maxLength={140} onChange={e => setKey(e.target.value)} required /></Field><Button variant="outline" disabled={busy}><Save size={16} />Salvar chave Pix</Button></form>
+    {settings.error && <p role="alert">Não foi possível consultar a configuração Pix.</p>}
+    {catalog.data && settings.data && <div className="space-y-4"><h3>Recebimento e planos</h3><form className="space-y-3" onSubmit={async e => { e.preventDefault(); setBusy(true); try { const r = await supabase.from('vip_payment_settings').update({ pix_key: (key ?? settings.data.pix_key).trim() }).eq('id', true); if (r.error) throw r.error; await Promise.all([qc.invalidateQueries({ queryKey: ['vip-catalog'] }), qc.invalidateQueries({ queryKey: ['admin-vip-settings'] })]); toast.success('Chave Pix atualizada.'); } catch { toast.error('Não foi possível salvar a chave.'); } finally { setBusy(false); } }}><Field label="Chave Pix para recebimento"><input value={key ?? settings.data.pix_key} maxLength={140} onChange={e => setKey(e.target.value)} required /></Field><Button variant="outline" disabled={busy}><Save size={16} />Salvar chave Pix</Button></form>
     {catalog.data.plans.map(p => <PlanSettings key={p.key} plan={p} />)}</div>}
   </section>;
 }

@@ -1,4 +1,5 @@
 # Nosso Relacionamento
+- [x] Restringir configurações Pix aos administradores e separar disponibilidade do catálogo da chave de recebimento.
 - [x] Fase 4 · Pix na Central VIP, comprovante privado e aprovação única pelo administrador (testados com conta temporária).
 - [x] Fase 4 · Recebimento Pix configurado com a chave informada por Alex.
 - [x] Fase 4 · Cartão Mercado Pago conectado, checkout por período e confirmação segura implementados.

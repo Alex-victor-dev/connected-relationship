@@ -2,3 +2,4 @@
 - Mercado Pago calls run server-side through the linked connector; only a trusted payment read checking order reference, BRL and exact amount can call the service-only grant RPC.
 - Manual Pix grants use admin_grant_vip; verified card grants use confirm_card_vip_payment, so browser writes cannot activate subscriptions.
 - Receipts are private and immutable after submission; only the uploader and administrators can read them, so financial documents are not shared with a partner.
+- Pix settings reads are admin-only; the customer catalog uses is_pix_available and a separate query cache, so it never loads the receiving key before an authorized order.

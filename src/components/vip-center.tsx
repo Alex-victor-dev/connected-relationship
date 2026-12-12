@@ -98,7 +98,7 @@ export function VipCenter() {
     <Modal open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }} title={`Casal VIP · ${selected?.name || ''}`} description="Uma assinatura para os dois parceiros.">
       <p className="vip-price">{reais(selected?.price_cents ?? 0)}</p><p className="form-note">{selected?.days} dias de VIP para o casal</p>
       <p className="text-sm text-muted-foreground">Escolham como pagar. Pix é conferido pelo administrador; o cartão é confirmado pelo Mercado Pago.</p>
-      <div className="flex flex-wrap gap-3"><Button disabled={busy || !catalog.data?.pixKey} onClick={() => void begin('pix')}>Pagar com Pix</Button><Button variant="outline" disabled={busy} onClick={() => void begin('card')}>Cartão · Mercado Pago</Button></div>
+      <div className="flex flex-wrap gap-3"><Button disabled={busy || !catalog.data?.pixAvailable} onClick={() => void begin('pix')}>Pagar com Pix</Button><Button variant="outline" disabled={busy} onClick={() => void begin('card')}>Cartão · Mercado Pago</Button></div>
     </Modal>
   </div>;
 }

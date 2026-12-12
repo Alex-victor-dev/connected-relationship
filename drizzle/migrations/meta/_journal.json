@@ -253,6 +253,13 @@
       "when": 1797044494076,
       "tag": "0035_vip_checkout_retry_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797044809321,
+      "tag": "0036_restrict_vip_payment_settings",
+      "breakpoints": true
     }
   ]
 }

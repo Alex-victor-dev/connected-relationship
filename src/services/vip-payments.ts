@@ -5,9 +5,13 @@ import { receiptError } from '@/lib/vip-payments';
 export type VipPlan = Row<'vip_payment_plans'>;
 export type VipOrder = Row<'vip_payment_orders'>;
 export const vipCatalogQuery = queryOptions({ queryKey: ['vip-catalog'], queryFn: async () => {
-  const [plans, settings] = await Promise.all([supabase.from('vip_payment_plans').select('*').order('days'), supabase.from('vip_payment_settings').select('pix_key').eq('id', true).single()]);
-  if (plans.error) throw plans.error; if (settings.error) throw settings.error;
-  return { plans: plans.data, pixKey: settings.data.pix_key };
+  const [plans, availability] = await Promise.all([supabase.from('vip_payment_plans').select('*').order('days'), supabase.rpc('is_pix_available')]);
+  if (plans.error) throw plans.error; if (availability.error) throw availability.error;
+  return { plans: plans.data, pixAvailable: availability.data };
+} });
+export const adminVipSettingsQuery = queryOptions({ queryKey: ['admin-vip-settings'], queryFn: async () => {
+  const result = await supabase.from('vip_payment_settings').select('pix_key').eq('id', true).single();
+  if (result.error) throw result.error; return result.data;
 } });
 export function vipOrdersQuery(relationshipId: string) { return queryOptions({ queryKey: ['vip-orders', relationshipId], queryFn: async () => {
   const result = await supabase.from('vip_payment_orders').select('*').eq('relationship_id', relationshipId).order('created_at', { ascending: false }).limit(30);
