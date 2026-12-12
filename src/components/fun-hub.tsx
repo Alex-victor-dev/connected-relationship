@@ -3,6 +3,10 @@ import { Link } from '@tanstack/react-router';
 import { CARD_DECKS, CHALLENGES, focusArea, pickOther, type Deck } from '@/lib/fun';
 import { useRelationship } from '@/components/relationship-context';
 import { areaInsight } from '@/lib/body-map';
+import { useServerFn } from '@tanstack/react-start';
+import { useMutation } from '@tanstack/react-query';
+import { aiChallenge } from '@/lib/fun-ai.functions';
+import { isVip } from '@/lib/vip';
 
 const DECKS = Object.keys(CARD_DECKS) as Deck[];
 
@@ -13,6 +17,9 @@ export function FunHub() {
   const data = useRelationship();
   const focus = focusArea(data.areas.map(a => { const i = areaInsight(data, a.id); return { name: a.name, score: i.average ?? i.mine, regressed: i.regressed }; }));
   const [special, setSpecial] = useState<string | null>(null);
+  const vip = isVip(data.relationship);
+  const ask = useServerFn(aiChallenge);
+  const ai = useMutation({ mutationFn: ask, onSuccess: r => { if (r.text) setSpecial(r.text); } });
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4" data-testid="fun-hub">
       <header className="rounded-3xl bg-linear-to-br from-fuchsia-800 to-pink-500 p-6 text-primary-foreground">
@@ -27,8 +34,11 @@ export function FunHub() {
           <p className="mt-2 min-h-12 text-lg" data-testid="fun-focus-challenge">{special ?? focus.challenges[0]}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button onClick={() => setSpecial(c => pickOther(focus.challenges, c ?? focus.challenges[0]))} className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">🔄 Outra ideia</button>
+            {vip ? <button disabled={ai.isPending} onClick={() => data.relationship && ai.mutate({ data: { relationshipId: data.relationship.id, area: focus.name } })} className="rounded-full bg-fuchsia-700 px-4 py-2 text-sm text-primary-foreground disabled:opacity-60">{ai.isPending ? '✨ Criando…' : '✨ Criar desafio com IA'}</button>
+              : <Link to="/vip" className="rounded-full bg-muted px-4 py-2 text-sm">👑 Desafios com IA no Casal VIP</Link>}
             <button onClick={() => { setDeck(focus.deck); setCard(pickOther(CARD_DECKS[focus.deck])); }} className="rounded-full bg-muted px-4 py-2 text-sm">🃏 Carta sobre isso</button>
           </div>
+          {(ai.isError || ai.data?.error) && <p className="mt-2 text-sm text-destructive">Não deu para criar o desafio agora. Tentem de novo em instantes.</p>}
         </> : <p className="mt-1 text-sm text-muted-foreground">Avaliem as áreas em <Link to="/avaliacoes" search={{}} className="underline">Nosso Relacionamento</Link> para receber missões feitas sob medida para vocês.</p>}
       </section>
       <section className="grid gap-3 sm:grid-cols-2">
