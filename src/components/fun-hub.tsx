@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { CARD_DECKS, CHALLENGES, pickOther, type Deck } from '@/lib/fun';
+import { CARD_DECKS, CHALLENGES, focusArea, pickOther, type Deck } from '@/lib/fun';
+import { useRelationship } from '@/components/relationship-context';
+import { areaInsight } from '@/lib/body-map';
 
 const DECKS = Object.keys(CARD_DECKS) as Deck[];
 
@@ -8,6 +10,9 @@ export function FunHub() {
   const [deck, setDeck] = useState<Deck>('Romance');
   const [card, setCard] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<string | null>(null);
+  const data = useRelationship();
+  const focus = focusArea(data.areas.map(a => { const i = areaInsight(data, a.id); return { name: a.name, score: i.average ?? i.mine, regressed: i.regressed }; }));
+  const [special, setSpecial] = useState<string | null>(null);
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4" data-testid="fun-hub">
       <header className="rounded-3xl bg-linear-to-br from-fuchsia-800 to-pink-500 p-6 text-primary-foreground">
@@ -15,6 +20,17 @@ export function FunHub() {
         <h1 className="text-2xl font-bold">Sala de jogos do casal 🎲</h1>
         <p className="mt-1 text-sm opacity-90">Brincadeiras, perguntas e desafios para viverem juntos.</p>
       </header>
+      <section className="rounded-2xl border-2 border-fuchsia-300 bg-fuchsia-50 p-4 text-foreground" data-testid="fun-focus">
+        <h2 className="font-semibold">💖 Missão especial para vocês</h2>
+        {focus ? <>
+          <p className="mt-1 text-sm text-muted-foreground">Escolhida para nutrir <strong>{focus.name}</strong>, a área que mais pede carinho agora.</p>
+          <p className="mt-2 min-h-12 text-lg" data-testid="fun-focus-challenge">{special ?? focus.challenges[0]}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button onClick={() => setSpecial(c => pickOther(focus.challenges, c ?? focus.challenges[0]))} className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">🔄 Outra ideia</button>
+            <button onClick={() => { setDeck(focus.deck); setCard(pickOther(CARD_DECKS[focus.deck])); }} className="rounded-full bg-muted px-4 py-2 text-sm">🃏 Carta sobre isso</button>
+          </div>
+        </> : <p className="mt-1 text-sm text-muted-foreground">Avaliem as áreas em <Link to="/avaliacoes" search={{}} className="underline">Nosso Relacionamento</Link> para receber missões feitas sob medida para vocês.</p>}
+      </section>
       <section className="grid gap-3 sm:grid-cols-2">
         <Link to="/sugestoes-misteriosas" className="rounded-2xl border bg-card p-4 hover:shadow-md"><div className="text-3xl">🎁</div><h2 className="font-semibold">Presentes Misteriosos</h2><p className="text-sm text-muted-foreground">Escolha uma das caixas e descubra a surpresa.</p></Link>
         <Link to="/surpresas" className="rounded-2xl border bg-card p-4 hover:shadow-md"><div className="text-3xl">🤖</div><h2 className="font-semibold">Robôs da Surpresa</h2><p className="text-sm text-muted-foreground">Troquem presentes e revelem juntos.</p></Link>
