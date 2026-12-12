@@ -11,6 +11,7 @@ import { useRoomLive } from '@/hooks/use-room-live';
 import { FridgeBoard } from '@/components/fridge-board';
 import { CoupleEconomy } from '@/components/couple-economy';
 import { AvatarCustomizer } from '@/components/avatar-customizer';
+import { vipMonths } from '@/lib/vip';
 import { Empty, Loading } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { resolveLook } from '@/lib/avatars';
@@ -163,7 +164,7 @@ function Cantinho() {
     </section>
     <section className="analytics-section">
       <div className="section-top"><div><h2>Personalizar meu avatar</h2><p>As escolhas de cabelo, roupa e acessório aparecem no quartinho.</p></div></div>
-      <AvatarCustomizer key={mine ? 'saved' : 'new'} initial={resolveLook(mine)} rel={rel} uid={uid} name={myName} />
+      <AvatarCustomizer key={mine ? 'saved' : 'new'} initial={resolveLook(mine)} rel={rel} uid={uid} name={myName} vipMonths={vipMonths(data.relationship)} />
     </section>
   </div>;
 }

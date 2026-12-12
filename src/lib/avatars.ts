@@ -4,7 +4,9 @@ export const OUTFIT_COLORS = { teal: '#14b8a6', rose: '#f43f5e', navy: '#334a7a'
 export type SkinTone = keyof typeof SKIN_TONES; export type HairColor = keyof typeof HAIR_COLORS; export type OutfitColor = keyof typeof OUTFIT_COLORS;
 export type HairStyle = 'short' | 'long' | 'curly' | 'bun' | 'wavy' | 'buzz';
 export type Outfit = 'casual' | 'pajama' | 'work' | 'hoodie';
-export type AvatarAccessory = 'none' | 'glasses' | 'headphones' | 'tiara' | 'cap' | 'beard';
+export type AvatarAccessory = 'none' | 'glasses' | 'headphones' | 'tiara' | 'cap' | 'beard' | VipAccessory;
+export type VipAccessory = 'vip_laurel' | 'vip_moon' | 'vip_crown' | 'vip_crystal' | 'vip_imperial' | 'vip_halo';
+export const VIP_ACCESSORY_KEYS: VipAccessory[] = ['vip_laurel', 'vip_moon', 'vip_crown', 'vip_crystal', 'vip_imperial', 'vip_halo'];
 export interface AvatarLook { skin: SkinTone; hair: HairStyle; hair_color: HairColor; outfit: Outfit; outfit_color: OutfitColor; accessory: AvatarAccessory }
 export const HAIR_STYLES: { key: HairStyle; label: string }[] = [
   { key: 'short', label: 'Curto' }, { key: 'buzz', label: 'Raspado' }, { key: 'wavy', label: 'Ondulado' },
@@ -24,6 +26,6 @@ export function resolveLook(row?: Partial<Record<keyof AvatarLook, unknown>> | n
     hair_color: pick(row?.hair_color, Object.keys(HAIR_COLORS) as HairColor[], DEFAULT_LOOK.hair_color),
     outfit: pick(row?.outfit, OUTFITS.map(o => o.key), DEFAULT_LOOK.outfit),
     outfit_color: pick(row?.outfit_color, Object.keys(OUTFIT_COLORS) as OutfitColor[], DEFAULT_LOOK.outfit_color),
-    accessory: pick(row?.accessory, AVATAR_ACCESSORIES.map(a => a.key), DEFAULT_LOOK.accessory),
+    accessory: pick(row?.accessory, [...AVATAR_ACCESSORIES.map(a => a.key), ...VIP_ACCESSORY_KEYS], DEFAULT_LOOK.accessory),
   };
 }

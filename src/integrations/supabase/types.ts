@@ -1241,6 +1241,7 @@ export type Database = {
           share_individual_scores: boolean
           status: string
           subscription_plan: string
+          subscription_started_at: string | null
           subscription_valid_until: string | null
           updated_at: string
         }
@@ -1255,6 +1256,7 @@ export type Database = {
           share_individual_scores?: boolean
           status?: string
           subscription_plan?: string
+          subscription_started_at?: string | null
           subscription_valid_until?: string | null
           updated_at?: string
         }
@@ -1268,6 +1270,7 @@ export type Database = {
           share_individual_scores?: boolean
           status?: string
           subscription_plan?: string
+          subscription_started_at?: string | null
           subscription_valid_until?: string | null
           updated_at?: string
         }
@@ -1765,6 +1768,7 @@ export type Database = {
         Args: { _instance: string; _level: number; _rel: string }
         Returns: number
       }
+      vip_months: { Args: { _rel: string }; Returns: number }
     }
     Enums: {
       app_role: "admin"

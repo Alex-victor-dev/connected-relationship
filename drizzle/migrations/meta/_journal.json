@@ -225,6 +225,13 @@
       "when": 1797041460348,
       "tag": "0031_couple_vip_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797041820072,
+      "tag": "0032_vip_collections",
+      "breakpoints": true
     }
   ]
 }
