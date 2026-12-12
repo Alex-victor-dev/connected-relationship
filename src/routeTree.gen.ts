@@ -24,6 +24,7 @@ import { Route as AuthenticatedMeuRelacionamentoRouteImport } from './routes/_au
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
 import { Route as AuthenticatedSugestoesRouteImport } from './routes/_authenticated/sugestoes'
+import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vip'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthenticatedSugestoesMisteriosasIndexRouteImport } from './routes/_authenticated/sugestoes-misteriosas.index'
 import { Route as AuthenticatedSugestoesMisteriosasIdRouteImport } from './routes/_authenticated/sugestoes-misteriosas.$id'
@@ -107,6 +108,11 @@ const AuthenticatedSugestoesRoute = AuthenticatedSugestoesRouteImport.update({
   path: '/sugestoes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVipRoute = AuthenticatedVipRouteImport.update({
+  id: '/vip',
+  path: '/vip',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ConviteTokenRoute = ConviteTokenRouteImport.update({
   id: '/convite/$token',
   path: '/convite/$token',
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
+  '/vip': typeof AuthenticatedVipRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
+  '/vip': typeof AuthenticatedVipRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/_authenticated/sugestoes': typeof AuthenticatedSugestoesRoute
+  '/_authenticated/vip': typeof AuthenticatedVipRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/_authenticated/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/plano'
     | '/reclamacoes'
     | '/sugestoes'
+    | '/vip'
     | '/convite/$token'
     | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/plano'
     | '/reclamacoes'
     | '/sugestoes'
+    | '/vip'
     | '/convite/$token'
     | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/_authenticated/plano'
     | '/_authenticated/reclamacoes'
     | '/_authenticated/sugestoes'
+    | '/_authenticated/vip'
     | '/convite/$token'
     | '/_authenticated/sugestoes-misteriosas/$id'
     | '/_authenticated/surpresas/$id'
@@ -385,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSugestoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vip': {
+      id: '/_authenticated/vip'
+      path: '/vip'
+      fullPath: '/vip'
+      preLoaderRoute: typeof AuthenticatedVipRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/convite/$token': {
       id: '/convite/$token'
       path: '/convite/$token'
@@ -434,6 +453,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
   AuthenticatedSugestoesRoute: typeof AuthenticatedSugestoesRoute
+  AuthenticatedVipRoute: typeof AuthenticatedVipRoute
   AuthenticatedSugestoesMisteriosasIdRoute: typeof AuthenticatedSugestoesMisteriosasIdRoute
   AuthenticatedSurpresasIdRoute: typeof AuthenticatedSurpresasIdRoute
   AuthenticatedSugestoesMisteriosasIndexRoute: typeof AuthenticatedSugestoesMisteriosasIndexRoute
@@ -451,6 +471,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
   AuthenticatedSugestoesRoute: AuthenticatedSugestoesRoute,
+  AuthenticatedVipRoute: AuthenticatedVipRoute,
   AuthenticatedSugestoesMisteriosasIdRoute:
     AuthenticatedSugestoesMisteriosasIdRoute,
   AuthenticatedSurpresasIdRoute: AuthenticatedSurpresasIdRoute,

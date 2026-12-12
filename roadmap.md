@@ -1,4 +1,5 @@
 # Nosso Relacionamento
+- [x] Central Casal VIP dentro do app: menu, planos, assinatura e vitrine das coleções; sem cobrança.
 - [x] Autenticação, perfil e recuperação de senha.
 - [x] Relacionamento e convite seguro entre duas contas.
 - [x] Dashboard e avaliações persistidas.
