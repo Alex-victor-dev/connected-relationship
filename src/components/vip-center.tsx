@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Check, Crown, Gift, LockKeyhole, ShieldCheck, Sofa, Sparkles } from 'lucide-react';
 import { useRelationship } from '@/components/relationship-context';
@@ -7,16 +8,29 @@ import { Modal } from '@/components/common';
 import { MiniAvatar } from '@/components/mini-avatar';
 import { DEFAULT_LOOK } from '@/lib/avatars';
 import { isVip, vipDaysLeft, vipMonths, VIP_COLLECTIONS } from '@/lib/vip';
-
-const plans = [
-  { name: 'Mensal', price: 'R$ 29,99', period: 'por mês', detail: 'Mais liberdade para começar.' },
-  { name: 'Trimestral', price: 'R$ 79,90', period: 'a cada 3 meses', detail: 'Equivale a R$ 26,63 por mês.' },
-  { name: 'Anual', price: 'R$ 249,90', period: 'por ano', detail: 'Equivale a R$ 20,83 por mês.' },
-];
+import { vipCatalogQuery, vipOrdersQuery, startVipOrder, type VipPlan } from '@/services/vip-payments';
+import { VipCheckout } from '@/components/vip-checkout';
+import { reais, PAYMENT_LABELS } from '@/lib/vip-payments';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 export function VipCenter() {
   const { relationship } = useRelationship();
-  const [selected, setSelected] = useState<(typeof plans)[number] | null>(null);
+  const [selected, setSelected] = useState<VipPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  const qc = useQueryClient();
+  const catalog = useQuery(vipCatalogQuery);
+  const orders = useQuery({ ...vipOrdersQuery(relationship?.id ?? ''), enabled: !!relationship });
+  const openOrder = orders.data?.find(o => o.status === 'draft' || o.status === 'submitted');
+  async function begin(method: 'pix' | 'card') {
+    if (!relationship || !selected) return;
+    setBusy(true);
+    try {
+      if (method === 'pix') await startVipOrder(relationship.id, selected.key);
+      else { const r = await supabase.rpc('create_card_vip_payment', { _rel: relationship.id, _plan: selected.key }); if (r.error) throw r.error; }
+      await qc.invalidateQueries({ queryKey: ['vip-orders'] }); setSelected(null);
+    } catch { toast.error('Não foi possível iniciar este pedido. Tente novamente.'); } finally { setBusy(false); }
+  }
   const active = isVip(relationship);
   const months = vipMonths(relationship);
   const current = VIP_COLLECTIONS.find(c => c.tier === Math.min(months, 6));
@@ -40,16 +54,19 @@ export function VipCenter() {
     <section className="vip-section" aria-labelledby="vip-plans-heading">
       <div className="section-top"><div><h2 id="vip-plans-heading">{active ? 'Planos para continuar a história' : 'Escolham o ritmo de vocês'}</h2><p>O mesmo Casal VIP, com três períodos de assinatura.</p></div></div>
       <div className="grid gap-4 md:grid-cols-3">
-        {plans.map(plan => <article key={plan.name} className={`vip-plan ${plan.name === 'Anual' ? 'vip-plan-featured' : ''}`}>
+        {catalog.data?.plans.filter(p => p.enabled).map(plan => <article key={plan.key} className={`vip-plan ${plan.key === 'yearly' ? 'vip-plan-featured' : ''}`}>
           <div className="flex min-h-6 items-center justify-between gap-2"><h3>{plan.name}</h3>{plan.name === 'Anual' && <span className="status-badge warning-text">Melhor custo-benefício</span>}</div>
-          <p className="vip-price">{plan.price}</p><p className="form-note">{plan.period}</p>
-          <p className="text-sm text-muted-foreground">{plan.detail}</p>
+          <p className="vip-price">{reais(plan.price_cents)}</p><p className="form-note">{plan.days} dias de VIP</p>
           <p className="flex items-center gap-2 text-sm"><Check size={16} className="text-primary" /> Uma assinatura para os dois</p>
-          <Button variant={plan.name === 'Anual' ? 'default' : 'outline'} disabled={!relationship} onClick={() => setSelected(plan)}>Ver plano {plan.name.toLowerCase()}<ArrowRight size={16} /></Button>
+          <Button variant={plan.name === 'Anual' ? 'default' : 'outline'} disabled={!relationship || !!openOrder || orders.isLoading} onClick={() => setSelected(plan)}>Ver plano {plan.name.toLowerCase()}<ArrowRight size={16} /></Button>
         </article>)}
       </div>
-      <p className="form-note mt-4">A contratação ainda está sendo preparada. Nenhum valor é cobrado nesta tela.</p>
+      {catalog.isLoading && <p className="form-note">Carregando planos…</p>}
+      {(catalog.error || orders.error) && <p role="alert">Não foi possível carregar os planos ou pedidos. <Button variant="link" onClick={() => { void catalog.refetch(); void orders.refetch(); }}>Tentar novamente</Button></p>}
+      <p className="form-note mt-4">Pagamento por período, sem renovação automática. O acesso é ativado somente após confirmação.</p>
     </section>
+    {openOrder && <section className="vip-section" aria-labelledby="vip-order-heading"><h2 id="vip-order-heading" className="mb-4">Seu pedido VIP</h2><VipCheckout key={openOrder.id} order={openOrder} /></section>}
+    {!!orders.data?.some(o => o.status !== 'draft' && o.status !== 'submitted') && <section className="vip-section"><h2>Histórico de pagamentos</h2><div className="mt-4 space-y-3">{orders.data.filter(o => o.status !== 'draft' && o.status !== 'submitted').map(o => <div key={o.id} className="flex flex-wrap justify-between gap-2 border-b border-border pb-3"><div><strong>{reais(o.price_cents)} · {o.days} dias</strong><p className="form-note">{new Date(o.created_at).toLocaleDateString('pt-BR')}{o.review_note ? ` · ${o.review_note}` : ''}</p></div><span className="form-note">{o.revoked_at ? 'Estornado' : PAYMENT_LABELS[o.status]}</span></div>)}</div></section>}
 
     <section className="vip-section" aria-labelledby="vip-loyalty-heading">
       <div className="section-top"><div><p className="eyebrow">EVOLUÇÃO VIP</p><h2 id="vip-loyalty-heading">Cada mês, uma nova identidade</h2><p>Conheçam as peças e acompanhem os meses seguidos de VIP.</p></div></div>
@@ -79,9 +96,9 @@ export function VipCenter() {
       </div>
     </section>
     <Modal open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }} title={`Casal VIP · ${selected?.name || ''}`} description="Uma assinatura para os dois parceiros.">
-      <p className="vip-price">{selected?.price}</p><p className="form-note">{selected?.period}</p>
-      <p className="text-sm text-muted-foreground">O pagamento ainda não está disponível. Nenhuma assinatura foi contratada e nenhum valor foi cobrado.</p>
-      <Button onClick={() => setSelected(null)}>Entendi</Button>
+      <p className="vip-price">{reais(selected?.price_cents ?? 0)}</p><p className="form-note">{selected?.days} dias de VIP para o casal</p>
+      <p className="text-sm text-muted-foreground">Escolham como pagar. Pix é conferido pelo administrador; o cartão é confirmado pelo Mercado Pago.</p>
+      <div className="flex flex-wrap gap-3"><Button disabled={busy || !catalog.data?.pixKey} onClick={() => void begin('pix')}>Pagar com Pix</Button><Button variant="outline" disabled={busy} onClick={() => void begin('card')}>Cartão · Mercado Pago</Button></div>
     </Modal>
   </div>;
 }

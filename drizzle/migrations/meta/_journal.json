@@ -239,6 +239,20 @@
       "when": 1797043211377,
       "tag": "0033_vip_manual_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797044193991,
+      "tag": "0034_vip_mercadopago_checkout",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797044494076,
+      "tag": "0035_vip_checkout_retry_guard",
+      "breakpoints": true
     }
   ]
 }

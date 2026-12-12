@@ -1,7 +1,8 @@
 # Nosso Relacionamento
-- [ ] Fase 4 · Pix na Central VIP, comprovante privado e aprovação única pelo administrador.
-- [ ] Fase 4 · Ativar recebimento Pix: aguarda a chave do Alex.
-- [ ] Fase 4 · Cartão Mercado Pago e confirmação automática pela conexão escolhida por Alex.
+- [x] Fase 4 · Pix na Central VIP, comprovante privado e aprovação única pelo administrador (testados com conta temporária).
+- [x] Fase 4 · Recebimento Pix configurado com a chave informada por Alex.
+- [x] Fase 4 · Cartão Mercado Pago conectado, checkout por período e confirmação segura implementados.
+- [ ] Fase 4 · Publicar o novo recebimento de confirmações e validar uma compra de cartão: depende de publicação e pagamento feito pelo usuário; não gerar cobrança de teste na conta real.
 - [x] Central Casal VIP dentro do app: menu, planos, assinatura e vitrine das coleções; sem cobrança.
 - [x] Autenticação, perfil e recuperação de senha.
 - [x] Relacionamento e convite seguro entre duas contas.

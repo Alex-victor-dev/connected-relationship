@@ -8,9 +8,10 @@ import { PageTitle, Loading, Empty } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { pageHead } from '@/lib/meta';
 import { formatDate } from '@/lib/scores';
+import { AdminVipPayments } from '@/components/admin-vip-payments';
 
 export const Route = createFileRoute('/_authenticated/admin')({
-  head: () => pageHead('Administração', 'Aprove ou bloqueie o acesso de usuários.'),
+  head: () => pageHead('Administração', 'Gerencie o acesso dos usuários, configure planos e confira pagamentos do Casal VIP.'),
   component: AdminPage,
 });
 
@@ -46,6 +47,7 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <PageTitle eyebrow="ADMINISTRAÇÃO" title="Controle de acesso" description="Aprove novos cadastros ou bloqueie contas." />
+      <AdminVipPayments />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[['Total de usuários', users.length], ['Pendentes', count('PENDING')], ['Aprovados', count('APPROVED')], ['Bloqueados', count('BLOCKED')]].map(([l, v]) => (
           <div key={l} className="rounded-xl border border-border bg-card p-4">

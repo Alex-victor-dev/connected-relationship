@@ -41,4 +41,4 @@
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
 - Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.
-- VIP: relationships plan/valid_until, read via isVip; only admin_grant_vip writes it.
+- VIP: use isVip; grants follow src/services/AGENTS.md to prevent client activation.

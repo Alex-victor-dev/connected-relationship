@@ -6,8 +6,11 @@ export function receiptError(file: { size: number; type: string }) {
   return null;
 }
 export function reais(cents: number) { return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+export function exactPaymentAmount(amount: number, expectedCents: number, currency: string) {
+  return currency === 'BRL' && Number.isFinite(amount) && Math.abs(amount * 100 - expectedCents) < 0.000001;
+}
 export function validCardUrl(value: string) {
   if (!value) return true;
-  try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'pay.kiwify.com.br' && !url.username && !url.password && !url.port; } catch { return false; }
+  try { const url = new URL(value); return url.protocol === 'https:' && ['www.mercadopago.com.br', 'mercadopago.com.br'].includes(url.hostname) && !url.username && !url.password && !url.port; } catch { return false; }
 }
 export const PAYMENT_LABELS: Record<string, string> = { draft: 'Aguardando comprovante', submitted: 'Em análise', approved: 'Aprovado', rejected: 'Não confirmado', cancelled: 'Cancelado' };

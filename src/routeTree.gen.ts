@@ -30,6 +30,7 @@ import { Route as AuthenticatedSugestoesMisteriosasIndexRouteImport } from './ro
 import { Route as AuthenticatedSugestoesMisteriosasIdRouteImport } from './routes/_authenticated/sugestoes-misteriosas.$id'
 import { Route as AuthenticatedSurpresasIndexRouteImport } from './routes/_authenticated/surpresas.index'
 import { Route as AuthenticatedSurpresasIdRouteImport } from './routes/_authenticated/surpresas.$id'
+import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -142,6 +143,12 @@ const AuthenticatedSurpresasIdRoute =
     path: '/surpresas/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicMercadopagoWebhookRoute =
+  ApiPublicMercadopagoWebhookRouteImport.update({
+    id: '/api/public/mercadopago-webhook',
+    path: '/api/public/mercadopago-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/convite/$token': typeof ConviteTokenRoute
   '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/sugestoes-misteriosas/': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
@@ -184,6 +192,7 @@ export interface FileRoutesByTo {
   '/convite/$token': typeof ConviteTokenRoute
   '/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/sugestoes-misteriosas': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/surpresas': typeof AuthenticatedSurpresasIndexRoute
 }
@@ -208,6 +217,7 @@ export interface FileRoutesById {
   '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/sugestoes-misteriosas/$id': typeof AuthenticatedSugestoesMisteriosasIdRoute
   '/_authenticated/surpresas/$id': typeof AuthenticatedSurpresasIdRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/_authenticated/sugestoes-misteriosas/': typeof AuthenticatedSugestoesMisteriosasIndexRoute
   '/_authenticated/surpresas/': typeof AuthenticatedSurpresasIndexRoute
 }
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
+    | '/api/public/mercadopago-webhook'
     | '/sugestoes-misteriosas/'
     | '/surpresas/'
   fileRoutesByTo: FileRoutesByTo
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/sugestoes-misteriosas/$id'
     | '/surpresas/$id'
+    | '/api/public/mercadopago-webhook'
     | '/sugestoes-misteriosas'
     | '/surpresas'
   id:
@@ -277,6 +289,7 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/_authenticated/sugestoes-misteriosas/$id'
     | '/_authenticated/surpresas/$id'
+    | '/api/public/mercadopago-webhook'
     | '/_authenticated/sugestoes-misteriosas/'
     | '/_authenticated/surpresas/'
   fileRoutesById: FileRoutesById
@@ -288,6 +301,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
+  ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -439,6 +453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSurpresasIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/mercadopago-webhook': {
+      id: '/api/public/mercadopago-webhook'
+      path: '/api/public/mercadopago-webhook'
+      fullPath: '/api/public/mercadopago-webhook'
+      preLoaderRoute: typeof ApiPublicMercadopagoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -490,6 +511,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ConviteTokenRoute: ConviteTokenRoute,
+  ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

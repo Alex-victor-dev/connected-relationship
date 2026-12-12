@@ -1623,6 +1623,12 @@ export type Database = {
           days: number
           granted_until: string | null
           id: string
+          method: string
+          mp_attempt: number
+          mp_checkout_started: boolean
+          mp_checkout_url: string | null
+          mp_payment_id: string | null
+          mp_preference_id: string | null
           pix_key: string
           plan_key: string
           price_cents: number
@@ -1632,6 +1638,7 @@ export type Database = {
           review_note: string
           reviewed_at: string | null
           reviewed_by: string | null
+          revoked_at: string | null
           status: string
         }
         ComputedFields: never
@@ -1640,6 +1647,12 @@ export type Database = {
           days: number
           granted_until?: string | null
           id?: string
+          method?: string
+          mp_attempt?: number
+          mp_checkout_started?: boolean
+          mp_checkout_url?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
           pix_key: string
           plan_key: string
           price_cents: number
@@ -1649,6 +1662,7 @@ export type Database = {
           review_note?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revoked_at?: string | null
           status?: string
         }
         Update: {
@@ -1656,6 +1670,12 @@ export type Database = {
           days?: number
           granted_until?: string | null
           id?: string
+          method?: string
+          mp_attempt?: number
+          mp_checkout_started?: boolean
+          mp_checkout_url?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
           pix_key?: string
           plan_key?: string
           price_cents?: number
@@ -1665,6 +1685,7 @@ export type Database = {
           review_note?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revoked_at?: string | null
           status?: string
         }
         Relationships: [
@@ -1794,7 +1815,21 @@ export type Database = {
         Args: { _key: string; _rel: string }
         Returns: number
       }
+      confirm_card_vip_payment: {
+        Args: {
+          _cents: number
+          _currency: string
+          _id: string
+          _payment: string
+          _status: string
+        }
+        Returns: boolean
+      }
       couple_balance: { Args: { _rel: string }; Returns: number }
+      create_card_vip_payment: {
+        Args: { _plan: string; _rel: string }
+        Returns: string
+      }
       create_invite: { Args: { _ttl_hours?: number }; Returns: Json }
       create_mystery_game: {
         Args: {
@@ -1862,6 +1897,7 @@ export type Database = {
         Returns: string
       }
       require_approved: { Args: Record<PropertyKey, never>; Returns: undefined }
+      reserve_vip_card_checkout: { Args: { _id: string }; Returns: number }
       respond_room_invite: {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
