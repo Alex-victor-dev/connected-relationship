@@ -1,0 +1,1 @@
+- Gestures (`GESTURES`, room.ts) move avatars in the UI only; saved positions never change.

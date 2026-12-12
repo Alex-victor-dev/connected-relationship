@@ -28,7 +28,6 @@
 - Room poses (lying, kissing, spooning) derive from saved positions and existing `touch` events (`spoon` body) in `src/lib/room.ts`; spooning ends when either partner moves, so no extra table is needed.
 - Cantinho areas (quarto, varanda) are a pure `area` field on each spot in `src/lib/room.ts`; adding a room means new spots plus widening the spot CHECK constraints, so positions/invites keep one table.
 - Couple coins come only from `claim_couple_mission` (server re-checks real activity, once per mission per week) and are spent only via `propose_couple_purchase` + partner-only `answer_couple_purchase`; members can only SELECT the tables, so nobody can mint coins or buy alone. Locked areas are enforced by a trigger on `couple_room_state`.
-- Gestures (`GESTURES`, room.ts) move avatars in the UI only; saved positions never change.
 - Furniture poses derive from saved spots in `couple-room.tsx`; movie night is a `touch` event `movie[:title]` read by `movieSession` (no streaming sync API).
 - Decoration placement lives in `couple_decor_layout` (one row per couple and owned decor, both members move it) with shop x/y as fallback; the pet's wandering moods are client-only and never saved.
 - The 3D Cantinho uses plain Three.js (no react-three-fiber) lazy-loaded behind `<ClientOnly>` in `src/components/cantinho-3d.tsx`, with pure helpers in `src/lib/room3d.ts`; the classic 2D room stays the default and the 3D view never writes positions, so it can be dropped without data loss.
@@ -42,4 +41,4 @@
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
 - Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.
-- VIP status lives on relationships (plan + valid_until), checked via isVip (src/lib/vip.ts) / is_couple_vip; members cannot write it (trigger), only admin_grant_vip, so nobody self-upgrades.
+- VIP: relationships plan/valid_until, read via isVip; only admin_grant_vip writes it.
