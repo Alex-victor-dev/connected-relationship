@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, ClipboardList, MessageCircle, Lightbulb, ListChecks, History, HeartHandshake, Settings, LogOut, Bell, Menu, X, ChevronRight, ShieldCheck, Gift, Sofa, PackageOpen, Crown } from 'lucide-react';
+import { Sparkles, LayoutDashboard, ClipboardList, MessageCircle, Lightbulb, ListChecks, History, HeartHandshake, Settings, LogOut, Bell, Menu, X, ChevronRight, ShieldCheck, Gift, Sofa, PackageOpen, Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { relationshipQuery } from '@/services/relationship';
 import { isVip, vipDaysLeft } from '@/lib/vip';
@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/scores';
 const IDLE_MS=10*60*1000;const IDLE_KEY='nr:last-active';
 const navigation = [
- {to:'/vip',name:'Casal VIP',icon:Crown},
- {to:'/dashboard',name:'Dashboard',icon:LayoutDashboard}, {to:'/avaliacoes',name:'Avaliações',icon:ClipboardList},
+ {to:'/universo',name:'Nosso Universo',icon:Sparkles}, {to:'/vip',name:'Casal VIP',icon:Crown},
+ {to:'/dashboard',name:'Nosso Relacionamento',icon:LayoutDashboard}, {to:'/avaliacoes',name:'Avaliações',icon:ClipboardList},
  {to:'/reclamacoes',name:'Reclamações',icon:MessageCircle}, {to:'/sugestoes',name:'Sugestões e melhorias',icon:Lightbulb},
  {to:'/plano',name:'Plano de ação',icon:ListChecks}, {to:'/historico',name:'Histórico',icon:History}, {to:'/surpresas',name:'Troca a Dois',icon:Gift}, {to:'/cantinho',name:'Nosso Cantinho',icon:Sofa}, {to:'/sugestoes-misteriosas',name:'Presentes Misteriosos',icon:PackageOpen},
  {to:'/meu-relacionamento',name:'Meu relacionamento',icon:HeartHandshake}, {to:'/configuracoes',name:'Configurações',icon:Settings},

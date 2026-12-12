@@ -6,7 +6,7 @@ import { lovable } from '@/integrations/lovable';
 import { Button } from '@/components/ui/button';
 import { Brand, Field } from '@/components/common';
 import couple from '@/assets/couple.jpg';
-export function safeNext(value?: string) { return value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : '/dashboard'; }
+export function safeNext(value?: string) { return value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : '/universo'; }
 export function AuthPage({ next, embedded }: { next?: string | undefined; embedded?: boolean }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login'|'signup'|'forgot'>('login');

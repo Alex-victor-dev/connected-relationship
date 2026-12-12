@@ -26,7 +26,7 @@ function AccessPage() {
   });
   if (isLoading) return <Loading />;
   if (data === null) { navigate({ to: '/auth', replace: true }); return null; }
-  if (data === 'APPROVED') { navigate({ to: '/dashboard', replace: true }); return null; }
+  if (data === 'APPROVED') { navigate({ to: '/universo', replace: true }); return null; }
   const blocked = data === 'BLOCKED';
   const inactive = data === 'INACTIVE';
   async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); navigate({ to: '/auth', replace: true }); }

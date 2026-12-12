@@ -49,7 +49,7 @@ export function Landing() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [faq, setFaq] = useState<number | null>(0);
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: '/dashboard' }); }); }, [navigate]);
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: '/universo' }); }); }, [navigate]);
   useEffect(() => {
     const els = document.querySelectorAll('.lp-reveal');
     if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
