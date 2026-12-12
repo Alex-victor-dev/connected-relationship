@@ -42,4 +42,3 @@
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
 - Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.
 - VIP: use isVip; grants follow src/services/AGENTS.md to prevent client activation.
-- Signed-in home is /universo (Universe hub); module cards link to existing routes, so new modules plug in without moving data.
