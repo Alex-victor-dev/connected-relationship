@@ -23,6 +23,7 @@ import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMeuRelacionamentoRouteImport } from './routes/_authenticated/meu-relacionamento'
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
+import { Route as AuthenticatedShoppingRouteImport } from './routes/_authenticated/shopping'
 import { Route as AuthenticatedSugestoesRouteImport } from './routes/_authenticated/sugestoes'
 import { Route as AuthenticatedUniversoRouteImport } from './routes/_authenticated/universo'
 import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vip'
@@ -105,6 +106,11 @@ const AuthenticatedReclamacoesRoute =
     path: '/reclamacoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedShoppingRoute = AuthenticatedShoppingRouteImport.update({
+  id: '/shopping',
+  path: '/shopping',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSugestoesRoute = AuthenticatedSugestoesRouteImport.update({
   id: '/sugestoes',
   path: '/sugestoes',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
+  '/shopping': typeof AuthenticatedShoppingRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/universo': typeof AuthenticatedUniversoRoute
   '/vip': typeof AuthenticatedVipRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
+  '/shopping': typeof AuthenticatedShoppingRoute
   '/sugestoes': typeof AuthenticatedSugestoesRoute
   '/universo': typeof AuthenticatedUniversoRoute
   '/vip': typeof AuthenticatedVipRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/_authenticated/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
+  '/_authenticated/shopping': typeof AuthenticatedShoppingRoute
   '/_authenticated/sugestoes': typeof AuthenticatedSugestoesRoute
   '/_authenticated/universo': typeof AuthenticatedUniversoRoute
   '/_authenticated/vip': typeof AuthenticatedVipRoute
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
     | '/meu-relacionamento'
     | '/plano'
     | '/reclamacoes'
+    | '/shopping'
     | '/sugestoes'
     | '/universo'
     | '/vip'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/meu-relacionamento'
     | '/plano'
     | '/reclamacoes'
+    | '/shopping'
     | '/sugestoes'
     | '/universo'
     | '/vip'
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/_authenticated/meu-relacionamento'
     | '/_authenticated/plano'
     | '/_authenticated/reclamacoes'
+    | '/_authenticated/shopping'
     | '/_authenticated/sugestoes'
     | '/_authenticated/universo'
     | '/_authenticated/vip'
@@ -416,6 +428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReclamacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shopping': {
+      id: '/_authenticated/shopping'
+      path: '/shopping'
+      fullPath: '/shopping'
+      preLoaderRoute: typeof AuthenticatedShoppingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/sugestoes': {
       id: '/_authenticated/sugestoes'
       path: '/sugestoes'
@@ -492,6 +511,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMeuRelacionamentoRoute: typeof AuthenticatedMeuRelacionamentoRoute
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
+  AuthenticatedShoppingRoute: typeof AuthenticatedShoppingRoute
   AuthenticatedSugestoesRoute: typeof AuthenticatedSugestoesRoute
   AuthenticatedUniversoRoute: typeof AuthenticatedUniversoRoute
   AuthenticatedVipRoute: typeof AuthenticatedVipRoute
@@ -511,6 +531,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMeuRelacionamentoRoute: AuthenticatedMeuRelacionamentoRoute,
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
+  AuthenticatedShoppingRoute: AuthenticatedShoppingRoute,
   AuthenticatedSugestoesRoute: AuthenticatedSugestoesRoute,
   AuthenticatedUniversoRoute: AuthenticatedUniversoRoute,
   AuthenticatedVipRoute: AuthenticatedVipRoute,
