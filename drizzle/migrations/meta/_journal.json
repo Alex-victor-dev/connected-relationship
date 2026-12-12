@@ -232,6 +232,13 @@
       "when": 1797041820072,
       "tag": "0032_vip_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797043211377,
+      "tag": "0033_vip_manual_payments",
+      "breakpoints": true
     }
   ]
 }

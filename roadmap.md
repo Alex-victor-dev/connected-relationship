@@ -1,4 +1,7 @@
 # Nosso Relacionamento
+- [ ] Fase 4 · Pix na Central VIP, comprovante privado e aprovação única pelo administrador.
+- [ ] Fase 4 · Ativar recebimento Pix: aguarda a chave do Alex.
+- [ ] Fase 4 · Cartão Kiwify e confirmação automática: aguarda links e configuração segura da Kiwify.
 - [x] Central Casal VIP dentro do app: menu, planos, assinatura e vitrine das coleções; sem cobrança.
 - [x] Autenticação, perfil e recuperação de senha.
 - [x] Relacionamento e convite seguro entre duas contas.

@@ -1617,6 +1617,131 @@ export type Database = {
         }
         Relationships: []
       }
+      vip_payment_orders: {
+        Row: {
+          created_at: string
+          days: number
+          granted_until: string | null
+          id: string
+          pix_key: string
+          plan_key: string
+          price_cents: number
+          receipt_path: string | null
+          relationship_id: string
+          requested_by: string
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          days: number
+          granted_until?: string | null
+          id?: string
+          pix_key: string
+          plan_key: string
+          price_cents: number
+          receipt_path?: string | null
+          relationship_id: string
+          requested_by: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          days?: number
+          granted_until?: string | null
+          id?: string
+          pix_key?: string
+          plan_key?: string
+          price_cents?: number
+          receipt_path?: string | null
+          relationship_id?: string
+          requested_by?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vip_payment_orders_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "vip_payment_plans"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "vip_payment_orders_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vip_payment_orders_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vip_payment_orders_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vip_payment_plans: {
+        Row: {
+          card_url: string
+          days: number
+          enabled: boolean
+          key: string
+          name: string
+          price_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          card_url?: string
+          days: number
+          enabled?: boolean
+          key: string
+          name: string
+          price_cents: number
+        }
+        Update: {
+          card_url?: string
+          days?: number
+          enabled?: boolean
+          key?: string
+          name?: string
+          price_cents?: number
+        }
+        Relationships: []
+      }
+      vip_payment_settings: {
+        Row: {
+          id: boolean
+          pix_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          pix_key?: string
+        }
+        Update: {
+          id?: boolean
+          pix_key?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1660,6 +1785,7 @@ export type Database = {
       }
       can_view_surprise_photo: { Args: { _name: string }; Returns: boolean }
       cancel_invite: { Args: { _invite_id: string }; Returns: undefined }
+      cancel_vip_payment: { Args: { _id: string }; Returns: undefined }
       choose_mystery_box: {
         Args: { _box: number; _id: string }
         Returns: undefined
@@ -1680,6 +1806,10 @@ export type Database = {
         Returns: string
       }
       create_relationship: { Args: { _name: string }; Returns: string }
+      create_vip_payment: {
+        Args: { _plan: string; _rel: string }
+        Returns: string
+      }
       current_relationship_id: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1736,6 +1866,10 @@ export type Database = {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
+      review_vip_payment: {
+        Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: string
+      }
       save_couple_layout_3d: {
         Args: {
           _expected: number
@@ -1755,6 +1889,10 @@ export type Database = {
         Returns: boolean
       }
       shop_item_cost: { Args: { _item: string }; Returns: number }
+      submit_vip_receipt: {
+        Args: { _id: string; _path: string }
+        Returns: undefined
+      }
       surprise_common_slots: {
         Args: { _a: string; _b: string; _rel: string }
         Returns: number[]
