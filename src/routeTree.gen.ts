@@ -17,12 +17,14 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAvaliacoesRouteImport } from './routes/_authenticated/avaliacoes'
 import { Route as AuthenticatedCantinhoRouteImport } from './routes/_authenticated/cantinho'
+import { Route as AuthenticatedCarteiraRouteImport } from './routes/_authenticated/carteira'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedGuardaRoupaRouteImport } from './routes/_authenticated/guarda-roupa'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
 import { Route as AuthenticatedMeuRelacionamentoRouteImport } from './routes/_authenticated/meu-relacionamento'
+import { Route as AuthenticatedMissoesRouteImport } from './routes/_authenticated/missoes'
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
 import { Route as AuthenticatedShoppingRouteImport } from './routes/_authenticated/shopping'
@@ -75,6 +77,11 @@ const AuthenticatedCantinhoRoute = AuthenticatedCantinhoRouteImport.update({
   path: '/cantinho',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCarteiraRoute = AuthenticatedCarteiraRouteImport.update({
+  id: '/carteira',
+  path: '/carteira',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedConfiguracoesRoute =
   AuthenticatedConfiguracoesRouteImport.update({
     id: '/configuracoes',
@@ -108,6 +115,11 @@ const AuthenticatedMeuRelacionamentoRoute =
     path: '/meu-relacionamento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMissoesRoute = AuthenticatedMissoesRouteImport.update({
+  id: '/missoes',
+  path: '/missoes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlanoRoute = AuthenticatedPlanoRouteImport.update({
   id: '/plano',
   path: '/plano',
@@ -183,12 +195,14 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/avaliacoes': typeof AuthenticatedAvaliacoesRoute
   '/cantinho': typeof AuthenticatedCantinhoRoute
+  '/carteira': typeof AuthenticatedCarteiraRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
+  '/missoes': typeof AuthenticatedMissoesRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/shopping': typeof AuthenticatedShoppingRoute
@@ -210,12 +224,14 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/avaliacoes': typeof AuthenticatedAvaliacoesRoute
   '/cantinho': typeof AuthenticatedCantinhoRoute
+  '/carteira': typeof AuthenticatedCarteiraRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
+  '/missoes': typeof AuthenticatedMissoesRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/shopping': typeof AuthenticatedShoppingRoute
@@ -239,12 +255,14 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/avaliacoes': typeof AuthenticatedAvaliacoesRoute
   '/_authenticated/cantinho': typeof AuthenticatedCantinhoRoute
+  '/_authenticated/carteira': typeof AuthenticatedCarteiraRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
   '/_authenticated/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
+  '/_authenticated/missoes': typeof AuthenticatedMissoesRoute
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/_authenticated/shopping': typeof AuthenticatedShoppingRoute
@@ -268,12 +286,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/avaliacoes'
     | '/cantinho'
+    | '/carteira'
     | '/configuracoes'
     | '/dashboard'
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
     | '/meu-relacionamento'
+    | '/missoes'
     | '/plano'
     | '/reclamacoes'
     | '/shopping'
@@ -295,12 +315,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/avaliacoes'
     | '/cantinho'
+    | '/carteira'
     | '/configuracoes'
     | '/dashboard'
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
     | '/meu-relacionamento'
+    | '/missoes'
     | '/plano'
     | '/reclamacoes'
     | '/shopping'
@@ -323,12 +345,14 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/avaliacoes'
     | '/_authenticated/cantinho'
+    | '/_authenticated/carteira'
     | '/_authenticated/configuracoes'
     | '/_authenticated/dashboard'
     | '/_authenticated/guarda-roupa'
     | '/_authenticated/historico'
     | '/_authenticated/inventario'
     | '/_authenticated/meu-relacionamento'
+    | '/_authenticated/missoes'
     | '/_authenticated/plano'
     | '/_authenticated/reclamacoes'
     | '/_authenticated/shopping'
@@ -411,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCantinhoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/carteira': {
+      id: '/_authenticated/carteira'
+      path: '/carteira'
+      fullPath: '/carteira'
+      preLoaderRoute: typeof AuthenticatedCarteiraRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/configuracoes': {
       id: '/_authenticated/configuracoes'
       path: '/configuracoes'
@@ -451,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/meu-relacionamento'
       fullPath: '/meu-relacionamento'
       preLoaderRoute: typeof AuthenticatedMeuRelacionamentoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/missoes': {
+      id: '/_authenticated/missoes'
+      path: '/missoes'
+      fullPath: '/missoes'
+      preLoaderRoute: typeof AuthenticatedMissoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/plano': {
@@ -544,12 +582,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAvaliacoesRoute: typeof AuthenticatedAvaliacoesRoute
   AuthenticatedCantinhoRoute: typeof AuthenticatedCantinhoRoute
+  AuthenticatedCarteiraRoute: typeof AuthenticatedCarteiraRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGuardaRoupaRoute: typeof AuthenticatedGuardaRoupaRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
   AuthenticatedMeuRelacionamentoRoute: typeof AuthenticatedMeuRelacionamentoRoute
+  AuthenticatedMissoesRoute: typeof AuthenticatedMissoesRoute
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
   AuthenticatedShoppingRoute: typeof AuthenticatedShoppingRoute
@@ -566,12 +606,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAvaliacoesRoute: AuthenticatedAvaliacoesRoute,
   AuthenticatedCantinhoRoute: AuthenticatedCantinhoRoute,
+  AuthenticatedCarteiraRoute: AuthenticatedCarteiraRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGuardaRoupaRoute: AuthenticatedGuardaRoupaRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
   AuthenticatedMeuRelacionamentoRoute: AuthenticatedMeuRelacionamentoRoute,
+  AuthenticatedMissoesRoute: AuthenticatedMissoesRoute,
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
   AuthenticatedShoppingRoute: AuthenticatedShoppingRoute,

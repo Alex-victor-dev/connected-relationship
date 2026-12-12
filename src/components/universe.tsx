@@ -16,7 +16,7 @@ const MODULES: Mod[] = [
   { to: '/shopping', emoji: '🛍️', title: 'Shopping do Amor', text: 'Casa & Decor, Pet Shop e Imobiliária.', tone: 'from-orange-800 to-amber-500' },
   { to: '/vip', emoji: '👑', title: 'Central VIP', text: 'Brasões, coleções exclusivas e prestígio.', tone: 'from-stone-950 to-amber-600' },
 ];
-const SOON = ['🏆 Missões e Conquistas', '🪙 Carteira do Casal'];
+const SOON: string[] = [];
 
 export function Universe() {
   const data = useRelationship();
@@ -54,7 +54,7 @@ export function Universe() {
     <section className="rounded-2xl border bg-card p-5">
       <h2 className="flex items-center gap-2 font-semibold"><Sparkles size={16} />Novidades do ecossistema</h2>
       <p className="mt-1 text-sm text-muted-foreground">Chegando em breve, conectados ao mesmo saldo e ao mesmo casal:</p>
-      <div className="mt-3 flex flex-wrap gap-2"><Link to="/inventario" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">🎒 Nosso Inventário</Link><Link to="/guarda-roupa" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">👗 Guarda-Roupa</Link>{SOON.map(s => <span key={s} className="rounded-full bg-muted px-3 py-1 text-sm">{s}</span>)}</div>
+      <div className="mt-3 flex flex-wrap gap-2"><Link to="/inventario" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">🎒 Nosso Inventário</Link><Link to="/missoes" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">🏆 Missões</Link><Link to="/carteira" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">🪙 Carteira</Link><Link to="/guarda-roupa" className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">👗 Guarda-Roupa</Link>{SOON.map(s => <span key={s} className="rounded-full bg-muted px-3 py-1 text-sm">{s}</span>)}</div>
     </section>
   </div>;
 }
