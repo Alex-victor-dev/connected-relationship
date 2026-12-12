@@ -42,3 +42,4 @@
 - Resale: only `propose_couple_resale`/partner `answer_couple_resale`; sold rows keep their debit and add one refund.
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
 - Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.
+- VIP status lives on relationships (plan + valid_until), checked via isVip (src/lib/vip.ts) / is_couple_vip; members cannot write it (trigger), only admin_grant_vip, so nobody self-upgrades.

@@ -541,3 +541,6 @@
 .lp-auth-modal{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:20px;background:var(--background);box-shadow:0 30px 80px rgb(0 0 0/.35)}
 .lp-auth-modal .auth-form-side{min-height:0;padding:28px 22px}
 .lp-auth-close{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--muted)}
+
+.vip-badge{display:inline-flex;align-items:center;gap:.25rem;margin-top:.25rem;padding:.1rem .5rem;border-radius:999px;font-size:.7rem;font-weight:700;color:#5a3b00;background:linear-gradient(135deg,#ffe08a,#f5b301);box-shadow:0 0 0 1px #e0a100 inset,0 2px 8px #f5b30155}
+.free-badge{display:inline-block;margin-top:.25rem;padding:.1rem .5rem;border-radius:999px;font-size:.7rem;color:var(--muted-foreground);border:1px solid var(--border)}

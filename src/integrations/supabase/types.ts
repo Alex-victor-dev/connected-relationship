@@ -1240,6 +1240,8 @@ export type Database = {
           name: string | null
           share_individual_scores: boolean
           status: string
+          subscription_plan: string
+          subscription_valid_until: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1252,6 +1254,8 @@ export type Database = {
           name?: string | null
           share_individual_scores?: boolean
           status?: string
+          subscription_plan?: string
+          subscription_valid_until?: string | null
           updated_at?: string
         }
         Update: {
@@ -1263,6 +1267,8 @@ export type Database = {
           name?: string | null
           share_individual_scores?: boolean
           status?: string
+          subscription_plan?: string
+          subscription_valid_until?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1614,6 +1620,10 @@ export type Database = {
     }
     Functions: {
       accept_invite: { Args: { _token: string }; Returns: string }
+      admin_grant_vip: {
+        Args: { _days: number; _rel: string }
+        Returns: string
+      }
       admin_list_users: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1686,6 +1696,7 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _uid: string }; Returns: boolean }
+      is_couple_vip: { Args: { _rel: string }; Returns: boolean }
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
       is_surprise_member: { Args: { _id: string }; Returns: boolean }
       mystery_can_read: { Args: { _game: string }; Returns: boolean }
