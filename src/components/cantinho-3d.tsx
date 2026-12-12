@@ -212,11 +212,15 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     };
     resize(); placeCamera();
     const ro = new ResizeObserver(resize); ro.observe(el);
-    recenter.current = () => { angle = Math.PI / 4; zoom = 6.2; resize(); };
+    const pan = new THREE.Vector3();
+    // Move the view over the floor by a screen delta (pixels); content follows the fingers.
+    const panBy = (dx: number, dy: number) => { const k = (2 * zoom) / Math.max(1, el.clientHeight); const c = Math.cos(angle), s = Math.sin(angle);
+      pan.x += (-dx * c - dy * 1.6 * s) * k; pan.z += (dx * s - dy * 1.6 * c) * k; pan.x = Math.max(-12, Math.min(12, pan.x)); pan.z = Math.max(-12, Math.min(12, pan.z)); };
+    recenter.current = () => { angle = Math.PI / 4; zoom = 6.2; pan.set(0, 0, 0); resize(); };
 
     // Decorate: drag furniture; empty-space drag rotates the camera; pinch always zooms.
     const pointers = new Map<number, { x: number; y: number; sx: number; sy: number }>();
-    let pinch = 0;
+    let pinch = 0, mid: { x: number; y: number } | null = null;
     const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
     let selectedId: string | null = null;
     let drag: { pointer: number; id: string; before: FurnitureInstance[]; plane: THREE.Plane; offset: P2; invalid: boolean } | null = null;
@@ -311,7 +315,8 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
     rotateSelected.current = turn => { cancelDrag(); if (selectedId && modeRef.current === 'decorate') edit(selectedId, 'rotate', true, turn); };
     const down = (e: PointerEvent) => {
       renderer.domElement.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-      if (pointers.size === 2) { cancelDrag(); showError(null); const [a, b] = [...pointers.values()]; if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
+      if (pointers.size === 2) { cancelDrag(); showError(null); const [a, b] = [...pointers.values()]; if (a && b) { pinch = Math.hypot(a.x - b.x, a.y - b.y); mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } return; }
+      if (e.button === 1 || e.button === 2) return;
       if (modeRef.current !== 'decorate' || pointers.size !== 1) return;
       const inst = pick(e), def = inst && FURNITURE[inst.defKey];
       if (!inst || !def) { clearSelection.current(); return; }
@@ -326,12 +331,13 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
         if (Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) > 8) {
           rayAt(e); if (ray.ray.intersectPlane(drag.plane, hit)) { const g = (v: number) => snapRef.current ? Math.round(v / 0.25) * 0.25 : v; drag.invalid = !edit(drag.id, { x: g(hit.x + drag.offset.x), z: g(hit.z + drag.offset.z) }); }
         }
+      } else if (pointers.size === 1 && (e.buttons & 6)) { panBy(e.clientX - pt.x, e.clientY - pt.y);
       } else if (pointers.size === 1) { angle -= (e.clientX - pt.x) * 0.008; angle = Math.max(-0.2, Math.min(Math.PI / 2 + 0.2, angle)); }
       pt.x = e.clientX; pt.y = e.clientY;
-      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d > 0) { zoom = Math.max(3, Math.min(9, zoom * pinch / d)); resize(); } pinch = d; } }
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; if (a && b) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d > 0) { zoom = Math.max(1.8, Math.min(14, zoom * pinch / d)); resize(); } pinch = d; const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; if (mid) panBy(m.x - mid.x, m.y - mid.y); mid = m; } }
     };
     const up = (e: PointerEvent) => {
-      const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
+      const pt = pointers.get(e.pointerId); pointers.delete(e.pointerId); if (pointers.size < 2) { pinch = 0; mid = null; }
       if (drag?.pointer === e.pointerId) {
         if (e.type === 'pointercancel' || drag.invalid || editPlacement(raw, drag.id, { x: world.instances.find(i => i.id === drag?.id)?.x ?? 0, z: world.instances.find(i => i.id === drag?.id)?.z ?? 0 }, people()).error) cancelDrag();
         else if (raw !== drag.before) remember(drag.before);
@@ -343,9 +349,10 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       if (ray.ray.intersectPlane(ground, hit)) { path = findPath(pos, { x: hit.x, z: hit.z }, obs); const last = path[path.length - 1]; if (last) { marker.position.set(last.x, 0.03, last.z); marker.visible = true; } }
     };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.max(3, Math.min(9, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); resize(); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.max(1.8, Math.min(14, zoom * Math.exp(Math.max(-0.3, Math.min(0.3, e.deltaY * 0.0015))))); resize(); };
+    const noMenu = (e: Event) => e.preventDefault();
     const cv = renderer.domElement; cv.style.touchAction = 'none';
-    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', wheel, { passive: false });
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', wheel, { passive: false }); cv.addEventListener('contextmenu', noMenu);
 
     // Keyboard: WASD / arrows, Shift to run. Keys are released when the tab loses focus.
     const keys = new Set<string>();
@@ -445,7 +452,7 @@ export default function Cantinho3D({ sharedFinishes = {}, onSaveFinishes, shared
         } else if (!reduce) { partner.group.visible = true; const s2 = Math.sin(t * 2 + 1); partner.armL.rotation.x = s2 * 0.1; partner.armR.rotation.x = -s2 * 0.1; }
       }
       if (marker.visible && !reduce) marker.scale.setScalar(1 + Math.sin(t * 6) * 0.15);
-      focus.lerp(new THREE.Vector3(modeRef.current !== 'play' ? 0 : pos.x * 0.6, 0.6, modeRef.current !== 'play' ? 0 : pos.z * 0.6), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
+      focus.lerp(new THREE.Vector3((modeRef.current !== 'play' ? 0 : pos.x * 0.6) + pan.x, 0.6, (modeRef.current !== 'play' ? 0 : pos.z * 0.6) + pan.z), reduce ? 1 : Math.min(1, dt * 4)); placeCamera();
       renderer.render(scene, camera); el.dataset['sceneReady'] = 'true'; raf = requestAnimationFrame(tick);
     };
     tick();
