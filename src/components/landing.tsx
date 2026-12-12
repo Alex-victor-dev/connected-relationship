@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { Heart, Menu, X, Home, Sparkles, Gift, MessageCircleHeart, ShieldCheck, Check, ChevronDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-const NAV = [['experiencia','Conheça o aplicativo'],['funcionalidades','Funcionalidades'],['como-funciona','Como funciona'],['vip','Grátis e VIP'],['planos','Planos'],['faq','Perguntas frequentes']] as const;
+const NAV = [['experiencia','Conheça o aplicativo'],['funcionalidades','Funcionalidades'],['como-funciona','Como funciona'],['vip','Grátis e VIP'],['faq','Perguntas frequentes']] as const;
 
 const PAINS = ['A rotina acabou diminuindo os momentos românticos?','Vocês têm dificuldade para escolher o que fazer juntos?','Nem sempre conseguem expressar o que estão sentindo?','Querem surpreender um ao outro, mas faltam ideias?','Gostariam de criar novas experiências como casal?'];
 
@@ -22,12 +22,6 @@ const FEATURES = [
     items:['Presentes Misteriosos: seu amor sugere, você embrulha, ele escolhe uma caixa às cegas','Troca de Robôs da Surpresa com revelação ao mesmo tempo','Reações e fotos que só aparecem depois de abrir'] },
 ];
 
-const PLANS = [
-  { name:'Mensal', price:'R$ 29,99', period:'por mês', notes:['Acesso para os dois parceiros','Acesso às funcionalidades incluídas na assinatura','Flexibilidade para cancelar a renovação'] },
-  { name:'Trimestral', price:'R$ 79,90', period:'a cada três meses', notes:['Equivalente a R$ 26,63 por mês','Economia aproximada de 11%','Mesmos benefícios do plano mensal'] },
-  { name:'Anual', price:'R$ 249,90', period:'por ano', best:true, notes:['Equivalente a R$ 20,83 por mês','Economia aproximada de 31%','Mesmos benefícios dos demais planos'] },
-];
-
 const COMPARE: [string, string, string][] = [
   ['Conta para os dois e vínculo do casal','✓','✓'],
   ['Avaliações, Visão do casal e evolução','✓','✓'],
@@ -44,8 +38,8 @@ const FAQ = [
   ['Uma assinatura VIP atende aos dois parceiros?','Sim. Uma assinatura dá acesso aos dois. Cada um tem sua própria conta, e as avaliações individuais continuam privadas.'],
   ['Como convidar meu parceiro?','Depois de criar sua conta, você gera um convite e envia o link para seu amor. Quando ele aceita, o vínculo do casal é criado.'],
   ['Preciso instalar algum aplicativo?','Não. Funciona direto no navegador do celular ou do computador.'],
-  ['Como funciona o pagamento?','A contratação online está sendo preparada. Nenhuma assinatura é cobrada ou liberada sem confirmação de pagamento.'],
-  ['Como cancelar a assinatura?','O cancelamento da renovação ficará disponível na sua conta assim que a contratação online for liberada.'],
+  ['Preciso pagar para começar?','Não. O cadastro e a versão gratuita não exigem pagamento nem cartão de crédito. Vocês podem continuar no grátis por tempo indeterminado.'],
+  ['Onde encontro os planos VIP?','Dentro do aplicativo, na Central Casal VIP. Lá vocês conhecem os planos e benefícios e decidem se querem ir além. O VIP é opcional, e a contratação online ainda está sendo preparada.'],
   ['Meus dados são privados?','Sim. Os dados do casal ficam visíveis apenas para os dois, com regras de acesso no servidor. Nada do relacionamento é usado em divulgação.'],
   ['O aplicativo serve para casais à distância?','Sim. Tudo é compartilhado online: o Cantinho, as surpresas e as avaliações funcionam com cada um no seu celular.'],
   ['Quais funcionalidades estão incluídas?','Cantinho do Casal em 3D, avaliações e evolução do relacionamento, Presentes Misteriosos, Troca de Robôs, bilhetes, missões e Lojinha do casal.'],
@@ -79,7 +73,7 @@ export function Landing() {
     <main id="topo">
       <section className="lp-hero" id="experiencia">
         <div className="lp-hero-text lp-reveal">
-          <span className="lp-chip"><Sparkles className="size-4"/> Grátis para começar. Feito para dois.</span>
+          <span className="lp-chip"><Sparkles className="size-4"/> Comecem grátis, sem cartão. Feito para dois.</span>
           <h1>Uma história de amor. Infinitas conquistas.</h1>
           <p>O universo digital para casais que querem amar, se divertir e evoluir juntos. Construam seu cantinho, surpreendam-se e cresçam lado a lado.</p>
           <div className="lp-actions">{start}<a href="#funcionalidades" className="lp-btn lp-btn-ghost">Explorar nosso universo</a></div>
@@ -116,17 +110,8 @@ export function Landing() {
         <h3 className="lp-center lp-collections-title">Cada mês, uma nova evolução. Cada coleção, uma nova identidade.</h3>
         <div className="lp-collections">{COLLECTIONS.map(([e, tier, name], i) => <div key={tier} className="lp-collection"><span aria-hidden="true">{e}</span><b>VIP {tier}</b><small>Coleção {name} · {i + 1} {i ? 'meses' : 'mês'} de VIP</small></div>)}</div>
         <p className="lp-center lp-small">As Coleções VIP estão chegando em breve. Quanto mais tempo como Casal VIP, mais coleções vocês desbloqueiam.</p>
-      </section>
-
-      <section className="lp-section lp-reveal" id="planos">
-        <h2>Planos do Casal VIP</h2>
-        <div className="lp-plans">{PLANS.map(p => <article key={p.name} className={p.best ? 'lp-plan best' : 'lp-plan'}>
-          {p.best && <span className="lp-badge">Melhor custo-benefício</span>}
-          <h3>{p.name}</h3><p className="lp-price">{p.price} <small>{p.period}</small></p>
-          <ul>{p.notes.map(n => <li key={n}><Check className="size-4 shrink-0"/> {n}</li>)}</ul>
-          <Link to="/auth" className={p.best ? 'lp-btn lp-btn-primary' : 'lp-btn lp-btn-ghost'}>Escolher {p.name.toLowerCase()}</Link>
-        </article>)}</div>
-        <p className="lp-center lp-small">A contratação online está sendo preparada. Nenhuma cobrança é feita por esta página.</p>
+        <p className="lp-center">Vivam novas experiências na versão gratuita. O Casal VIP é uma evolução opcional, com planos e benefícios na Central VIP dentro do app.</p>
+        <div className="lp-actions">{start}</div>
       </section>
 
       <section className="lp-section lp-feature lp-reveal">
