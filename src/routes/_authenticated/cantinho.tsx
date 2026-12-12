@@ -45,6 +45,7 @@ function Cantinho() {
   const [burst, setBurst] = useState<{ key: number; emoji: string; target: 'me' | 'partner' }>();
   const [mode3d, setMode3d] = useState(false);
   const fail3d = useCallback(() => { setMode3d(false); toast.error('Seu aparelho não conseguiu abrir o modo 3D. Voltamos ao clássico.'); }, []);
+  useEffect(() => { if (supportsWebGL()) setMode3d(true); }, []);
   const [, setTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setTick(n => n + 1), 60_000); return () => clearInterval(t); }, []);
   useRoomLive(rel, row => {
@@ -109,7 +110,7 @@ function Cantinho() {
         </Button>
         {mode3d && <span className="text-xs text-muted-foreground">Toque no chão para andar · arraste para girar · pinça para zoom · no PC, WASD e Shift. Suas posições e compras continuam no modo clássico.</span>}
       </div>}
-      {mode3d && <div data-testid="cantinho-immersive" className="fixed inset-0 z-50 overflow-y-auto bg-background">
+      {mode3d && <div data-testid="cantinho-immersive" className="cantinho-immersive fixed inset-0 z-50 h-dvh overflow-y-auto overscroll-none bg-background">
         <div className="pointer-events-none sticky top-0 z-10 flex items-center justify-between gap-2 p-2">
           <span className="pointer-events-auto rounded-full bg-background/85 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur">🏡 Nosso Cantinho</span>
           <Button type="button" size="sm" variant="secondary" className="pointer-events-auto rounded-full shadow-sm" onClick={() => setMode3d(false)}>✕ Sair do jogo</Button>
