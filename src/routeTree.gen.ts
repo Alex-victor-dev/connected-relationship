@@ -20,6 +20,7 @@ import { Route as AuthenticatedCantinhoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCarteiraRouteImport } from './routes/_authenticated/carteira'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDiversaoRouteImport } from './routes/_authenticated/diversao'
 import { Route as AuthenticatedGuardaRoupaRouteImport } from './routes/_authenticated/guarda-roupa'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
@@ -91,6 +92,11 @@ const AuthenticatedConfiguracoesRoute =
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDiversaoRoute = AuthenticatedDiversaoRouteImport.update({
+  id: '/diversao',
+  path: '/diversao',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedGuardaRoupaRoute =
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/carteira': typeof AuthenticatedCarteiraRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/diversao': typeof AuthenticatedDiversaoRoute
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/carteira': typeof AuthenticatedCarteiraRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/diversao': typeof AuthenticatedDiversaoRoute
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/_authenticated/carteira': typeof AuthenticatedCarteiraRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/diversao': typeof AuthenticatedDiversaoRoute
   '/_authenticated/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/carteira'
     | '/configuracoes'
     | '/dashboard'
+    | '/diversao'
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/carteira'
     | '/configuracoes'
     | '/dashboard'
+    | '/diversao'
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carteira'
     | '/_authenticated/configuracoes'
     | '/_authenticated/dashboard'
+    | '/_authenticated/diversao'
     | '/_authenticated/guarda-roupa'
     | '/_authenticated/historico'
     | '/_authenticated/inventario'
@@ -454,6 +466,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/diversao': {
+      id: '/_authenticated/diversao'
+      path: '/diversao'
+      fullPath: '/diversao'
+      preLoaderRoute: typeof AuthenticatedDiversaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/guarda-roupa': {
@@ -585,6 +604,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCarteiraRoute: typeof AuthenticatedCarteiraRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDiversaoRoute: typeof AuthenticatedDiversaoRoute
   AuthenticatedGuardaRoupaRoute: typeof AuthenticatedGuardaRoupaRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
@@ -609,6 +629,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCarteiraRoute: AuthenticatedCarteiraRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDiversaoRoute: AuthenticatedDiversaoRoute,
   AuthenticatedGuardaRoupaRoute: AuthenticatedGuardaRoupaRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,

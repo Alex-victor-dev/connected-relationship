@@ -7,11 +7,11 @@ import { resolveLook } from '@/lib/avatars';
 import { isVip } from '@/lib/vip';
 import { coupleAvatarsQuery, economyQuery } from '@/services/surprises';
 
-type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping'; emoji: string; title: string; text: string; tone: string };
+type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping' | '/diversao'; emoji: string; title: string; text: string; tone: string };
 const MODULES: Mod[] = [
   { to: '/dashboard', emoji: '💞', title: 'Nosso Relacionamento', text: 'Avaliações, mapa do casal, combinados e evolução.', tone: 'from-rose-900 to-rose-600' },
   { to: '/cantinho', emoji: '🏡', title: 'Nosso Cantinho', text: 'A casa 3D de vocês: jogar, decorar e construir.', tone: 'from-indigo-900 to-violet-600' },
-  { to: '/sugestoes-misteriosas', emoji: '🎁', title: 'Diversão a Dois', text: 'Presentes Misteriosos e brincadeiras do casal.', tone: 'from-fuchsia-800 to-pink-500' },
+  { to: '/diversao', emoji: '🎲', title: 'Diversão a Dois', text: 'Jogos, perguntas e desafios do casal.', tone: 'from-fuchsia-800 to-pink-500' },
   { to: '/surpresas', emoji: '🤖', title: 'Troca a Dois', text: 'Robôs da Surpresa: revelem presentes juntos.', tone: 'from-sky-900 to-cyan-600' },
   { to: '/shopping', emoji: '🛍️', title: 'Shopping do Amor', text: 'Casa & Decor, Pet Shop e Imobiliária.', tone: 'from-orange-800 to-amber-500' },
   { to: '/vip', emoji: '👑', title: 'Central VIP', text: 'Brasões, coleções exclusivas e prestígio.', tone: 'from-stone-950 to-amber-600' },

@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/scores';
 const IDLE_MS=10*60*1000;const IDLE_KEY='nr:last-active';
 const navigation = [
- {to:'/universo',name:'Nosso Universo',icon:Sparkles}, {to:'/vip',name:'Casal VIP',icon:Crown},
+ {to:'/universo',name:'Nosso Universo',icon:Sparkles}, {to:'/diversao',name:'Diversão a Dois',icon:Gift}, {to:'/vip',name:'Casal VIP',icon:Crown},
  {to:'/dashboard',name:'Nosso Relacionamento',icon:LayoutDashboard}, {to:'/avaliacoes',name:'Avaliações',icon:ClipboardList},
  {to:'/reclamacoes',name:'Reclamações',icon:MessageCircle}, {to:'/sugestoes',name:'Sugestões e melhorias',icon:Lightbulb},
  {to:'/plano',name:'Plano de ação',icon:ListChecks}, {to:'/historico',name:'Histórico',icon:History}, {to:'/surpresas',name:'Troca a Dois',icon:Gift}, {to:'/cantinho',name:'Nosso Cantinho',icon:Sofa}, {to:'/sugestoes-misteriosas',name:'Presentes Misteriosos',icon:PackageOpen},
