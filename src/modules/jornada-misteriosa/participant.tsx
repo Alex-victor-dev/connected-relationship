@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -11,7 +11,7 @@ import { participantAction, participantQuery, stageQuery, uploadSubmission, type
 
 const HEARTS = Array.from({ length: 14 }, (_, i) => i);
 /** What the invited partner sees: only closed boxes, opened missions and, when authorised, the Grande Revelação. */
-export function ParticipantJourneys() {
+export function ParticipantJourneys({ focus, reveal }: { focus: string | null; reveal: boolean }) {
   const data = useRelationship();
   const rel = data.relationship?.id ?? ''; const uid = data.profile.id;
   const qc = useQueryClient();
@@ -20,30 +20,41 @@ export function ParticipantJourneys() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['journey-view'] });
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); await refresh(); } };
   const list = q.data ?? [];
-  if (!list.length) return null;
+  // A WhatsApp link only points at a box; what can be seen is still decided by the server view.
+  const missing = q.isSuccess && ((!!focus && !list.some(j => j.steps.some(s => s.id === focus))) || (reveal && !list.some(j => j.revelation)));
+  const note = missing ? <p className="rounded-xl bg-muted p-3 text-sm" role="status" data-testid="journey-link-missing">🤫 Essa caixa não está disponível para você agora.</p> : null;
+  if (!list.length) return note;
   return <section className="space-y-6" data-testid="journey-participant">
     <div className="rounded-3xl bg-linear-to-br from-[#2a1033] via-[#4a1942] to-[#8a2f55] p-5 text-white">
       <p className="text-xs tracking-[0.25em] text-white/70">UMA EXPERIÊNCIA PREPARADA PARA VOCÊ</p>
       <h2 className="mt-1 text-xl font-semibold">Jornada Misteriosa 🎁</h2>
       <p className="text-sm text-white/80">Confie, abra uma caixa por vez e viva cada momento.</p>
     </div>
-    {list.map(j => <JourneyView key={j.id} j={j} rel={rel} uid={uid} busy={busy} run={run} refresh={refresh} />)}</section>;
+    {note}
+    {list.map(j => <JourneyView key={j.id} j={j} rel={rel} uid={uid} busy={busy} run={run} refresh={refresh} focus={focus} reveal={reveal} />)}</section>;
 }
 
-function JourneyView({ j, rel, uid, busy, run, refresh }: { j: PJourney; rel: string; uid: string; busy: boolean; run: (fn: () => Promise<unknown>) => Promise<void>; refresh: () => Promise<void> }) {
+/** Scrolls to and outlines the box a WhatsApp link points at; it never opens anything by itself. */
+function Spot({ on, children }: { on: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'center' }); }, [on]);
+  return <div ref={ref} className={on ? 'rounded-3xl ring-3 ring-primary' : undefined} data-focused={on || undefined}>{children}</div>;
+}
+
+function JourneyView({ j, rel, uid, busy, run, refresh, focus, reveal }: { j: PJourney; rel: string; uid: string; busy: boolean; run: (fn: () => Promise<unknown>) => Promise<void>; refresh: () => Promise<void>; focus: string | null; reveal: boolean }) {
   const open = j.steps.filter(s => ['AVAILABLE', 'REVEALED', 'IN_PROGRESS', 'PENDING_APPROVAL'].includes(s.status));
   const next = j.steps.filter(s => s.status === 'SCHEDULED');
   const past = j.steps.filter(s => s.status === 'COMPLETED' || s.status === 'DECLINED');
   return <div className="space-y-4">
     {j.status === 'paused' && <p className="rounded-xl bg-muted p-3 text-sm" role="status">⏸️ A experiência está em pausa. Aguarde o próximo sinal do seu amor.</p>}
-    {j.revelation && <Revelation r={j.revelation} rel={rel} uid={uid} />}
-    {open.map(s => s.status === 'AVAILABLE' ? <ClosedBox key={s.id} busy={busy} paused={j.status !== 'active'} onOpen={() => run(() => participantAction(s.id, 'reveal'))} />
-      : <Mission key={s.id} s={s} j={j} rel={rel} uid={uid} busy={busy} run={run} />)}
+    {j.revelation && <Spot on={reveal}><Revelation r={j.revelation} rel={rel} uid={uid} /></Spot>}
+    {open.map(s => <Spot key={s.id} on={s.id === focus}>{s.status === 'AVAILABLE' ? <ClosedBox busy={busy} paused={j.status !== 'active'} onOpen={() => run(() => participantAction(s.id, 'reveal'))} />
+      : <Mission s={s} j={j} rel={rel} uid={uid} busy={busy} run={run} />}</Spot>)}
     {next.map(s => <div key={s.id} className="rounded-2xl border bg-card p-4 text-center" data-testid="journey-countdown">
       <p className="text-3xl" aria-hidden>🔒</p><p className="text-sm text-muted-foreground">Próxima caixa em</p>
       <Countdown to={s.scheduled_for ?? ''} onDone={refresh} /></div>)}
-    {past.length > 0 && <details className="rounded-2xl border bg-card p-4"><summary className="cursor-pointer font-medium">Missões vividas ({past.length})</summary>
-      <div className="mt-3 space-y-3">{past.map(s => <Mission key={s.id} s={s} j={j} rel={rel} uid={uid} busy={busy} run={run} />)}</div></details>}
+    {past.length > 0 && <details className="rounded-2xl border bg-card p-4" open={past.some(s => s.id === focus)}><summary className="cursor-pointer font-medium">Missões vividas ({past.length})</summary>
+      <div className="mt-3 space-y-3">{past.map(s => <Spot key={s.id} on={s.id === focus}><Mission s={s} j={j} rel={rel} uid={uid} busy={busy} run={run} /></Spot>)}</div></details>}
   </div>;
 }
 

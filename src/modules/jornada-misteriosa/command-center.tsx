@@ -12,6 +12,7 @@ import type { Row } from '@/services/relationship';
 import { Chip, FilePick, MediaGrid } from './media';
 import { delayToIso, OBJECTIVES, organizerOps, STATUS_LABEL, type DelayUnit, type JourneyStatus, type StepStatus } from './rules';
 import { VipLock } from './vip-showcase';
+import { WhatsAppShare } from './whatsapp-share';
 import { addHint, attachSecret, createJourney, journeyAction, organizerQuery, requestStage, saveStep, stageQuery, stepAction, type StepInput } from './services';
 
 type Step = Row<'mystery_journey_steps'>;
@@ -160,6 +161,7 @@ function StepCard({ n, step: s, journey, busy, hints, files, subs, onOp, onHint,
       {ops.includes('down') && <Button size="icon" variant="ghost" aria-label="Descer missão" disabled={busy} onClick={() => onOp('down')}><ArrowDown /></Button>}
       {ops.includes('cancel') && <Button size="sm" variant="ghost" disabled={busy} onClick={() => onOp('cancel')}>Cancelar missão</Button>}
     </div>}
+    {(journey === 'active' || journey === 'paused') && ['AVAILABLE', 'REVEALED', 'IN_PROGRESS'].includes(s.status) && <div className="mt-3"><WhatsAppShare kind="step" id={s.id} /></div>}
     {ops.includes('schedule') && <div className="mt-2 flex gap-2"><Input aria-label="Nova data e hora" type="datetime-local" value={at} onChange={e => setAt(e.target.value)} />
       <Button size="sm" variant="outline" disabled={busy || !at} onClick={() => { onOp('schedule', new Date(at).toISOString()); setAt(''); }}>Programar</Button></div>}
     {ops.includes('hint') && <form className="mt-2 flex gap-2" onSubmit={e => { e.preventDefault(); if (hint.trim()) { onHint(hint); setHint(''); } }}>
@@ -177,6 +179,7 @@ function RevealPanel({ journey: j, files, rel, busy, run }: { journey: Row<'myst
     <h3 className="font-semibold">✨ Grande Revelação</h3>
     {j.revealed_at ? <>
       <p className="text-sm">Liberada em {when(j.revealed_at)}: <strong>{j.celebration_title}</strong></p>
+      <WhatsAppShare kind="reveal" id={j.id} />
       {j.objective_type === 'engagement' && stage.data?.stage === 'namorados' && (stage.data.pending
         ? <p className="form-note">Pedido de registro do noivado enviado. Falta a confirmação do seu amor em <Link to="/nossa-jornada" className="underline">Nossa Jornada</Link>.</p>
         : <form className="space-y-2 rounded-lg bg-muted p-3" onSubmit={e => { e.preventDefault(); void run(() => requestStage(rel, 'noivos', date, j.id), 'Pedido enviado. Falta a confirmação do seu amor.'); }}>
