@@ -68,7 +68,7 @@ export function CommandCenter() {
           onOp={(op, at) => run(() => stepAction(s.id, op, at))} onHint={b => run(() => addHint(s.id, b), 'Dica adicionada.')} onEdit={() => setComposing(s)} />)}
         {d.steps.length === 0 && <li className="form-note">Nenhuma missão ainda. Crie a primeira e envie quando quiser.</li>}
       </ol>
-      <RevealPanel journey={j} files={d.attachments.filter(a => !a.step_id)} rel={rel} busy={busy} run={run} />
+      <RevealPanel key={j.id} journey={j} files={d.attachments.filter(a => !a.step_id)} rel={rel} busy={busy} run={run} />
     </>}
   </section>;
 }

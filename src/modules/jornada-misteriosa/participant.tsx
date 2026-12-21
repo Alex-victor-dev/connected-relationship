@@ -21,7 +21,13 @@ export function ParticipantJourneys() {
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); await refresh(); } };
   const list = q.data ?? [];
   if (!list.length) return null;
-  return <section className="space-y-6" data-testid="journey-participant">{list.map(j => <JourneyView key={j.id} j={j} rel={rel} uid={uid} busy={busy} run={run} refresh={refresh} />)}</section>;
+  return <section className="space-y-6" data-testid="journey-participant">
+    <div className="rounded-3xl bg-linear-to-br from-[#2a1033] via-[#4a1942] to-[#8a2f55] p-5 text-white">
+      <p className="text-xs tracking-[0.25em] text-white/70">UMA EXPERIÊNCIA PREPARADA PARA VOCÊ</p>
+      <h2 className="mt-1 text-xl font-semibold">Jornada Misteriosa 🎁</h2>
+      <p className="text-sm text-white/80">Confie, abra uma caixa por vez e viva cada momento.</p>
+    </div>
+    {list.map(j => <JourneyView key={j.id} j={j} rel={rel} uid={uid} busy={busy} run={run} refresh={refresh} />)}</section>;
 }
 
 function JourneyView({ j, rel, uid, busy, run, refresh }: { j: PJourney; rel: string; uid: string; busy: boolean; run: (fn: () => Promise<unknown>) => Promise<void>; refresh: () => Promise<void> }) {
@@ -29,11 +35,6 @@ function JourneyView({ j, rel, uid, busy, run, refresh }: { j: PJourney; rel: st
   const next = j.steps.filter(s => s.status === 'SCHEDULED');
   const past = j.steps.filter(s => s.status === 'COMPLETED' || s.status === 'DECLINED');
   return <div className="space-y-4">
-    <div className="rounded-3xl bg-linear-to-br from-[#2a1033] via-[#4a1942] to-[#8a2f55] p-5 text-white">
-      <p className="text-xs tracking-[0.25em] text-white/70">UMA EXPERIÊNCIA PREPARADA PARA VOCÊ</p>
-      <h2 className="mt-1 text-xl font-semibold">Jornada Misteriosa 🎁</h2>
-      <p className="text-sm text-white/80">Confie, abra uma caixa por vez e viva cada momento.</p>
-    </div>
     {j.status === 'paused' && <p className="rounded-xl bg-muted p-3 text-sm" role="status">⏸️ A experiência está em pausa. Aguarde o próximo sinal do seu amor.</p>}
     {j.revelation && <Revelation r={j.revelation} rel={rel} uid={uid} />}
     {open.map(s => s.status === 'AVAILABLE' ? <ClosedBox key={s.id} busy={busy} paused={j.status !== 'active'} onOpen={() => run(() => participantAction(s.id, 'reveal'))} />
