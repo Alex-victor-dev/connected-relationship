@@ -567,3 +567,6 @@
   .cantinho-immersive .cantinho-3d { height: calc(100dvh - 4.8rem); }
   .cantinho-immersive .c3d-stick { width: 6rem; height: 6rem; }
 }
+
+.mj-reveal { position: relative; overflow: hidden; animation: mystery-pop .6s; }
+@media (prefers-reduced-motion: reduce) { .mj-reveal { animation: none; } }

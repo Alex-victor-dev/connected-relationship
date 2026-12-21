@@ -42,3 +42,4 @@
 - Presentes Misteriosos: state changes only via RPCs; organizer reads suggestions after submit.
 - Public `/` renders the marketing Landing (src/components/landing.tsx); sign-in lives at `/auth`, so login stays one place.
 - VIP: use isVip; grants follow src/services/AGENTS.md to prevent client activation.
+- Jornada Misteriosa module: `src/modules/jornada-misteriosa/` (rules in its AGENTS.md).

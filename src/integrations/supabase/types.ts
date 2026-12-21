@@ -340,6 +340,130 @@ export type Database = {
           },
         ]
       }
+      couple_memories: {
+        Row: {
+          author_id: string
+          category: string
+          created_at: string
+          description: string
+          id: string
+          journey_id: string | null
+          location: string
+          memory_date: string
+          relationship_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          journey_id?: string | null
+          location?: string
+          memory_date: string
+          relationship_id: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          journey_id?: string | null
+          location?: string
+          memory_date?: string
+          relationship_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_memories_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_memories_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_memories_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      couple_memory_media: {
+        Row: {
+          caption: string
+          created_at: string
+          created_by: string
+          id: string
+          is_cover: boolean
+          media_type: string
+          memory_id: string
+          path: string
+          position: number
+          relationship_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          is_cover?: boolean
+          media_type?: string
+          memory_id: string
+          path: string
+          position?: number
+          relationship_id: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_cover?: boolean
+          media_type?: string
+          memory_id?: string
+          path?: string
+          position?: number
+          relationship_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "couple_memory_media_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_memory_media_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "couple_memories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "couple_memory_media_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couple_mission_claims: {
         Row: {
           claimed_by: string
@@ -903,6 +1027,314 @@ export type Database = {
           },
         ]
       }
+      mystery_journey_step_attachments: {
+        Row: {
+          created_at: string
+          id: string
+          journey_id: string
+          media_type: string
+          path: string
+          position: number
+          step_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          journey_id: string
+          media_type?: string
+          path: string
+          position?: number
+          step_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          journey_id?: string
+          media_type?: string
+          path?: string
+          position?: number
+          step_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_journey_step_attachments_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journey_step_attachments_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journey_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mystery_journey_step_hints: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          journey_id: string
+          position: number
+          revealed_at: string | null
+          step_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          journey_id: string
+          position?: number
+          revealed_at?: string | null
+          step_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          journey_id?: string
+          position?: number
+          revealed_at?: string | null
+          step_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_journey_step_hints_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journey_step_hints_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journey_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mystery_journey_step_submissions: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          journey_id: string
+          media_type: string
+          path: string | null
+          status: string
+          step_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body?: string
+          created_at?: string
+          id?: string
+          journey_id: string
+          media_type?: string
+          path?: string | null
+          status?: string
+          step_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          journey_id?: string
+          media_type?: string
+          path?: string | null
+          status?: string
+          step_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_journey_step_submissions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journey_step_submissions_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journey_step_submissions_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journey_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mystery_journey_steps: {
+        Row: {
+          completed_at: string | null
+          completion_message: string
+          completion_type: string
+          created_at: string
+          decline_note: string
+          depends_on_step_id: string | null
+          id: string
+          instruction: string
+          journey_id: string
+          position: number
+          release_type: string
+          released_at: string | null
+          requires_approval: boolean
+          revealed_at: string | null
+          scheduled_for: string | null
+          show_countdown: boolean
+          started_at: string | null
+          status: string
+          submitted_at: string | null
+          title: string
+          updated_at: string
+          mj_step_doc: Json | null
+        }
+        ComputedFields: "mj_step_doc"
+        Insert: {
+          completed_at?: string | null
+          completion_message?: string
+          completion_type?: string
+          created_at?: string
+          decline_note?: string
+          depends_on_step_id?: string | null
+          id?: string
+          instruction: string
+          journey_id: string
+          position: number
+          release_type?: string
+          released_at?: string | null
+          requires_approval?: boolean
+          revealed_at?: string | null
+          scheduled_for?: string | null
+          show_countdown?: boolean
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completion_message?: string
+          completion_type?: string
+          created_at?: string
+          decline_note?: string
+          depends_on_step_id?: string | null
+          id?: string
+          instruction?: string
+          journey_id?: string
+          position?: number
+          release_type?: string
+          released_at?: string | null
+          requires_approval?: boolean
+          revealed_at?: string | null
+          scheduled_for?: string | null
+          show_countdown?: boolean
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_journey_steps_depends_on_step_id_fkey"
+            columns: ["depends_on_step_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journey_steps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journey_steps_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mystery_journeys: {
+        Row: {
+          celebration_message: string
+          celebration_title: string
+          created_at: string
+          id: string
+          objective_type: string
+          organizer_id: string
+          partner_id: string
+          relationship_id: string
+          revealed_at: string | null
+          status: string
+          title_secret: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          celebration_message?: string
+          celebration_title?: string
+          created_at?: string
+          id?: string
+          objective_type?: string
+          organizer_id: string
+          partner_id: string
+          relationship_id: string
+          revealed_at?: string | null
+          status?: string
+          title_secret: string
+          updated_at?: string
+        }
+        Update: {
+          celebration_message?: string
+          celebration_title?: string
+          created_at?: string
+          id?: string
+          objective_type?: string
+          organizer_id?: string
+          partner_id?: string
+          relationship_id?: string
+          revealed_at?: string | null
+          status?: string
+          title_secret?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mystery_journeys_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journeys_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mystery_journeys_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mystery_suggestions: {
         Row: {
           author_id: string
@@ -1230,6 +1662,75 @@ export type Database = {
           },
         ]
       }
+      relationship_stage_requests: {
+        Row: {
+          answered_at: string | null
+          answered_by: string | null
+          created_at: string
+          event_date: string
+          id: string
+          journey_id: string | null
+          relationship_id: string
+          requested_by: string
+          status: string
+          target_stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          event_date: string
+          id?: string
+          journey_id?: string | null
+          relationship_id: string
+          requested_by: string
+          status?: string
+          target_stage: string
+        }
+        Update: {
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          event_date?: string
+          id?: string
+          journey_id?: string | null
+          relationship_id?: string
+          requested_by?: string
+          status?: string
+          target_stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationship_stage_requests_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_stage_requests_journey_id_fkey"
+            columns: ["journey_id"]
+            isOneToOne: false
+            referencedRelation: "mystery_journeys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_stage_requests_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationship_stage_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       relationships: {
         Row: {
           created_at: string
@@ -1239,6 +1740,8 @@ export type Database = {
           id: string
           name: string | null
           share_individual_scores: boolean
+          stage: string
+          stage_changed_at: string | null
           status: string
           subscription_plan: string
           subscription_started_at: string | null
@@ -1254,6 +1757,8 @@ export type Database = {
           id?: string
           name?: string | null
           share_individual_scores?: boolean
+          stage?: string
+          stage_changed_at?: string | null
           status?: string
           subscription_plan?: string
           subscription_started_at?: string | null
@@ -1268,6 +1773,8 @@ export type Database = {
           id?: string
           name?: string | null
           share_individual_scores?: boolean
+          stage?: string
+          stage_changed_at?: string | null
           status?: string
           subscription_plan?: string
           subscription_started_at?: string | null
@@ -1769,6 +2276,14 @@ export type Database = {
     }
     Functions: {
       accept_invite: { Args: { _token: string }; Returns: string }
+      add_journey_attachment: {
+        Args: { _journey: string; _path: string; _step: string; _type: string }
+        Returns: string
+      }
+      add_journey_hint: {
+        Args: { _body: string; _step: string }
+        Returns: string
+      }
       admin_grant_vip: {
         Args: { _days: number; _rel: string }
         Returns: string
@@ -1793,6 +2308,10 @@ export type Database = {
         Returns: undefined
       }
       answer_couple_resale: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
+      }
+      answer_relationship_stage: {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
@@ -1840,6 +2359,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_mystery_journey: {
+        Args: { _objective: string; _rel: string; _title: string }
+        Returns: string
+      }
       create_relationship: { Args: { _name: string }; Returns: string }
       create_vip_payment: {
         Args: { _plan: string; _rel: string }
@@ -1868,6 +2391,77 @@ export type Database = {
       is_member: { Args: { _rel: string; _uid: string }; Returns: boolean }
       is_pix_available: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_surprise_member: { Args: { _id: string }; Returns: boolean }
+      journey_action: {
+        Args: {
+          _journey: string
+          _message?: string
+          _op: string
+          _release_overdue?: boolean
+          _title?: string
+        }
+        Returns: undefined
+      }
+      journey_media_access: {
+        Args: { _name: string; _write: boolean }
+        Returns: boolean
+      }
+      journey_participant_action: {
+        Args: {
+          _body?: string
+          _hint?: string
+          _op: string
+          _paths?: string[]
+          _step: string
+        }
+        Returns: undefined
+      }
+      journey_participant_view: { Args: { _rel: string }; Returns: Json }
+      journey_step_action: {
+        Args: { _at?: string; _op: string; _step: string }
+        Returns: undefined
+      }
+      mj_lock: {
+        Args: { _journey: string; _role: string }
+        Returns: {
+          celebration_message: string
+          celebration_title: string
+          created_at: string
+          id: string
+          objective_type: string
+          organizer_id: string
+          partner_id: string
+          relationship_id: string
+          revealed_at: string | null
+          status: string
+          title_secret: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mystery_journeys"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      mj_notify: {
+        Args: { _msg: string; _rel: string; _title: string; _to: string }
+        Returns: undefined
+      }
+      mj_release_due: { Args: { _journey: string }; Returns: number }
+      mj_release_ready: { Args: { _journey: string }; Returns: number }
+      mj_ring: {
+        Args: { _organizer: string; _partner: string }
+        Returns: undefined
+      }
+      mj_step_doc: {
+        Args: {
+          s: Omit<
+            Database["public"]["Tables"]["mystery_journey_steps"]["Row"],
+            Database["public"]["Tables"]["mystery_journey_steps"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       mystery_can_read: { Args: { _game: string }; Returns: boolean }
       mystery_can_write: { Args: { _game: string }; Returns: boolean }
       mystery_game_action: {
@@ -1889,12 +2483,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      process_scheduled_journey_steps: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       propose_couple_purchase: {
         Args: { _item: string; _rel: string }
         Returns: string
       }
       propose_couple_resale: {
         Args: { _item: string; _rel: string }
+        Returns: string
+      }
+      request_relationship_stage: {
+        Args: { _date: string; _journey?: string; _rel: string; _stage: string }
         Returns: string
       }
       require_approved: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -1915,6 +2517,10 @@ export type Database = {
           _scene: string
         }
         Returns: number
+      }
+      save_journey_step: {
+        Args: { _data: Json; _journey: string; _step: string }
+        Returns: string
       }
       seed_default_areas: { Args: { _rel: string }; Returns: undefined }
       send_mystery_boxes: {

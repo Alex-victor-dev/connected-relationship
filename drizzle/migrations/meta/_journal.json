@@ -260,6 +260,20 @@
       "when": 1797044809321,
       "tag": "0036_restrict_vip_payment_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797866859231,
+      "tag": "0037_mystery_journey_engine",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797866887618,
+      "tag": "0038_mystery_journey_scheduler",
+      "breakpoints": true
     }
   ]
 }

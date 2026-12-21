@@ -1,0 +1,3 @@
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+CREATE INDEX relationship_stage_requests_requested_by_idx ON public.relationship_stage_requests (requested_by);
+CREATE INDEX relationship_stage_requests_answered_by_idx ON public.relationship_stage_requests (answered_by);

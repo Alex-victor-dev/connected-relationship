@@ -1,0 +1,3 @@
+- Jornada Misteriosa lives in `src/modules/jornada-misteriosa/` (rules, services, screens); its secret tables are organizer-read-only and the partner reads only `journey_participant_view`, so RLS never has to hide columns.
+- Journey state changes only through its RPCs; scheduled releases run in `mj_release_due` (pg_cron every minute) and realtime rings are data-free per-user topics `journey:<uid>`.
+- Relationship stage (`relationships.stage`) changes only in `answer_relationship_stage` after the other partner confirms; a journey reveal never changes it.

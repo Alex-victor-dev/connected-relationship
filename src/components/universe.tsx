@@ -7,10 +7,14 @@ import { resolveLook } from '@/lib/avatars';
 import { isVip } from '@/lib/vip';
 import { coupleAvatarsQuery, economyQuery } from '@/services/surprises';
 
-type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping' | '/diversao'; emoji: string; title: string; text: string; tone: string };
+type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping' | '/diversao' | '/jornada-misteriosa' | '/nossa-jornada' | '/nossa-historia' | '/nosso-casamento'; emoji: string; title: string; text: string; tone: string };
 const MODULES: Mod[] = [
   { to: '/dashboard', emoji: '💞', title: 'Nosso Relacionamento', text: 'Avaliações, mapa do casal, combinados e evolução.', tone: 'from-rose-900 to-rose-600' },
   { to: '/cantinho', emoji: '🏡', title: 'Nosso Cantinho', text: 'A casa 3D de vocês: jogar, decorar e construir.', tone: 'from-indigo-900 to-violet-600' },
+  { to: '/jornada-misteriosa', emoji: '🗺️', title: 'Jornada Misteriosa', text: 'Experiências secretas com missões e caixas-surpresa.', tone: 'from-purple-950 to-rose-600' },
+  { to: '/nossa-jornada', emoji: '💑', title: 'Nossa Jornada', text: 'Os capítulos de vocês: namorados, noivos, casados.', tone: 'from-teal-900 to-emerald-600' },
+  { to: '/nossa-historia', emoji: '📖', title: 'Nossa História', text: 'Linha do tempo e álbum de memórias.', tone: 'from-slate-900 to-blue-600' },
+  { to: '/nosso-casamento', emoji: '💒', title: 'Nosso Casamento', text: 'Abre quando vocês registrarem o noivado.', tone: 'from-zinc-800 to-pink-400' },
   { to: '/diversao', emoji: '🎲', title: 'Diversão a Dois', text: 'Jogos, perguntas e desafios do casal.', tone: 'from-fuchsia-800 to-pink-500' },
   { to: '/surpresas', emoji: '🤖', title: 'Troca a Dois', text: 'Robôs da Surpresa: revelem presentes juntos.', tone: 'from-sky-900 to-cyan-600' },
   { to: '/shopping', emoji: '🛍️', title: 'Shopping do Amor', text: 'Casa & Decor, Pet Shop e Imobiliária.', tone: 'from-orange-800 to-amber-500' },

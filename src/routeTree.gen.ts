@@ -24,8 +24,12 @@ import { Route as AuthenticatedDiversaoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedGuardaRoupaRouteImport } from './routes/_authenticated/guarda-roupa'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
+import { Route as AuthenticatedJornadaMisteriosaRouteImport } from './routes/_authenticated/jornada-misteriosa'
 import { Route as AuthenticatedMeuRelacionamentoRouteImport } from './routes/_authenticated/meu-relacionamento'
 import { Route as AuthenticatedMissoesRouteImport } from './routes/_authenticated/missoes'
+import { Route as AuthenticatedNossaHistoriaRouteImport } from './routes/_authenticated/nossa-historia'
+import { Route as AuthenticatedNossaJornadaRouteImport } from './routes/_authenticated/nossa-jornada'
+import { Route as AuthenticatedNossoCasamentoRouteImport } from './routes/_authenticated/nosso-casamento'
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedReclamacoesRouteImport } from './routes/_authenticated/reclamacoes'
 import { Route as AuthenticatedShoppingRouteImport } from './routes/_authenticated/shopping'
@@ -115,6 +119,12 @@ const AuthenticatedInventarioRoute = AuthenticatedInventarioRouteImport.update({
   path: '/inventario',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedJornadaMisteriosaRoute =
+  AuthenticatedJornadaMisteriosaRouteImport.update({
+    id: '/jornada-misteriosa',
+    path: '/jornada-misteriosa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMeuRelacionamentoRoute =
   AuthenticatedMeuRelacionamentoRouteImport.update({
     id: '/meu-relacionamento',
@@ -126,6 +136,24 @@ const AuthenticatedMissoesRoute = AuthenticatedMissoesRouteImport.update({
   path: '/missoes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNossaHistoriaRoute =
+  AuthenticatedNossaHistoriaRouteImport.update({
+    id: '/nossa-historia',
+    path: '/nossa-historia',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNossaJornadaRoute =
+  AuthenticatedNossaJornadaRouteImport.update({
+    id: '/nossa-jornada',
+    path: '/nossa-jornada',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNossoCasamentoRoute =
+  AuthenticatedNossoCasamentoRouteImport.update({
+    id: '/nosso-casamento',
+    path: '/nosso-casamento',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPlanoRoute = AuthenticatedPlanoRouteImport.update({
   id: '/plano',
   path: '/plano',
@@ -208,8 +236,12 @@ export interface FileRoutesByFullPath {
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
+  '/jornada-misteriosa': typeof AuthenticatedJornadaMisteriosaRoute
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/missoes': typeof AuthenticatedMissoesRoute
+  '/nossa-historia': typeof AuthenticatedNossaHistoriaRoute
+  '/nossa-jornada': typeof AuthenticatedNossaJornadaRoute
+  '/nosso-casamento': typeof AuthenticatedNossoCasamentoRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/shopping': typeof AuthenticatedShoppingRoute
@@ -238,8 +270,12 @@ export interface FileRoutesByTo {
   '/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/inventario': typeof AuthenticatedInventarioRoute
+  '/jornada-misteriosa': typeof AuthenticatedJornadaMisteriosaRoute
   '/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/missoes': typeof AuthenticatedMissoesRoute
+  '/nossa-historia': typeof AuthenticatedNossaHistoriaRoute
+  '/nossa-jornada': typeof AuthenticatedNossaJornadaRoute
+  '/nosso-casamento': typeof AuthenticatedNossoCasamentoRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/shopping': typeof AuthenticatedShoppingRoute
@@ -270,8 +306,12 @@ export interface FileRoutesById {
   '/_authenticated/guarda-roupa': typeof AuthenticatedGuardaRoupaRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
+  '/_authenticated/jornada-misteriosa': typeof AuthenticatedJornadaMisteriosaRoute
   '/_authenticated/meu-relacionamento': typeof AuthenticatedMeuRelacionamentoRoute
   '/_authenticated/missoes': typeof AuthenticatedMissoesRoute
+  '/_authenticated/nossa-historia': typeof AuthenticatedNossaHistoriaRoute
+  '/_authenticated/nossa-jornada': typeof AuthenticatedNossaJornadaRoute
+  '/_authenticated/nosso-casamento': typeof AuthenticatedNossoCasamentoRoute
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/reclamacoes': typeof AuthenticatedReclamacoesRoute
   '/_authenticated/shopping': typeof AuthenticatedShoppingRoute
@@ -302,8 +342,12 @@ export interface FileRouteTypes {
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
+    | '/jornada-misteriosa'
     | '/meu-relacionamento'
     | '/missoes'
+    | '/nossa-historia'
+    | '/nossa-jornada'
+    | '/nosso-casamento'
     | '/plano'
     | '/reclamacoes'
     | '/shopping'
@@ -332,8 +376,12 @@ export interface FileRouteTypes {
     | '/guarda-roupa'
     | '/historico'
     | '/inventario'
+    | '/jornada-misteriosa'
     | '/meu-relacionamento'
     | '/missoes'
+    | '/nossa-historia'
+    | '/nossa-jornada'
+    | '/nosso-casamento'
     | '/plano'
     | '/reclamacoes'
     | '/shopping'
@@ -363,8 +411,12 @@ export interface FileRouteTypes {
     | '/_authenticated/guarda-roupa'
     | '/_authenticated/historico'
     | '/_authenticated/inventario'
+    | '/_authenticated/jornada-misteriosa'
     | '/_authenticated/meu-relacionamento'
     | '/_authenticated/missoes'
+    | '/_authenticated/nossa-historia'
+    | '/_authenticated/nossa-jornada'
+    | '/_authenticated/nosso-casamento'
     | '/_authenticated/plano'
     | '/_authenticated/reclamacoes'
     | '/_authenticated/shopping'
@@ -496,6 +548,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventarioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/jornada-misteriosa': {
+      id: '/_authenticated/jornada-misteriosa'
+      path: '/jornada-misteriosa'
+      fullPath: '/jornada-misteriosa'
+      preLoaderRoute: typeof AuthenticatedJornadaMisteriosaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/meu-relacionamento': {
       id: '/_authenticated/meu-relacionamento'
       path: '/meu-relacionamento'
@@ -508,6 +567,27 @@ declare module '@tanstack/react-router' {
       path: '/missoes'
       fullPath: '/missoes'
       preLoaderRoute: typeof AuthenticatedMissoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nossa-historia': {
+      id: '/_authenticated/nossa-historia'
+      path: '/nossa-historia'
+      fullPath: '/nossa-historia'
+      preLoaderRoute: typeof AuthenticatedNossaHistoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nossa-jornada': {
+      id: '/_authenticated/nossa-jornada'
+      path: '/nossa-jornada'
+      fullPath: '/nossa-jornada'
+      preLoaderRoute: typeof AuthenticatedNossaJornadaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nosso-casamento': {
+      id: '/_authenticated/nosso-casamento'
+      path: '/nosso-casamento'
+      fullPath: '/nosso-casamento'
+      preLoaderRoute: typeof AuthenticatedNossoCasamentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/plano': {
@@ -608,8 +688,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGuardaRoupaRoute: typeof AuthenticatedGuardaRoupaRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
+  AuthenticatedJornadaMisteriosaRoute: typeof AuthenticatedJornadaMisteriosaRoute
   AuthenticatedMeuRelacionamentoRoute: typeof AuthenticatedMeuRelacionamentoRoute
   AuthenticatedMissoesRoute: typeof AuthenticatedMissoesRoute
+  AuthenticatedNossaHistoriaRoute: typeof AuthenticatedNossaHistoriaRoute
+  AuthenticatedNossaJornadaRoute: typeof AuthenticatedNossaJornadaRoute
+  AuthenticatedNossoCasamentoRoute: typeof AuthenticatedNossoCasamentoRoute
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedReclamacoesRoute: typeof AuthenticatedReclamacoesRoute
   AuthenticatedShoppingRoute: typeof AuthenticatedShoppingRoute
@@ -633,8 +717,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGuardaRoupaRoute: AuthenticatedGuardaRoupaRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
+  AuthenticatedJornadaMisteriosaRoute: AuthenticatedJornadaMisteriosaRoute,
   AuthenticatedMeuRelacionamentoRoute: AuthenticatedMeuRelacionamentoRoute,
   AuthenticatedMissoesRoute: AuthenticatedMissoesRoute,
+  AuthenticatedNossaHistoriaRoute: AuthenticatedNossaHistoriaRoute,
+  AuthenticatedNossaJornadaRoute: AuthenticatedNossaJornadaRoute,
+  AuthenticatedNossoCasamentoRoute: AuthenticatedNossoCasamentoRoute,
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedReclamacoesRoute: AuthenticatedReclamacoesRoute,
   AuthenticatedShoppingRoute: AuthenticatedShoppingRoute,
