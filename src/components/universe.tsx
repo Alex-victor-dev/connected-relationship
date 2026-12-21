@@ -7,11 +7,11 @@ import { resolveLook } from '@/lib/avatars';
 import { isVip } from '@/lib/vip';
 import { coupleAvatarsQuery, economyQuery } from '@/services/surprises';
 
-type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping' | '/diversao' | '/jornada-misteriosa' | '/nossa-jornada' | '/nossa-historia' | '/nosso-casamento'; emoji: string; title: string; text: string; tone: string };
+type Mod = { to: '/dashboard' | '/cantinho' | '/vip' | '/sugestoes-misteriosas' | '/surpresas' | '/shopping' | '/diversao' | '/jornada-misteriosa' | '/nossa-jornada' | '/nossa-historia' | '/nosso-casamento'; emoji: string; title: string; text: string; tone: string; vip?: true };
 const MODULES: Mod[] = [
   { to: '/dashboard', emoji: '💞', title: 'Nosso Relacionamento', text: 'Avaliações, mapa do casal, combinados e evolução.', tone: 'from-rose-900 to-rose-600' },
   { to: '/cantinho', emoji: '🏡', title: 'Nosso Cantinho', text: 'A casa 3D de vocês: jogar, decorar e construir.', tone: 'from-indigo-900 to-violet-600' },
-  { to: '/jornada-misteriosa', emoji: '🗺️', title: 'Jornada Misteriosa', text: 'Experiências secretas com missões e caixas-surpresa.', tone: 'from-purple-950 to-rose-600' },
+  { to: '/jornada-misteriosa', emoji: '🗺️', title: 'Jornada Misteriosa', text: 'Experiências secretas com missões e caixas-surpresa.', tone: 'from-purple-950 to-rose-600', vip: true },
   { to: '/nossa-jornada', emoji: '💑', title: 'Nossa Jornada', text: 'Os capítulos de vocês: namorados, noivos, casados.', tone: 'from-teal-900 to-emerald-600' },
   { to: '/nossa-historia', emoji: '📖', title: 'Nossa História', text: 'Linha do tempo e álbum de memórias.', tone: 'from-slate-900 to-blue-600' },
   { to: '/nosso-casamento', emoji: '💒', title: 'Nosso Casamento', text: 'Abre quando vocês registrarem o noivado.', tone: 'from-zinc-800 to-pink-400' },
@@ -49,7 +49,7 @@ export function Universe() {
     <section aria-label="Experiências">
       <h2 className="mb-3 text-lg font-semibold">Escolham uma experiência</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{MODULES.map(m => <Link key={m.to} to={m.to} className={`group rounded-2xl bg-linear-to-br ${m.tone} p-5 text-white shadow-md transition-transform active:scale-[0.98] sm:hover:-translate-y-1`}>
-        <span className="text-4xl" aria-hidden>{m.emoji}</span>
+        <span className="flex items-start justify-between gap-2"><span className="text-4xl" aria-hidden>{m.emoji}</span>{m.vip && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-semibold text-stone-900" data-testid="card-vip-seal">👑 VIP</span>}</span>
         <h3 className="mt-3 text-lg font-semibold">{m.title}</h3>
         <p className="text-sm text-white/80">{m.text}</p>
         <span className="mt-3 inline-block text-sm font-medium">Entrar →</span>

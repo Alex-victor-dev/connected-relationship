@@ -25,6 +25,7 @@ const MSG: Record<string, string> = {
   photo_required: 'Envie pelo menos uma foto para concluir.', text_required: 'Escreva sua resposta para concluir.', invalid_file: 'Não foi possível usar esse arquivo.',
   too_many_files: 'Limite de arquivos atingido.', reveal_incomplete: 'Escreva o título da Grande Revelação.', already_revealed: 'A Grande Revelação já foi liberada.',
   invalid_stage: 'Essa etapa não está disponível agora.', stage_pending: 'Já existe um pedido esperando confirmação.', invalid_journey: 'Confira o nome e o objetivo.',
+  vip_required: 'Criar novas experiências é um benefício do Casal VIP.',
   not_allowed: 'Essa ação não está disponível para você.',
 };
 function friendly(e: { message: string }) { const k = Object.keys(MSG).find(x => e.message.includes(x)); return new Error((k && MSG[k]) || 'Algo deu errado. Tente de novo.'); }

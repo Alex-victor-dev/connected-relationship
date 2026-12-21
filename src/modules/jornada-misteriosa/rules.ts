@@ -63,3 +63,11 @@ export const MEMORY_CATEGORIES = [
   { key: 'dating', label: '💘 Namoro' }, { key: 'engagement', label: '💍 Noivado' }, { key: 'wedding', label: '💒 Casamento' }, { key: 'trip', label: '✈️ Viagem' },
   { key: 'mystery_journey', label: '🎁 Experiência misteriosa' }, { key: 'birthday', label: '🎂 Aniversário' }, { key: 'anniversary', label: '🥂 Bodas' }, { key: 'custom', label: '✨ Memória' },
 ] as const;
+
+/** Which Jornada screen a couple gets. Starting a new experience needs an active Casal VIP; one already started keeps working. */
+export type JourneyAccess = 'full' | 'continue' | 'history' | 'showcase';
+export function journeyAccess(vip: boolean, hasLive: boolean, hasPast: boolean): JourneyAccess {
+  if (vip) return 'full';
+  if (hasLive) return 'continue';
+  return hasPast ? 'history' : 'showcase';
+}

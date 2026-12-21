@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Row } from '@/services/relationship';
 import { Chip, FilePick, MediaGrid } from './media';
 import { delayToIso, OBJECTIVES, organizerOps, STATUS_LABEL, type DelayUnit, type JourneyStatus, type StepStatus } from './rules';
+import { VipLock } from './vip-showcase';
 import { addHint, attachSecret, createJourney, journeyAction, organizerQuery, requestStage, saveStep, stageQuery, stepAction, type StepInput } from './services';
 
 type Step = Row<'mystery_journey_steps'>;
@@ -19,7 +20,7 @@ const RELEASES = [['immediate', '⚡ Agora'], ['manual', '✋ Eu libero'], ['sch
 const COMPLETIONS = [['confirm', '✓ Confirmar'], ['photo', '📷 Foto'], ['text', '✍️ Resposta']] as const;
 
 /** Private control room of whoever organizes the experience. Nothing here is ever sent to the participant. */
-export function CommandCenter() {
+export function CommandCenter({ canCreate }: { canCreate: boolean }) {
   const data = useRelationship();
   const rel = data.relationship?.id ?? ''; const uid = data.profile.id;
   const qc = useQueryClient();
@@ -37,7 +38,7 @@ export function CommandCenter() {
   const overdue = !!d && j?.status === 'paused' && d.steps.some(s => s.status === 'SCHEDULED' && s.scheduled_for && new Date(s.scheduled_for).getTime() <= Date.now());
   return <section className="space-y-4" data-testid="journey-command">
     <div><h2 className="text-lg font-semibold">🎛️ Central de Comando</h2><p className="form-note">Só você vê esta área. Seu amor recebe apenas as caixas que você liberar.</p></div>
-    {!live && <CreateJourney busy={busy} onCreate={(t, o) => run(() => createJourney(rel, t, o), 'Experiência criada. Agora crie a primeira missão.')} />}
+    {!live && (canCreate ? <CreateJourney busy={busy} onCreate={(t, o) => run(() => createJourney(rel, t, o), 'Experiência criada. Agora crie a primeira missão.')} /> : <VipLock />)}
     {j && d && <>
       <div className="rounded-2xl border bg-card p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

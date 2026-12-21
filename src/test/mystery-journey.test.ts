@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, delayToIso, nextStage, organizerOps, participantSees, reopenTarget, SECRET } from '@/modules/jornada-misteriosa/rules';
+import { countdown, journeyAccess, delayToIso, nextStage, organizerOps, participantSees, reopenTarget, SECRET } from '@/modules/jornada-misteriosa/rules';
 
 describe('Jornada Misteriosa rules', () => {
   it('never shows the participant a mission that was not released', () => {
@@ -40,5 +40,11 @@ describe('Jornada Misteriosa rules', () => {
     expect(nextStage('namorados')).toBe('noivos');
     expect(nextStage('noivos')).toBe('casados');
     expect(nextStage('casados')).toBeNull();
+  });
+  it('opens the full Jornada only for an active Casal VIP, and keeps what was already started after it ends', () => {
+    expect(journeyAccess(false, false, false)).toBe('showcase');
+    expect(journeyAccess(true, false, false)).toBe('full');
+    expect(journeyAccess(false, true, true)).toBe('continue');
+    expect(journeyAccess(false, false, true)).toBe('history');
   });
 });
